@@ -217,6 +217,190 @@ namespace HazardPay.World
             return r;
         }
 
+        // ---------- Dross set (docs/art/CREATURES.md, "Dross props") ----------
+
+        /// <summary>A Tallow &amp; Sons supply pod: an upright drop capsule with the orange brand band, on three feet.</summary>
+        public static Transform SupplyPod(Transform parent, Vector3 pos, float yaw, bool open = false)
+        {
+            Transform r = Root(parent, "SupplyPod", pos, yaw);
+            Mesh body = LowPoly.Prism(8);
+            Piece(r, body, new Vector3(0f, 1.05f, 0f), new Vector3(1.35f, 1.7f, 1.35f), new Color(0.82f, 0.8f, 0.74f));
+            Piece(r, LowPoly.Dome(8, 2), new Vector3(0f, 1.9f, 0f), new Vector3(1.35f, 0.7f, 1.35f), CompanyOrange);
+            Piece(r, body, new Vector3(0f, 1.3f, 0f), new Vector3(1.39f, 0.22f, 1.39f), CompanyOrange);
+            Piece(r, body, new Vector3(0f, 0.32f, 0f), new Vector3(1.39f, 0.16f, 1.39f), HazardYellow);
+            Piece(r, LowPoly.Prism(12), new Vector3(0f, 0.95f, 0.67f), new Vector3(0.42f, 0.03f, 0.42f), Color.white, new Vector3(90f, 0f, 0f)); // logo disc
+            Piece(r, LowPoly.Prism(12), new Vector3(0f, 0.95f, 0.69f), new Vector3(0.24f, 0.03f, 0.24f), CompanyOrange, new Vector3(90f, 0f, 0f));
+            if (open)
+                Block(r, new Vector3(0.62f, 1.0f, 0.42f), new Vector3(0.06f, 1.0f, 0.6f), new Color(0.75f, 0.73f, 0.68f), new Vector3(0f, -55f, 0f)); // hatch
+            Mesh leg = LowPoly.Limb(5, 0.6f);
+            for (int i = 0; i < 3; i++)
+            {
+                float a = i * 120f * Mathf.Deg2Rad;
+                var dir = new Vector3(Mathf.Sin(a), 0f, Mathf.Cos(a));
+                Piece(r, leg, dir * 0.5f + Vector3.up * 0.6f, new Vector3(0.12f, 0.85f, 0.12f), DarkSteel,
+                    (Quaternion.LookRotation(dir) * Quaternion.Euler(135f, 0f, 0f)).eulerAngles);
+            }
+            Solid(r, new Vector3(0f, 1.1f, 0f), new Vector3(1.4f, 2.2f, 1.4f));
+            return r;
+        }
+
+        /// <summary>A rendering vat: where the loot ends up. Big tank on legs, pipe, ladder, orange band.</summary>
+        public static Transform RenderVat(Transform parent, Vector3 pos, float yaw)
+        {
+            Transform r = Root(parent, "RenderVat", pos, yaw);
+            Mesh tank = LowPoly.Prism(12);
+            Piece(r, tank, new Vector3(0f, 2.2f, 0f), new Vector3(3.2f, 3.2f, 3.2f), Steel * 0.9f);
+            Piece(r, LowPoly.Dome(12, 2), new Vector3(0f, 3.8f, 0f), new Vector3(3.2f, 1.1f, 3.2f), Steel * 0.8f);
+            Piece(r, tank, new Vector3(0f, 2.9f, 0f), new Vector3(3.25f, 0.35f, 3.25f), CompanyOrange);
+            Piece(r, tank, new Vector3(0f, 1.6f, 0f), new Vector3(3.24f, 0.4f, 3.24f), Rust); // rust bloom
+            Piece(r, tank, new Vector3(0f, 0.3f, 0f), new Vector3(2.6f, 0.6f, 2.6f), DarkSteel); // plinth (no gap underneath)
+            Mesh pipe = LowPoly.Prism(8);
+            Piece(r, pipe, new Vector3(1.9f, 3.0f, 0f), new Vector3(0.4f, 1.2f, 0.4f), DarkSteel, new Vector3(0f, 0f, 90f));
+            Piece(r, pipe, new Vector3(2.5f, 2.0f, 0f), new Vector3(0.4f, 2.4f, 0.4f), DarkSteel);
+            for (int i = 0; i < 9; i++) Block(r, new Vector3(-1.66f, 0.8f + i * 0.35f, 0f), new Vector3(0.06f, 0.04f, 0.6f), DarkSteel); // ladder rungs
+            Block(r, new Vector3(-1.68f, 2.2f, 0.3f), new Vector3(0.05f, 3.0f, 0.05f), DarkSteel);
+            Block(r, new Vector3(-1.68f, 2.2f, -0.3f), new Vector3(0.05f, 3.0f, 0.05f), DarkSteel);
+            Solid(r, new Vector3(0f, 2.15f, 0f), new Vector3(3.2f, 4.3f, 3.2f));
+            Solid(r, new Vector3(2.5f, 1.6f, 0f), new Vector3(0.5f, 3.2f, 0.5f));
+            return r;
+        }
+
+        /// <summary>A huge creature skull half sunk in the dust, jaw open. Collision is one upright box.</summary>
+        public static Transform Skull(Transform parent, Vector3 pos, float yaw, float scale = 1f)
+        {
+            Transform r = Root(parent, "Skull", pos, yaw);
+            float s = scale;
+            Piece(r, LowPoly.Blob(9, 5, 0.08f, 11), new Vector3(0f, 0.9f, 0f) * s, new Vector3(2.2f, 1.8f, 2.6f) * s, Bone);
+            Piece(r, LowPoly.Blob(7, 4), new Vector3(0f, 0.5f, 1.4f) * s, new Vector3(1.6f, 0.9f, 1.4f) * s, Bone * 0.95f);    // snout
+            Piece(r, LowPoly.Blob(6, 3), new Vector3(-0.55f, 1.15f, 0.95f) * s, new Vector3(0.55f, 0.5f, 0.4f) * s, Oil);       // eye sockets
+            Piece(r, LowPoly.Blob(6, 3), new Vector3(0.55f, 1.15f, 0.95f) * s, new Vector3(0.55f, 0.5f, 0.4f) * s, Oil);
+            Mesh tooth = LowPoly.Limb(4, 0f);
+            foreach (float x in new[] { -0.55f, -0.2f, 0.2f, 0.55f })
+                Piece(r, tooth, new Vector3(x, 0.25f, 1.95f) * s, new Vector3(0.16f, 0.5f, 0.16f) * s, Bone, new Vector3(180f, 0f, 0f));
+            Piece(r, tooth, new Vector3(-1.0f, 1.5f, -0.4f) * s, new Vector3(0.35f, 1.4f, 0.35f) * s, Bone * 0.9f, new Vector3(-40f, 0f, 30f)); // horns
+            Piece(r, tooth, new Vector3(1.0f, 1.5f, -0.4f) * s, new Vector3(0.35f, 1.4f, 0.35f) * s, Bone * 0.9f, new Vector3(-40f, 0f, -30f));
+            Solid(r, new Vector3(0f, 0.9f, 0.4f) * s, new Vector3(2.2f, 1.8f, 3.4f) * s);
+            return r;
+        }
+
+        /// <summary>Scattered small bones (visual only: too low to block anything).</summary>
+        public static void Bones(Transform parent, Vector3 pos, System.Random rng, int count = 6)
+        {
+            Mesh bone = LowPoly.Limb(5, 0.7f);
+            for (int i = 0; i < count; i++)
+            {
+                var p = pos + new Vector3((float)rng.NextDouble() * 3f - 1.5f, 0.06f, (float)rng.NextDouble() * 3f - 1.5f);
+                Piece(parent, bone, p, new Vector3(0.1f, 0.5f + (float)rng.NextDouble() * 0.4f, 0.1f), Bone * 0.9f,
+                    new Vector3(90f, (float)rng.NextDouble() * 360f, 0f));
+            }
+        }
+
+        /// <summary>A floodlight mast: a white pool of light at night, visible from far away.</summary>
+        public static Transform FloodlightTower(Transform parent, Vector3 pos, float yaw)
+        {
+            Transform r = Root(parent, "Floodlight", pos, yaw);
+            Mesh pole = LowPoly.Prism(4);
+            foreach (float x in new[] { -0.3f, 0.3f })
+            foreach (float z in new[] { -0.3f, 0.3f })
+                Piece(r, pole, new Vector3(x, 3.5f, z), new Vector3(0.1f, 7f, 0.1f), DarkSteel);
+            for (int i = 1; i < 7; i++) Block(r, new Vector3(0f, i, 0f), new Vector3(0.66f, 0.05f, 0.66f), DarkSteel);
+            Block(r, new Vector3(0f, 7.1f, 0f), new Vector3(1.6f, 0.15f, 0.5f), DarkSteel);
+            foreach (float x in new[] { -0.5f, 0f, 0.5f })
+            {
+                Block(r, new Vector3(x, 7.4f, 0.1f), new Vector3(0.42f, 0.42f, 0.3f), DarkSteel, new Vector3(25f, 0f, 0f));
+                Block(r, new Vector3(x, 7.36f, 0.26f), new Vector3(0.34f, 0.34f, 0.04f), new Color(1f, 0.96f, 0.85f), new Vector3(25f, 0f, 0f), true);
+            }
+            Block(r, new Vector3(0f, 0.3f, 0f), new Vector3(1.2f, 0.6f, 1.2f), Steel * 0.7f); // ballast
+            var go = new GameObject("FloodLight");
+            go.transform.SetParent(r, false);
+            go.transform.localPosition = new Vector3(0f, 7.2f, 0.4f);
+            go.transform.localRotation = Quaternion.Euler(55f, 0f, 0f);
+            var light = go.AddComponent<Light>();
+            light.type = LightType.Spot;
+            light.color = new Color(1f, 0.95f, 0.85f);
+            light.range = 28f;
+            light.spotAngle = 75f;
+            light.intensity = 6f;
+            light.shadows = LightShadows.None;
+            Solid(r, new Vector3(0f, 3.6f, 0f), new Vector3(1.2f, 7.2f, 1.2f));
+            return r;
+        }
+
+        /// <summary>A corporate warning sign on a post. The board is out of reach above head height.</summary>
+        public static Transform HazardSign(Transform parent, Vector3 pos, float yaw)
+        {
+            Transform r = Root(parent, "HazardSign", pos, yaw);
+            Piece(r, LowPoly.Prism(6), new Vector3(0f, 1.2f, 0f), new Vector3(0.12f, 2.4f, 0.12f), DarkSteel);
+            Block(r, new Vector3(0f, 2.3f, 0.07f), new Vector3(1.3f, 0.9f, 0.05f), HazardYellow);
+            Block(r, new Vector3(0f, 2.3f, 0.1f), new Vector3(0.5f, 0.5f, 0.02f), Oil, new Vector3(0f, 0f, 45f)); // warning diamond
+            Block(r, new Vector3(0f, 2.3f, 0.11f), new Vector3(0.08f, 0.28f, 0.02f), HazardYellow);
+            Block(r, new Vector3(0f, 1.78f, 0.07f), new Vector3(1.3f, 0.14f, 0.05f), CompanyOrange);
+            Solid(r, new Vector3(0f, 1.2f, 0f), new Vector3(0.3f, 2.4f, 0.3f));
+            return r;
+        }
+
+        /// <summary>A striped concrete barrier, 1.1 m tall (an obstacle, never a stumble).</summary>
+        public static Transform Barrier(Transform parent, Vector3 pos, float yaw)
+        {
+            Transform r = Root(parent, "Barrier", pos, yaw);
+            Block(r, new Vector3(0f, 0.55f, 0f), new Vector3(2.2f, 1.1f, 0.6f), new Color(0.62f, 0.6f, 0.56f));
+            Block(r, new Vector3(0f, 0.2f, 0f), new Vector3(2.22f, 0.4f, 0.75f), new Color(0.55f, 0.53f, 0.5f));
+            for (int i = 0; i < 4; i++)
+                Block(r, new Vector3(-0.82f + i * 0.55f, 0.8f, 0f), new Vector3(0.26f, 0.3f, 0.62f), i % 2 == 0 ? CompanyOrange : Color.white, new Vector3(0f, 0f, 35f));
+            Solid(r, new Vector3(0f, 0.55f, 0f), new Vector3(2.2f, 1.1f, 0.75f));
+            return r;
+        }
+
+        /// <summary>A wooden cable drum lying on its side.</summary>
+        public static Transform CableSpool(Transform parent, Vector3 pos, float yaw)
+        {
+            Transform r = Root(parent, "CableSpool", pos, yaw);
+            Mesh disc = LowPoly.Prism(10);
+            Piece(r, disc, new Vector3(-0.42f, 0.7f, 0f), new Vector3(1.4f, 0.1f, 1.4f), Wood, new Vector3(0f, 0f, 90f));
+            Piece(r, disc, new Vector3(0.42f, 0.7f, 0f), new Vector3(1.4f, 0.1f, 1.4f), Wood, new Vector3(0f, 0f, 90f));
+            Piece(r, disc, new Vector3(0f, 0.7f, 0f), new Vector3(1.05f, 0.75f, 1.05f), new Color(0.15f, 0.15f, 0.16f), new Vector3(0f, 0f, 90f));
+            Solid(r, new Vector3(0f, 0.7f, 0f), new Vector3(0.95f, 1.4f, 1.4f));
+            return r;
+        }
+
+        /// <summary>A horizontal fuel tank on saddles.</summary>
+        public static Transform FuelTank(Transform parent, Vector3 pos, float yaw)
+        {
+            Transform r = Root(parent, "FuelTank", pos, yaw);
+            Mesh tank = LowPoly.Prism(10);
+            Piece(r, tank, new Vector3(0f, 0.95f, 0f), new Vector3(1.6f, 4f, 1.6f), FadedTeal, new Vector3(90f, 0f, 0f));
+            Piece(r, tank, new Vector3(0f, 0.95f, 0f), new Vector3(1.64f, 0.4f, 1.64f), HazardYellow, new Vector3(90f, 0f, 0f));
+            Block(r, new Vector3(0f, 0.3f, 1.3f), new Vector3(1.5f, 0.6f, 0.3f), DarkSteel);
+            Block(r, new Vector3(0f, 0.3f, -1.3f), new Vector3(1.5f, 0.6f, 0.3f), DarkSteel);
+            Piece(r, LowPoly.Prism(6), new Vector3(0f, 1.85f, 0.8f), new Vector3(0.3f, 0.3f, 0.3f), DarkSteel);
+            Solid(r, new Vector3(0f, 0.9f, 0f), new Vector3(1.6f, 1.8f, 4.1f));
+            return r;
+        }
+
+        /// <summary>
+        /// A crashed contractor ship (an older model of ours), nose buried in the dust. The previous crew.
+        /// Hull pieces are tilted for the look, but the collision is upright boxes (no-stuck rules).
+        /// </summary>
+        public static Transform ShipWreck(Transform parent, Vector3 pos, float yaw)
+        {
+            Transform r = Root(parent, "ShipWreck", pos, yaw);
+            Color hull = new Color(0.46f, 0.47f, 0.5f);
+            Block(r, new Vector3(0f, 1.9f, 0f), new Vector3(9f, 3.6f, 12f), hull, new Vector3(-6f, 0f, 4f));
+            Block(r, new Vector3(0f, 3.85f, -0.3f), new Vector3(9.2f, 0.3f, 12.2f), hull * 0.8f, new Vector3(-6f, 0f, 4f));      // roof
+            Block(r, new Vector3(0f, 2.9f, -0.4f), new Vector3(9.1f, 0.35f, 12.1f), CompanyOrange * 0.75f, new Vector3(-6f, 0f, 4f)); // faded band
+            Block(r, new Vector3(0.3f, 1.2f, 6.5f), new Vector3(7.5f, 2.4f, 2f), hull * 0.75f, new Vector3(18f, 0f, 3f));   // crumpled nose, half buried
+            Block(r, new Vector3(-2.5f, 2.6f, -5.8f), new Vector3(2.2f, 2.2f, 1.2f), DarkSteel);                             // engine
+            Block(r, new Vector3(2.5f, 2.4f, -5.8f), new Vector3(2.2f, 2.2f, 1.2f), DarkSteel);
+            Block(r, new Vector3(-2.5f, 2.6f, -6.45f), new Vector3(1.6f, 1.6f, 0.1f), Oil);                                  // burnt nozzles
+            Block(r, new Vector3(2.5f, 2.4f, -6.45f), new Vector3(1.6f, 1.6f, 0.1f), Oil);
+            Block(r, new Vector3(4.6f, 1.5f, 1.5f), new Vector3(0.1f, 2.6f, 2.8f), Oil);                                     // torn-open side door
+            Block(r, new Vector3(5.6f, 0.08f, 2.4f), new Vector3(2.6f, 0.14f, 2.9f), hull * 0.85f, new Vector3(0f, 25f, 0f));   // door panel on the ground
+            Piece(r, LowPoly.Limb(5, 0.5f), new Vector3(-3.4f, 4f, 2f), new Vector3(0.15f, 2.2f, 0.15f), DarkSteel, new Vector3(0f, 0f, 35f)); // bent antenna
+            Solid(r, new Vector3(0f, 2f, -0.5f), new Vector3(9f, 4f, 11f));
+            Solid(r, new Vector3(0.3f, 1.25f, 6.2f), new Vector3(7.5f, 2.5f, 2.6f));
+            return r;
+        }
+
         /// <summary>A flat decal-like patch on the ground (oil stain, dust). No collision.</summary>
         public static void GroundPatch(Transform parent, Vector3 pos, float size, Color colour, float yaw)
         {

@@ -43,6 +43,7 @@ namespace HazardPay.Core
             gm.Pad = BuildSummoningPad();
             gm.Ship = BuildShip();
             Physics.SyncTransforms(); // so scenery placement can check against what's already built
+            BuildDrossSet(rng);
             BuildScenery(rng);
 
             // Navigation mesh: lets creatures find paths around the scrap. Built with the ship door closed,
@@ -263,6 +264,120 @@ namespace HazardPay.Core
         }
 
         /// <summary>Boulders, lamps, ground patches, pebbles and a ring of distant mountains.</summary>
+        /// <summary>
+        /// Finds a clear spot near <paramref name="desired"/> for something with the given half-size (plus clearance,
+        /// so no narrow gaps form between props). Returns false if nothing nearby is free.
+        /// </summary>
+        private static bool FindSpot(Vector3 desired, Vector3 half, float clearance, out Vector3 spot)
+        {
+            Vector3 box = half + new Vector3(clearance, 0f, clearance);
+            for (int ring = 0; ring < 12; ring++)
+            for (int i = 0; i < (ring == 0 ? 1 : 12); i++)
+            {
+                float a = i / 12f * Mathf.PI * 2f;
+                spot = desired + new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * ring * 4f;
+                if (Mathf.Abs(spot.x) > MapHalfSize - box.x - 2f || Mathf.Abs(spot.z) > MapHalfSize - box.z - 2f) continue;
+                if (NearReservedArea(spot.x, spot.z, Mathf.Max(box.x, box.z))) continue;
+                if (Physics.CheckBox(spot + Vector3.up * (half.y + 0.15f), box)) continue;
+                return true;
+            }
+            spot = desired;
+            return false;
+        }
+
+        /// <summary>
+        /// The Dross set dressing (docs/art/CREATURES.md): the previous crew's wreck, rendering vats, skulls,
+        /// supply pods, floodlights, signs. Everything obeys the no-stuck rules (upright boxes, >= 1.1 m tall or flat).
+        /// </summary>
+        private static void BuildDrossSet(System.Random rng)
+        {
+            Transform set = Group("DrossSet");
+            void Sync() => Physics.SyncTransforms();
+
+            // The previous crew: a crashed contractor ship with two of its crew who didn't make the launch.
+            if (FindSpot(new Vector3(-55f, 0f, -30f), new Vector3(6.5f, 2.5f, 7.5f), 2f, out Vector3 wreckAt))
+            {
+                Transform wreck = PropKit.ShipWreck(set, wreckAt, 35f);
+                CrewModel.Build(wreck, new Vector3(4.85f, 0f, -2.5f), 90f, CrewModel.Pose.Sitting, null, 1);
+                CrewModel.Build(wreck, new Vector3(7.5f, 0f, 5.5f), 200f, CrewModel.Pose.FaceDown, null, 2);
+                PropKit.Bones(wreck, new Vector3(8f, 0f, -1f), rng, 4);
+                PropKit.SupplyPod(set, wreckAt + Quaternion.Euler(0f, 35f, 0f) * new Vector3(9f, 0f, -6f), 20f, true);
+                PropKit.HazardSign(set, wreckAt + Quaternion.Euler(0f, 35f, 0f) * new Vector3(-7f, 0f, 9f), 150f);
+                Sync();
+            }
+
+            // A rendering station: vats, a fuel tank, cable drums, a floodlight and barriers.
+            if (FindSpot(new Vector3(52f, 0f, -45f), new Vector3(7f, 2.2f, 6f), 2.5f, out Vector3 vatsAt))
+            {
+                Transform station = PropKit.Root(set, "RenderStation", vatsAt, 20f);
+                PropKit.RenderVat(station, new Vector3(-2.5f, 0f, 0f), 0f);
+                PropKit.RenderVat(station, new Vector3(3f, 0f, 1f), 140f);
+                PropKit.FuelTank(station, new Vector3(0f, 0f, -5f), 90f);
+                PropKit.CableSpool(station, new Vector3(5.5f, 0f, -4.5f), 30f);
+                PropKit.FloodlightTower(station, new Vector3(-6f, 0f, 4f), 120f);
+                Sync();
+            }
+
+            // Skulls and bones: the food chain, and landmarks you can navigate by.
+            Vector3[] skulls = { new Vector3(20f, 0f, 55f), new Vector3(-62f, 0f, 60f), new Vector3(62f, 0f, 62f) };
+            foreach (Vector3 s in skulls)
+            {
+                float scale = R(rng, 0.85f, 1.25f);
+                if (!FindSpot(s, new Vector3(1.4f, 1f, 1.8f) * scale, 2.5f, out Vector3 at)) continue;
+                PropKit.Skull(set, at, R(rng, 0f, 360f), scale);
+                PropKit.Bones(set, at + new Vector3(2.5f, 0f, 1f), rng, 5);
+                Sync();
+            }
+
+            // Supply pods dropped by Tallow & Sons, scattered across the field.
+            Vector3[] pods = { new Vector3(-28f, 0f, -12f), new Vector3(30f, 0f, 5f), new Vector3(-12f, 0f, 30f), new Vector3(40f, 0f, 45f), new Vector3(-48f, 0f, 5f) };
+            foreach (Vector3 p in pods)
+            {
+                if (!FindSpot(p, new Vector3(0.7f, 1.1f, 0.7f), 2.5f, out Vector3 at)) continue;
+                PropKit.SupplyPod(set, at, R(rng, 0f, 360f), rng.NextDouble() < 0.4);
+                Sync();
+            }
+
+            // Floodlights: pools of white light at night, away from the sodium lamps on the main path.
+            Vector3[] floods = { new Vector3(-30f, 0f, -40f), new Vector3(28f, 0f, 30f), new Vector3(-25f, 0f, 50f), new Vector3(60f, 0f, 5f) };
+            foreach (Vector3 f in floods)
+            {
+                if (!FindSpot(f, new Vector3(0.6f, 3.6f, 0.6f), 2.5f, out Vector3 at)) continue;
+                PropKit.FloodlightTower(set, at, R(rng, 0f, 360f));
+                Sync();
+            }
+
+            // Warning signs and barrier lines: corporate rules in a place nobody follows them.
+            Vector3[] signs = { new Vector3(15f, 0f, -20f), new Vector3(-18f, 0f, 8f), new Vector3(35f, 0f, -10f), new Vector3(-40f, 0f, 45f), new Vector3(10f, 0f, 48f), new Vector3(-8f, 0f, -60f) };
+            foreach (Vector3 s in signs)
+            {
+                if (!FindSpot(s, new Vector3(0.3f, 1.2f, 0.3f), 2f, out Vector3 at)) continue;
+                PropKit.HazardSign(set, at, R(rng, 0f, 360f));
+                Sync();
+            }
+            Vector3[] barriers = { new Vector3(-35f, 0f, 20f), new Vector3(22f, 0f, -55f), new Vector3(-60f, 0f, -60f) };
+            foreach (Vector3 b in barriers)
+            {
+                float yaw = R(rng, 0f, 180f);
+                if (!FindSpot(b, new Vector3(3.5f, 0.6f, 3.5f), 2f, out Vector3 at)) continue;
+                Transform line = PropKit.Root(set, "BarrierLine", at, yaw);
+                PropKit.Barrier(line, new Vector3(-2.25f, 0f, 0f), 0f); // two flush barriers: one 4.4 m wall
+                PropKit.Barrier(line, new Vector3(-0.05f, 0f, 0f), 0f);
+                Sync();
+            }
+
+            // Fuel tanks and cable drums as smaller clutter.
+            for (int i = 0; i < 4; i++)
+            {
+                var want = new Vector3(R(rng, -70f, 70f), 0f, R(rng, -70f, 70f));
+                bool tank = i % 2 == 0;
+                if (!FindSpot(want, tank ? new Vector3(2.1f, 0.9f, 2.1f) : new Vector3(0.8f, 0.7f, 0.8f), 2.5f, out Vector3 at)) continue;
+                if (tank) PropKit.FuelTank(set, at, R(rng, 0f, 360f));
+                else PropKit.CableSpool(set, at, R(rng, 0f, 360f));
+                Sync();
+            }
+        }
+
         private static void BuildScenery(System.Random rng)
         {
             Transform scenery = Group("Scenery");

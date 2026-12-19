@@ -3,6 +3,7 @@ using System.Linq;
 using System.Text;
 using HazardPay.Core;
 using HazardPay.Creatures;
+using HazardPay.Data;
 using HazardPay.World;
 using UnityEngine;
 
@@ -388,6 +389,79 @@ namespace HazardPay.EditorTools
             float pitch = -Mathf.Atan2(fromCam.y, new Vector2(fromCam.x, fromCam.z).magnitude) * Mathf.Rad2Deg;
             p.Look.SetPitch(pitch);
             return $"looking at {target} (pitch {pitch:0})";
+        }
+
+        /// <summary>
+        /// Spawns a frozen creature facing the player for screenshots: "scuttler", "rustback", "lurker", "boss",
+        /// optionally ":gilded", ":armored", ":frenzied", ":leader", and ":walk" to let it move instead of freezing.
+        /// </summary>
+        public static string Showcase(string spec)
+        {
+            string[] parts = spec.Split(':');
+            var p = GM.Player;
+            (CreatureData data, float dist) = parts[0] switch
+            {
+                "rustback" => (Content.Rustback, 6f),
+                "lurker" => (Content.PipeLurker, 3.8f),
+                "boss" => (Content.BurrowMother, 12f),
+                _ => (Content.Scuttler, 3f),
+            };
+            bool Has(string s) => System.Array.IndexOf(parts, s) > 0;
+            CreatureVariant variant = Has("armored") ? CreatureVariant.Armored : Has("frenzied") ? CreatureVariant.Frenzied : CreatureVariant.Normal;
+            Vector3 pos = p.transform.position + p.transform.forward * dist;
+            if (UnityEngine.AI.NavMesh.SamplePosition(pos, out UnityEngine.AI.NavMeshHit hit, 5f, UnityEngine.AI.NavMesh.AllAreas)) pos = hit.position;
+            Creature c = Creature.Build(data, pos, Has("gilded"), false, false, variant, p, Has("leader"));
+            Vector3 face = p.transform.position - c.transform.position;
+            face.y = 0f;
+            c.transform.rotation = Quaternion.LookRotation(face) * Quaternion.Euler(0f, 30f, 0f);
+            if (!Has("walk"))
+            {
+                c.enabled = false;
+                c.GetComponent<UnityEngine.AI.NavMeshAgent>().enabled = false;
+            }
+            return $"showcase {c.name} at {Vector3.Distance(c.transform.position, p.transform.position):0.0} m";
+        }
+
+        /// <summary>Forces every creature's rig into a pose: idle, move, tell, attack, stagger, grab, hidden, dead.</summary>
+        public static string RigPose(string pose)
+        {
+            var parsed = (HazardPay.Creatures.RigPose)System.Enum.Parse(typeof(HazardPay.Creatures.RigPose), pose, true);
+            int n = 0;
+            foreach (var rig in Object.FindObjectsByType<CreatureRig>())
+            {
+                var c = rig.GetComponent<Creature>();
+                if (c != null) c.enabled = false;
+                rig.Pose = parsed;
+                if (parsed == HazardPay.Creatures.RigPose.Tell && rig.Body != null) rig.Body.localRotation = Quaternion.Euler(-28f, 0f, 0f);
+                n++;
+            }
+            return $"posed {n} rigs: {parsed}";
+        }
+
+        /// <summary>Selects a hotbar slot (1-4), like pressing the number key.</summary>
+        public static string SelectSlot(string slot)
+        {
+            GM.Player.Inventory.Select(int.Parse(slot) - 1);
+            return Status();
+        }
+
+        /// <summary>Position of the first object with this name, e.g. "ShipWreck".</summary>
+        public static string Find(string name)
+        {
+            GameObject go = GameObject.Find(name);
+            return go != null ? $"{go.transform.position.x:0.0},{go.transform.position.y:0.0},{go.transform.position.z:0.0}" : "error: not found";
+        }
+
+        /// <summary>Removes every creature and carcass (for clean screenshots).</summary>
+        public static string ClearCreatures()
+        {
+            int n = 0;
+            foreach (var rig in Object.FindObjectsByType<CreatureRig>())
+            {
+                Object.Destroy(rig.gameObject);
+                n++;
+            }
+            return $"removed {n}";
         }
 
         /// <summary>Opens a screen for screenshots: bag, pause, settings[:tab], gameover, victory, none.</summary>

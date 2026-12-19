@@ -2,7 +2,7 @@
 
 **Status:** **decided 2026-12-19: A, cel-shaded (toon + ink outlines).** F10 still cycles the styles for comparison.
 
-**Built so far:** toon shader and ink outlines; a low-poly prop kit generated in code (`LowPoly`, `PropKit`): barrels, crates, shipping containers, tire stacks, girders, wrecked trucks, sodium lamps, boulders, ground patches, pebbles, distant mountains; ship dressing (hazard stripes, Tallow & Sons logo, signs, roof antenna, pipes, lockers); standing stones at the summoning site; moonlit nights with blue-grey ink lines; the UI theme (Chakra Petch, slate and olive, see section 7); the notice board.
+**Built so far:** toon shader and ink outlines; a low-poly prop kit generated in code (`LowPoly`, `PropKit`): barrels, crates, shipping containers, tire stacks, girders, wrecked trucks, sodium lamps, boulders, ground patches, pebbles, distant mountains; ship dressing (hazard stripes, Tallow & Sons logo, signs, roof antenna, pipes, lockers); standing stones at the summoning site; moonlit nights with blue-grey ink lines; the UI theme (Chakra Petch, slate and olive, see section 7); the notice board. **Creatures, characters and Dross props (2026-12-19):** see `docs/art/CREATURES.md` (code-built creature bodies with procedural animation, the contractor model, first-person hands, wreck site, rendering station, skulls, supply pods, floodlights, signs, barriers).
 
 ## 1. The look in one sentence
 **"Corporate Grime":** chunky low-poly shapes, flat toon lighting, dark ink outlines, heavy fog, and a cheerful corporate brand clashing with a rusty, hostile world.

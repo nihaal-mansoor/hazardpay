@@ -1,0 +1,378 @@
+using System.Collections.Generic;
+using HazardPay.Core;
+using HazardPay.Data;
+using HazardPay.World;
+using UnityEngine;
+
+namespace HazardPay.Creatures
+{
+    /// <summary>A weak point to create on a model, in body-pivot space.</summary>
+    public struct WeakSpec
+    {
+        public Vector3 Position;
+        public float Diameter;
+        public bool Always;
+        public float Health;
+        public Color Colour;
+    }
+
+    /// <summary>What a model builder hands back to Creature.Build.</summary>
+    public class CreatureModel
+    {
+        public CreatureRig Rig;
+        public readonly List<WeakSpec> Weak = new List<WeakSpec>();
+        /// <summary>Invisible armour colliders: centre and size in body-pivot space.</summary>
+        public readonly List<(Vector3 centre, Vector3 size)> Armor = new List<(Vector3, Vector3)>();
+    }
+
+    /// <summary>Colours for one creature (already adjusted for variants and gilded).</summary>
+    public struct CreatureLook
+    {
+        public Color Main, Second, Dark, Limb, Bone, Eye;
+        public bool Gold, Leader;
+    }
+
+    /// <summary>
+    /// Builds the low-poly creature bodies in code (see docs/art/CREATURES.md for the design sheets).
+    /// Every model is built at its nominal size and scaled by k to the creature's actual size.
+    /// Coordinates are in the body pivot's space (the pivot sits at half the hitbox height).
+    /// </summary>
+    public static class CreatureModels
+    {
+        private static float k = 1f;
+        private static bool gold;
+
+        private static readonly Color Cyan = new Color(0.3f, 1f, 0.85f);
+        private static readonly Color SacOrange = new Color(1f, 0.45f, 0.2f);
+
+        public static CreatureLook LookFor(CreatureData data, CreatureVariant variant, bool rare, bool leader)
+        {
+            Color main = data.colour;
+            var look = new CreatureLook { Leader = leader, Gold = rare, Eye = new Color(1f, 0.8f, 0.3f), Bone = new Color(0.78f, 0.72f, 0.6f) };
+            switch (data.role)
+            {
+                case CreatureRole.Tank:
+                    look.Main = new Color(0.5f, 0.32f, 0.2f);
+                    look.Second = new Color(0.31f, 0.48f, 0.43f);   // verdigris
+                    look.Dark = new Color(0.22f, 0.18f, 0.16f);
+                    look.Limb = new Color(0.25f, 0.2f, 0.17f);
+                    break;
+                case CreatureRole.Ambusher:
+                    look.Main = new Color(0.16f, 0.2f, 0.16f);
+                    look.Second = new Color(0.5f, 0.48f, 0.4f);     // pale belly
+                    look.Dark = new Color(0.06f, 0.05f, 0.05f);
+                    look.Limb = new Color(0.35f, 0.33f, 0.28f);
+                    look.Eye = new Color(0.55f, 1f, 0.45f);
+                    break;
+                case CreatureRole.Boss:
+                    look.Main = new Color(0.45f, 0.17f, 0.1f);
+                    look.Second = new Color(0.36f, 0.13f, 0.09f);
+                    look.Dark = new Color(0.22f, 0.09f, 0.07f);
+                    look.Limb = new Color(0.3f, 0.12f, 0.08f);
+                    look.Bone = new Color(0.86f, 0.8f, 0.68f);
+                    look.Eye = new Color(1f, 0.15f, 0.1f);
+                    break;
+                default: // Scuttler
+                    look.Main = Color.Lerp(main, new Color(0.75f, 0.42f, 0.2f), 0.6f);
+                    look.Second = Color.Lerp(main, new Color(0.62f, 0.33f, 0.16f), 0.6f);
+                    look.Dark = new Color(0.22f, 0.14f, 0.1f);
+                    look.Limb = new Color(0.14f, 0.11f, 0.1f);
+                    break;
+            }
+
+            if (variant == CreatureVariant.Armored)
+            {
+                look.Main = Color.Lerp(look.Main, new Color(0.5f, 0.52f, 0.56f), 0.5f);
+                look.Second = Color.Lerp(look.Second, new Color(0.45f, 0.47f, 0.5f), 0.5f);
+            }
+            if (variant == CreatureVariant.Frenzied)
+            {
+                look.Main = Color.Lerp(look.Main, new Color(0.6f, 0.1f, 0.08f), 0.4f);
+                look.Eye = new Color(1f, 0.15f, 0.1f);
+            }
+            if (rare)
+            {
+                look.Main = new Color(1f, 0.78f, 0.2f);
+                look.Second = new Color(0.9f, 0.65f, 0.15f);
+            }
+            return look;
+        }
+
+        public static CreatureModel Build(CreatureData data, Transform root, Transform body, Vector3 size, CreatureLook look)
+        {
+            var rig = root.gameObject.AddComponent<CreatureRig>();
+            rig.Body = body;
+            var model = new CreatureModel { Rig = rig };
+            gold = look.Gold;
+            switch (data.role)
+            {
+                case CreatureRole.Tank: Rustback(model, root, body, size, look); break;
+                case CreatureRole.Ambusher: Lurker(model, root, body, size, look); break;
+                case CreatureRole.Boss: BurrowMother(model, root, body, size, look); break;
+                default: Scuttler(model, root, body, size, look); break;
+            }
+            rig.Finish();
+            return model;
+        }
+
+        // ---------- Helpers (all positions and sizes scaled by k) ----------
+
+        private static Vector3 V(float x, float y, float z) => new Vector3(x, y, z) * k;
+
+        private static GameObject P(Transform parent, Mesh mesh, Vector3 pos, Vector3 scale, Color colour, Vector3 euler = default, bool glow = false)
+            => PropKit.Piece(parent, mesh, pos, scale, colour, euler, glow);
+
+        /// <summary>A piece in the creature's main colour (glows when gilded).</summary>
+        private static GameObject Shell(Transform parent, Mesh mesh, Vector3 pos, Vector3 scale, Color colour, Vector3 euler = default)
+            => PropKit.Piece(parent, mesh, pos, scale, colour, euler, gold);
+
+        private static Transform Pivot(Transform parent, string name, Vector3 pos, Vector3 euler = default)
+        {
+            var t = new GameObject(name).transform;
+            t.SetParent(parent, false);
+            t.localPosition = pos;
+            t.localRotation = Quaternion.Euler(euler);
+            return t;
+        }
+
+        private static void Eyes(Transform head, Vector3 pos, float size, CreatureLook look)
+        {
+            // A softer glow, so amber still reads as amber instead of blowing out to white.
+            Mesh m = LowPoly.Blob(6, 3);
+            Material eye = WorldPalette.Instance.Get(look.Eye, true, 0.45f);
+            P(head, m, new Vector3(-pos.x, pos.y, pos.z), Vector3.one * size, look.Eye).GetComponent<Renderer>().sharedMaterial = eye;
+            P(head, m, pos, Vector3.one * size, look.Eye).GetComponent<Renderer>().sharedMaterial = eye;
+        }
+
+        private static void Weak(CreatureModel model, Vector3 pos, float diameter, Color colour, bool always = false, float health = 0f)
+            => model.Weak.Add(new WeakSpec { Position = pos, Diameter = diameter, Colour = colour, Always = always, Health = health });
+
+        // =====================================================================
+        // Scuttler: a rust tick the size of a dog
+        // =====================================================================
+        private static void Scuttler(CreatureModel model, Transform root, Transform body, Vector3 size, CreatureLook look)
+        {
+            k = size.z / 1.1f;
+            CreatureRig rig = model.Rig;
+
+            P(body, LowPoly.Blob(8, 4), V(0f, -0.02f, 0f), V(0.78f, 0.26f, 0.95f), look.Dark);
+            Mesh dome = LowPoly.Dome(8, 2);
+            Shell(body, dome, V(0f, 0f, -0.3f), V(0.78f, 0.34f, 0.52f), look.Main);
+            Shell(body, dome, V(0f, 0.02f, 0f), V(0.92f, 0.44f, 0.56f), look.Second);
+            Shell(body, dome, V(0f, 0f, 0.27f), V(0.76f, 0.34f, 0.46f), look.Main);
+            Mesh spike = LowPoly.Limb(4, 0f);
+            P(body, spike, V(0.2f, 0.15f, -0.05f), V(0.06f, 0.12f, 0.06f), look.Dark, new Vector3(-20f, 0f, -15f));
+            P(body, spike, V(-0.2f, 0.15f, -0.05f), V(0.06f, 0.12f, 0.06f), look.Dark, new Vector3(-20f, 0f, 15f));
+
+            Transform head = Pivot(body, "Head", V(0f, -0.02f, 0.5f));
+            P(head, LowPoly.Blob(7, 4), V(0f, 0f, 0.03f), V(0.36f, 0.2f, 0.26f), look.Dark * 1.5f);
+            Eyes(head, V(0.09f, 0.06f, 0.13f), 0.07f * k, look);
+            rig.Head = head;
+
+            // Mandibles: hooked, pointing forward and in; they spread wide for the tell.
+            for (int s = -1; s <= 1; s += 2)
+            {
+                Transform jaw = Pivot(head, "Mandible", V(s * 0.1f, -0.04f, 0.12f), new Vector3(0f, -s * 14f, 0f));
+                P(jaw, spike, Vector3.zero, V(0.06f, 0.24f, 0.06f), look.Bone * 0.8f, new Vector3(90f, 0f, 0f));
+                rig.AddJaw(jaw, new Vector3(0f, s * 50f, 0f));
+            }
+
+            if (look.Leader)
+                P(body, LowPoly.Blob(5, 3), V(0f, 0.24f, 0.02f), V(0.07f, 0.24f, 0.4f), new Color(1f, 0.5f, 0.1f), default, true);
+
+            // Six legs, splayed like a spider's, knees high. Tripod gait: L-front, R-middle, L-back step together.
+            float[] hipZ = { 0.28f, 0f, -0.28f };
+            float[] footZ = { 0.6f, 0.03f, -0.52f };
+            for (int s = -1; s <= 1; s += 2)
+            for (int i = 0; i < 3; i++)
+            {
+                Transform hip = Pivot(body, "Hip", V(s * 0.33f, -0.04f, hipZ[i]));
+                int group = ((s < 0 ? 0 : 1) + i) % 2;
+                rig.AddLeg(hip, 0.38f * k, 0.48f * k, 0.065f * k, look.Limb, V(s * 0.74f, 0f, footZ[i]),
+                    new Vector3(s * 0.6f, 1f, 0f), group, i == 0);
+            }
+
+            Weak(model, V(0f, -0.1f, 0.46f), 0.28f * k, Cyan);
+            rig.StepHeight = 0.12f * k;
+            rig.StepDuration = 0.1f;
+            rig.StepThreshold = 0.2f * k;
+            rig.SwayAmount = 8f;
+        }
+
+        // =====================================================================
+        // Rustback: it eats scrap metal, and it wears what it eats
+        // =====================================================================
+        private static void Rustback(CreatureModel model, Transform root, Transform body, Vector3 size, CreatureLook look)
+        {
+            k = size.z / 2.4f;
+            CreatureRig rig = model.Rig;
+            Color plate = new Color(0.34f, 0.3f, 0.29f);
+
+            P(body, LowPoly.Blob(10, 5), V(0f, -0.08f, 0f), V(1.45f, 0.8f, 2.0f), look.Dark);
+            Mesh dome = LowPoly.Dome(9, 3);
+            Shell(body, dome, V(0f, 0.02f, 0.58f), V(1.6f, 1.0f, 1.0f), look.Main);
+            Shell(body, dome, V(0f, 0.08f, 0f), V(1.85f, 1.15f, 1.25f), Color.Lerp(look.Main, look.Second, 0.55f));
+            Shell(body, dome, V(0f, 0.02f, -0.62f), V(1.6f, 0.95f, 1.0f), look.Main);
+            // The middle plate is oxidised teal (verdigris); a ridge of rivet spikes runs along the top.
+            Mesh spike = LowPoly.Limb(5, 0f);
+            foreach (float z in new[] { -0.62f, -0.2f, 0.22f, 0.6f })
+                P(body, spike, V(0f, z == -0.2f || z == 0.22f ? 0.6f : 0.48f, z), V(0.16f, 0.28f, 0.16f), look.Dark);
+
+            Transform head = Pivot(body, "Head", V(0f, -0.12f, 1.0f));
+            P(head, LowPoly.Blob(8, 4), V(0f, 0f, 0.15f), V(0.75f, 0.6f, 0.62f), look.Dark * 1.2f);
+            // The ram plate (armour) and two short horns.
+            P(head, LowPoly.Blob(7, 3, 0.1f, 9), V(0f, 0.14f, 0.42f), V(1.25f, 0.78f, 0.3f), plate);
+            P(head, spike, V(-0.32f, 0.3f, 0.5f), V(0.15f, 0.38f, 0.15f), look.Bone, new Vector3(55f, 0f, 10f));
+            P(head, spike, V(0.32f, 0.3f, 0.5f), V(0.15f, 0.38f, 0.15f), look.Bone, new Vector3(55f, 0f, -10f));
+            Eyes(head, V(0.48f, 0.02f, 0.38f), 0.1f * k, look);
+            // Lower jaw: hangs open for the roar.
+            Transform jaw = Pivot(head, "Jaw", V(0f, -0.22f, 0.18f));
+            P(jaw, LowPoly.Blob(6, 3), V(0f, -0.05f, 0.18f), V(0.6f, 0.2f, 0.42f), look.Dark);
+            rig.AddJaw(jaw, new Vector3(28f, 0f, 0f));
+            rig.Head = head;
+
+            if (look.Leader)
+                P(head, spike, V(0f, 0.55f, 0.35f), V(0.2f, 0.5f, 0.2f), new Color(1f, 0.5f, 0.1f), new Vector3(-20f, 0f, 0f), true);
+
+            // Four short, thick legs; diagonal pairs move together. The front-left paws the ground in the tell.
+            for (int s = -1; s <= 1; s += 2)
+            for (int f = -1; f <= 1; f += 2)
+            {
+                Transform hip = Pivot(body, "Hip", V(s * 0.58f, -0.2f, f * 0.65f));
+                int group = (s * f) > 0 ? 0 : 1;
+                rig.AddLeg(hip, 0.34f * k, 0.36f * k, 0.28f * k, look.Limb, V(s * 0.82f, 0f, f * 0.78f),
+                    new Vector3(s * 0.4f, 0.2f, 0.8f), group, s < 0 && f > 0, LowPoly.Blob(6, 3), V(0.32f, 0.16f, 0.36f));
+            }
+
+            Weak(model, V(0f, -0.38f, 1.18f), 0.5f * k, Cyan);
+            model.Armor.Add((V(0f, 0.04f, 1.42f), V(1.25f, 0.72f, 0.3f)));
+            model.Armor.Add((V(0f, 0.6f, -0.05f), V(1.75f, 0.3f, 2.0f)));
+            rig.StepHeight = 0.18f * k;
+            rig.StepDuration = 0.26f;
+            rig.StepThreshold = 0.32f * k;
+            rig.SwayAmount = 5f;
+        }
+
+        // =====================================================================
+        // Pipe Lurker: a lamprey-mouthed eel
+        // =====================================================================
+        private static void Lurker(CreatureModel model, Transform root, Transform body, Vector3 size, CreatureLook look)
+        {
+            k = size.z / 1.6f;
+            CreatureRig rig = model.Rig;
+
+            P(body, LowPoly.Blob(8, 4), V(0f, 0f, -0.1f), V(0.5f, 0.42f, 0.78f), look.Main);
+            P(body, LowPoly.Blob(6, 3), V(0f, -0.12f, -0.1f), V(0.36f, 0.18f, 0.6f), look.Second);
+            Mesh gland = LowPoly.Blob(6, 3);
+            P(body, gland, V(0.24f, 0.05f, -0.12f), V(0.08f, 0.12f, 0.16f), new Color(0.3f, 0.9f, 0.4f), default, true);
+            P(body, gland, V(-0.24f, 0.05f, -0.12f), V(0.08f, 0.12f, 0.16f), new Color(0.3f, 0.9f, 0.4f), default, true);
+
+            Transform head = Pivot(body, "Head", V(0f, 0.02f, 0.28f));
+            Shell(head, LowPoly.Blob(8, 4), V(0f, 0f, 0.12f), V(0.56f, 0.46f, 0.56f), look.Main);
+            P(head, LowPoly.Blob(6, 3), V(0f, -0.12f, 0.1f), V(0.42f, 0.2f, 0.42f), look.Second);
+            // The round lamprey mouth: a pale ring, a black throat, four rows of hooked teeth.
+            P(head, LowPoly.Limb(10, 1f), V(0f, 0f, 0.34f), V(0.44f, 0.1f, 0.44f), look.Second * 0.8f, new Vector3(90f, 0f, 0f));
+            P(head, LowPoly.Blob(8, 3), V(0f, 0f, 0.43f), V(0.32f, 0.32f, 0.05f), new Color(0.03f, 0.02f, 0.02f));
+            Mesh tooth = LowPoly.Limb(4, 0f);
+            for (int i = 0; i < 4; i++)
+            {
+                float a = i * 90f;
+                Vector3 radial = Quaternion.Euler(0f, 0f, a) * Vector3.right;
+                Transform jaw = Pivot(head, "Teeth", V(0f, 0f, 0.44f) + radial * 0.17f * k, new Vector3(0f, 0f, a));
+                for (int t = -1; t <= 1; t += 2)
+                    P(jaw, tooth, new Vector3(0f, t * 0.05f * k, 0f), V(0.045f, 0.13f, 0.045f), look.Bone, new Vector3(0f, 45f, 90f));
+                rig.AddJaw(jaw, new Vector3(0f, 65f, 0f));
+            }
+            Eyes(head, V(0.2f, 0.15f, 0.26f), 0.055f * k, look);
+            rig.Head = head;
+
+            // Small hooked claws behind the head.
+            for (int s = -1; s <= 1; s += 2)
+            {
+                P(body, tooth, V(s * 0.24f, -0.1f, 0.22f), V(0.05f, 0.24f, 0.05f), look.Limb, new Vector3(150f, 0f, s * 15f));
+                P(body, tooth, V(s * 0.22f, -0.12f, -0.28f), V(0.05f, 0.2f, 0.05f), look.Limb, new Vector3(150f, 0f, s * 15f));
+            }
+
+            // The tail: five segments that follow the head (built on the root, placed by the rig every frame).
+            float[] widths = { 0.46f, 0.4f, 0.33f, 0.26f, 0.18f };
+            for (int i = 0; i < widths.Length; i++)
+            {
+                Transform seg = Pivot(root, "Tail" + i, Vector3.zero);
+                Shell(seg, LowPoly.Blob(8, 3), Vector3.zero, V(widths[i], widths[i] * 0.8f, 0.46f), look.Main);
+                P(seg, LowPoly.Blob(6, 3), V(0f, -widths[i] * 0.25f, 0f), V(widths[i] * 0.7f, widths[i] * 0.35f, 0.4f), look.Second);
+                rig.Chain.Add(seg);
+            }
+            rig.ChainSpacing = 0.34f * k;
+
+            Weak(model, V(0f, 0.02f, 0.72f), 0.28f * k, Cyan);
+            rig.SwayAmount = 12f;
+        }
+
+        // =====================================================================
+        // Burrow Mother: the ground is her back
+        // =====================================================================
+        private static void BurrowMother(CreatureModel model, Transform root, Transform body, Vector3 size, CreatureLook look)
+        {
+            k = size.z / 5f;
+            CreatureRig rig = model.Rig;
+
+            P(body, LowPoly.Blob(12, 6, 0.1f, 7), V(0f, -0.15f, -0.2f), V(3.9f, 2.5f, 4.4f), look.Dark);
+            Mesh dome = LowPoly.Dome(9, 3);
+            Shell(body, dome, V(-0.9f, -0.35f, 0.5f), V(2.2f, 2.6f, 2.0f), look.Main);
+            Shell(body, dome, V(0.9f, -0.35f, 0.3f), V(2.1f, 2.5f, 2.0f), look.Second);
+            Shell(body, dome, V(0f, -0.25f, -1.1f), V(2.6f, 2.7f, 2.2f), look.Main);
+            Shell(body, dome, V(0f, -0.7f, -2.1f), V(2.4f, 1.7f, 1.4f), look.Second);
+            // Membranes under the egg sacs, and spikes along the rim.
+            Vector3[] sacs = { V(-1f, 1.25f, -0.6f), V(1f, 1.25f, -0.6f), V(0f, 1.125f, -1.9f) };
+            foreach (Vector3 s in sacs) P(body, dome, s + V(0f, -0.45f, 0f), V(1.6f, 0.7f, 1.6f), new Color(0.3f, 0.08f, 0.06f));
+            Mesh spike = LowPoly.Limb(5, 0f);
+            for (int i = 0; i < 7; i++)
+            {
+                float a = Mathf.Lerp(-150f, 150f, i / 6f) * Mathf.Deg2Rad;
+                Vector3 p = V(Mathf.Sin(a) * 1.75f, 0.1f, Mathf.Cos(a) * 2.0f - 0.4f);
+                P(body, spike, p, V(0.28f, 0.8f, 0.28f), look.Bone * 0.85f, new Vector3(Mathf.Cos(a) * 35f, 0f, -Mathf.Sin(a) * 35f));
+            }
+
+            Transform head = Pivot(body, "Head", V(0f, -0.4f, 2.0f));
+            P(head, LowPoly.Blob(10, 5), V(0f, 0f, 0.3f), V(1.8f, 1.1f, 1.3f), look.Dark * 1.2f);
+            Shell(head, dome, V(0f, 0.15f, 0.25f), V(1.95f, 1.0f, 1.25f), look.Main);
+            Mesh pit = LowPoly.Blob(6, 3);
+            foreach (Vector3 e in new[] { V(-0.35f, 0.12f, 0.88f), V(0.35f, 0.12f, 0.88f), V(-0.62f, 0.02f, 0.74f), V(0.62f, 0.02f, 0.74f) })
+                P(head, pit, e, Vector3.one * 0.13f * k, look.Eye, default, true);
+            Transform jaw = Pivot(head, "Jaw", V(0f, -0.35f, 0.15f));
+            P(jaw, LowPoly.Blob(8, 3), V(0f, -0.05f, 0.45f), V(1.5f, 0.35f, 1.0f), look.Dark);
+            foreach (float x in new[] { -0.5f, -0.18f, 0.18f, 0.5f })
+                P(jaw, spike, V(x, 0.05f, 0.85f), V(0.1f, 0.28f, 0.1f), look.Bone);
+            rig.AddJaw(jaw, new Vector3(28f, 0f, 0f));
+            rig.Head = head;
+
+            // Two huge shovel claws. They dig while she walks and rise for the slam.
+            for (int s = -1; s <= 1; s += 2)
+            {
+                Transform shoulder = Pivot(body, "Shoulder", V(s * 1.55f, -0.35f, 1.5f));
+                P(shoulder, LowPoly.Limb(6, 0.7f), Vector3.zero, V(0.5f, 1.4f, 0.5f), look.Limb, new Vector3(110f, s * -8f, 0f));
+                Transform hand = Pivot(shoulder, "Claw", V(0f, -0.48f, 1.32f));
+                Shell(hand, LowPoly.Blob(7, 3), Vector3.zero, V(0.65f, 0.42f, 0.55f), look.Main);
+                foreach (float x in new[] { -0.2f, 0f, 0.2f })
+                    P(hand, spike, V(x, -0.05f, 0.2f), V(0.15f, 0.75f, 0.15f), look.Bone, new Vector3(105f, 0f, 0f));
+                rig.AddArm(shoulder, s > 0 ? 0f : Mathf.PI);
+            }
+
+            // A fringe of stubby legs.
+            float[] zs = { 0.6f, -0.5f, -1.6f };
+            for (int s = -1; s <= 1; s += 2)
+            for (int i = 0; i < zs.Length; i++)
+            {
+                Transform hip = Pivot(body, "Hip", V(s * 1.7f, -0.75f, zs[i]));
+                rig.AddLeg(hip, 0.42f * k, 0.48f * k, 0.32f * k, look.Limb, V(s * 2.15f, 0f, zs[i]),
+                    new Vector3(s, 0.5f, 0f), ((s < 0 ? 0 : 1) + i) % 2, false);
+            }
+
+            foreach (Vector3 s in sacs) Weak(model, s, 1.3f, SacOrange, true, 90f);
+            rig.StepHeight = 0.25f * k;
+            rig.StepDuration = 0.3f;
+            rig.StepThreshold = 0.5f * k;
+            rig.SwayAmount = 3f;
+        }
+    }
+}

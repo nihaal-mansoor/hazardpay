@@ -85,8 +85,12 @@ namespace HazardPay.Creatures
         private BoxCollider hitbox;
         private Transform body;
         private Vector3 bodyRest;
-        private Renderer bodyRenderer;
-        private Material normalMaterial, flashMaterial;
+        private Renderer[] renderers;
+        private Material[] originalMaterials;
+        private bool flashing;
+        private CreatureRig rig;
+        private Vector3 lastPosition;
+        private Material flashMaterial;
         private Color baseColour;
         private readonly List<WeakPoint> weakPoints = new List<WeakPoint>();
         private PlayerRefs player;
@@ -151,80 +155,37 @@ namespace HazardPay.Creatures
             pivot.SetParent(root.transform, false);
             pivot.localPosition = new Vector3(0f, size.y / 2f, 0f);
 
-            Color colour = data.colour;
-            if (variant == CreatureVariant.Armored) colour = Color.Lerp(colour, new Color(0.5f, 0.52f, 0.56f), 0.5f);
-            if (variant == CreatureVariant.Frenzied) colour = Color.Lerp(colour, new Color(0.6f, 0.1f, 0.08f), 0.4f);
-            if (rare) colour = new Color(1f, 0.78f, 0.2f);
-
-            GameObject mesh = Visual(pivot, Vector3.zero, size, palette.Get(colour, rare));
-            Color eyeColour = data.role == CreatureRole.Boss || variant == CreatureVariant.Frenzied
-                ? new Color(1f, 0.15f, 0.1f) : new Color(1f, 0.85f, 0.3f);
-            float eye = Mathf.Max(0.07f, size.x * 0.08f);
-            Visual(pivot, new Vector3(-size.x * 0.22f, size.y * 0.2f, size.z * 0.5f), Vector3.one * eye, palette.Get(eyeColour, true));
-            Visual(pivot, new Vector3(size.x * 0.22f, size.y * 0.2f, size.z * 0.5f), Vector3.one * eye, palette.Get(eyeColour, true));
-
-            // Pack leader: a glowing crest, so you can pick it out.
-            if (isLeader)
-                Visual(pivot, new Vector3(0f, size.y * 0.55f, size.z * 0.1f), new Vector3(size.x * 0.2f, size.y * 0.35f, size.z * 0.5f),
-                    palette.Get(new Color(1f, 0.5f, 0.1f), true));
-
+            // The body: a low-poly model built in code, animated by CreatureRig (see CreatureModels).
+            CreatureLook look = CreatureModels.LookFor(data, variant, rare, isLeader);
             var creature = root.AddComponent<Creature>();
+            CreatureModel model = CreatureModels.Build(data, root.transform, pivot, size, look);
+            Renderer[] renderers = root.GetComponentsInChildren<Renderer>();
 
-            // Weak points.
-            if (data.role == CreatureRole.Boss)
+            foreach (WeakSpec w in model.Weak)
+                creature.weakPoints.Add(MakeWeakPoint(pivot, w.Position, w.Diameter, w.Always, w.Health, w.Colour));
+
+            // Armour: invisible colliders over the shell and plates (hits there say ARMOUR).
+            foreach ((Vector3 centre, Vector3 box) in model.Armor) Armor(pivot, centre, box);
+            if (variant == CreatureVariant.Armored && data.role != CreatureRole.Boss && data.role != CreatureRole.Tank)
             {
-                Vector3[] sacs =
-                {
-                    new Vector3(-size.x * 0.25f, size.y * 0.5f, -size.z * 0.12f),
-                    new Vector3(size.x * 0.25f, size.y * 0.5f, -size.z * 0.12f),
-                    new Vector3(0f, size.y * 0.45f, -size.z * 0.38f)
-                };
-                foreach (Vector3 p in sacs)
-                    creature.weakPoints.Add(MakeWeakPoint(pivot, p, 1.3f, true, 90f, new Color(1f, 0.45f, 0.2f)));
-            }
-            else
-            {
-                // Chest glow: shows when the creature rears up to attack, or when it's staggered.
-                float r = Mathf.Min(size.x, size.y) * 0.6f;
-                creature.weakPoints.Add(MakeWeakPoint(pivot, new Vector3(0f, -size.y * 0.15f, size.z * 0.42f), r, false, 0f, new Color(0.3f, 1f, 0.85f)));
+                Armor(pivot, new Vector3(0f, size.y * 0.5f + 0.05f, 0f), new Vector3(size.x * 0.9f, 0.12f, size.z * 0.8f));
+                Mesh dome = LowPoly.Dome(8, 2);
+                PropKit.Piece(pivot, dome, new Vector3(0f, size.y * 0.3f, 0f), new Vector3(size.x * 0.85f, size.y * 0.5f, size.z * 0.75f),
+                    new Color(0.36f, 0.37f, 0.4f));
+                renderers = root.GetComponentsInChildren<Renderer>();
+                renderers = System.Array.FindAll(renderers, r => r.GetComponent<WeakPoint>() == null);
             }
 
-            // Armour plates.
-            Material plate = palette.Get(new Color(0.3f, 0.31f, 0.34f));
-            if (data.role == CreatureRole.Tank)
-            {
-                Armor(pivot, new Vector3(0f, size.y * 0.1f, size.z * 0.5f + 0.08f), new Vector3(size.x * 1.05f, size.y * 0.95f, 0.25f), plate);
-                Armor(pivot, new Vector3(0f, size.y * 0.5f + 0.06f, -size.z * 0.05f), new Vector3(size.x * 0.95f, 0.16f, size.z * 0.85f), plate);
-            }
-            else if (variant == CreatureVariant.Armored && data.role != CreatureRole.Boss)
-            {
-                Armor(pivot, new Vector3(0f, size.y * 0.5f + 0.05f, 0f), new Vector3(size.x * 0.9f, 0.12f, size.z * 0.8f), plate);
-            }
-
-            creature.Init(data, rare, aggressive, ambush, variant, player, pivot, mesh.GetComponent<Renderer>(),
-                palette.Get(colour, rare), palette.Get(Color.white, true), colour);
+            creature.Init(data, rare, aggressive, ambush, variant, player, pivot, model.Rig, renderers, palette.Get(Color.white, true), look.Main);
             return creature;
         }
 
-        private static GameObject Visual(Transform parent, Vector3 localPos, Vector3 size, Material material)
+        private static void Armor(Transform parent, Vector3 localPos, Vector3 size)
         {
-            GameObject go = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            Destroy(go.GetComponent<Collider>());
+            var go = new GameObject("ArmorPlate");
             go.transform.SetParent(parent, false);
             go.transform.localPosition = localPos;
-            go.transform.localScale = size;
-            go.GetComponent<Renderer>().sharedMaterial = material;
-            return go;
-        }
-
-        private static void Armor(Transform parent, Vector3 localPos, Vector3 size, Material material)
-        {
-            GameObject go = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            go.name = "ArmorPlate";
-            go.transform.SetParent(parent, false);
-            go.transform.localPosition = localPos;
-            go.transform.localScale = size;
-            go.GetComponent<Renderer>().sharedMaterial = material;
+            go.AddComponent<BoxCollider>().size = size;
             go.AddComponent<ArmorPlate>();
         }
 
@@ -232,6 +193,7 @@ namespace HazardPay.Creatures
         {
             GameObject go = GameObject.CreatePrimitive(PrimitiveType.Sphere);
             go.name = "WeakPoint";
+            go.GetComponent<MeshFilter>().sharedMesh = LowPoly.Blob(8, 5); // faceted, like everything else
             go.transform.SetParent(parent, false);
             go.transform.localPosition = localPos;
             go.transform.localScale = Vector3.one * diameter;
@@ -243,7 +205,7 @@ namespace HazardPay.Creatures
         }
 
         private void Init(CreatureData data, bool rare, bool isAggressive, bool ambush, CreatureVariant variant, PlayerRefs target,
-            Transform bodyPivot, Renderer renderer, Material normal, Material flash, Color colour)
+            Transform bodyPivot, CreatureRig creatureRig, Renderer[] parts, Material flash, Color colour)
         {
             Data = data;
             IsRare = rare;
@@ -252,8 +214,10 @@ namespace HazardPay.Creatures
             player = target;
             body = bodyPivot;
             bodyRest = bodyPivot.localPosition;
-            bodyRenderer = renderer;
-            normalMaterial = normal;
+            rig = creatureRig;
+            renderers = parts;
+            originalMaterials = System.Array.ConvertAll(parts, r => r.sharedMaterial);
+            lastPosition = transform.position;
             flashMaterial = flash;
             baseColour = colour;
             agent = GetComponent<NavMeshAgent>();
@@ -1062,9 +1026,19 @@ namespace HazardPay.Creatures
             hitbox.enabled = true;
             hitbox.size = new Vector3(size.x * 1.1f, size.y * 0.6f, size.z);
             hitbox.center = new Vector3(0f, size.y * 0.3f, 0f);
-            body.localRotation = Quaternion.Euler(0f, 0f, 75f);
-            body.localPosition = bodyRest + Vector3.down * size.y * 0.15f;
-            bodyRenderer.sharedMaterial = WorldPalette.Instance.Get(baseColour * 0.55f, IsRare);
+            // Scuttlers flip onto their backs; everything else rolls onto its side. The rig curls the legs.
+            bool flips = Data.role == CreatureRole.Fodder;
+            body.localRotation = Quaternion.Euler(0f, 0f, flips ? 165f : 75f);
+            body.localPosition = bodyRest + Vector3.down * size.y * (flips ? 0.05f : 0.15f);
+            if (rig != null) rig.Pose = RigPose.Dead;
+            // Dead flesh goes dull (gilded stays gold).
+            for (int i = 0; i < renderers.Length; i++)
+            {
+                if (renderers[i] == null) continue;
+                Material m = originalMaterials[i];
+                Color c = m.HasProperty("_BaseColor") ? m.GetColor("_BaseColor") : m.color;
+                renderers[i].sharedMaterial = WorldPalette.Instance.Get(c * (IsRare ? 0.85f : 0.6f), IsRare);
+            }
 
             string name = (IsRare ? "Gilded " : "") + Data.displayName;
             Corpse.Make(gameObject, name, item, Data.lootCount, value, IsBoss);
@@ -1147,7 +1121,29 @@ namespace HazardPay.Creatures
 
         private void UpdateVisuals(float dt)
         {
-            bodyRenderer.sharedMaterial = Time.time < flashUntil ? flashMaterial : normalMaterial;
+            bool flash = Time.time < flashUntil;
+            if (flash != flashing)
+            {
+                flashing = flash;
+                for (int i = 0; i < renderers.Length; i++)
+                    if (renderers[i] != null) renderers[i].sharedMaterial = flash ? flashMaterial : originalMaterials[i];
+            }
+
+            // Body language for the rig.
+            Vector3 moved = (transform.position - lastPosition) / Mathf.Max(dt, 0.0001f);
+            lastPosition = transform.position;
+            moved.y = 0f;
+            rig.Velocity = Vector3.Lerp(rig.Velocity, moved, dt * 10f);
+            rig.Speed = rig.Velocity.magnitude;
+            rig.Pose = state switch
+            {
+                State.Tell => RigPose.Tell,
+                State.Attack => RigPose.Attack,
+                State.Stagger => RigPose.Stagger,
+                State.Grab => RigPose.Grab,
+                State.Ambush or State.Burrowed => RigPose.Hidden,
+                _ => rig.Speed > 0.3f ? RigPose.Move : RigPose.Idle
+            };
             flinch = Mathf.MoveTowards(flinch, 0f, dt * 6f);
 
             float pitch = 0f, roll = 0f;

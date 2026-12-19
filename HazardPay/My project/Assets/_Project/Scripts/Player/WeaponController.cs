@@ -2,6 +2,7 @@ using HazardPay.Core;
 using HazardPay.Creatures;
 using HazardPay.Data;
 using HazardPay.UI;
+using HazardPay.World;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -317,13 +318,30 @@ namespace HazardPay.Player
             viewRoot = new GameObject("ViewModels").transform;
             viewRoot.SetParent(refs.Camera.transform, false);
 
-            knifeModel = Group("Knife", new Vector3(0.3f, -0.3f, 0.5f));
-            Part(knifeModel.transform, new Vector3(0f, 0f, 0.12f), new Vector3(0.03f, 0.05f, 0.3f), new Color(0.8f, 0.82f, 0.85f));
-            Part(knifeModel.transform, new Vector3(0f, -0.01f, -0.08f), new Vector3(0.05f, 0.06f, 0.12f), new Color(0.15f, 0.12f, 0.1f));
+            // Severance: a broad flensing knife with a rubber grip and a Tallow & Sons orange band, in a gloved hand.
+            Color steel = new Color(0.78f, 0.8f, 0.83f), grip = new Color(0.13f, 0.12f, 0.12f);
+            knifeModel = Group("Knife", new Vector3(0.2f, -0.17f, 0.4f));
+            Transform k = knifeModel.transform;
+            PropKit.Piece(k, LowPoly.Limb(4, 0.25f), new Vector3(0f, 0.01f, 0.06f), new Vector3(0.012f, 0.24f, 0.06f), steel, new Vector3(90f, 0f, 0f));
+            PropKit.Piece(k, LowPoly.Limb(4, 0.3f), new Vector3(0f, 0.035f, 0.06f), new Vector3(0.016f, 0.22f, 0.012f), steel * 0.6f, new Vector3(88f, 0f, 0f)); // spine
+            PropKit.Block(k, new Vector3(0f, 0.008f, 0.056f), new Vector3(0.028f, 0.05f, 0.008f), grip); // guard
+            PropKit.Piece(k, LowPoly.Prism(6), new Vector3(0f, 0f, -0.01f), new Vector3(0.034f, 0.13f, 0.038f), grip, new Vector3(90f, 0f, 0f));
+            PropKit.Piece(k, LowPoly.Prism(6), new Vector3(0f, 0f, -0.06f), new Vector3(0.037f, 0.02f, 0.041f), PropKit.CompanyOrange, new Vector3(90f, 0f, 0f));
+            Hand(k, new Vector3(0f, -0.005f, -0.01f));
 
-            pistolModel = Group("Pistol", new Vector3(0.25f, -0.25f, 0.5f));
-            Part(pistolModel.transform, new Vector3(0f, 0f, 0.05f), new Vector3(0.07f, 0.09f, 0.3f), new Color(0.2f, 0.21f, 0.23f));
-            Part(pistolModel.transform, new Vector3(0f, -0.09f, -0.05f), new Vector3(0.06f, 0.14f, 0.08f), new Color(0.12f, 0.1f, 0.09f), new Vector3(15f, 0f, 0f));
+            // Notary: a chunky .38 sidearm with an orange stripe on the slide.
+            Color gun = new Color(0.2f, 0.21f, 0.23f);
+            pistolModel = Group("Pistol", new Vector3(0.17f, -0.15f, 0.42f));
+            Transform pt = pistolModel.transform;
+            PropKit.Block(pt, new Vector3(0f, 0.012f, 0.05f), new Vector3(0.05f, 0.05f, 0.22f), gun);                         // slide
+            PropKit.Block(pt, new Vector3(0f, -0.022f, 0.04f), new Vector3(0.046f, 0.03f, 0.18f), gun * 0.7f);                 // frame
+            PropKit.Block(pt, new Vector3(0.0255f, 0.018f, 0.05f), new Vector3(0.002f, 0.012f, 0.16f), PropKit.CompanyOrange); // stripe
+            PropKit.Piece(pt, LowPoly.Prism(8), new Vector3(0f, 0.012f, 0.165f), new Vector3(0.024f, 0.02f, 0.024f), gun * 0.5f, new Vector3(90f, 0f, 0f)); // muzzle
+            PropKit.Block(pt, new Vector3(0f, 0.042f, 0.14f), new Vector3(0.008f, 0.012f, 0.01f), gun * 0.5f);                 // front sight
+            PropKit.Block(pt, new Vector3(0f, 0.042f, -0.045f), new Vector3(0.03f, 0.012f, 0.012f), gun * 0.5f);               // rear sight
+            PropKit.Block(pt, new Vector3(0f, -0.08f, -0.035f), new Vector3(0.042f, 0.12f, 0.055f), grip, new Vector3(15f, 0f, 0f)); // grip
+            PropKit.Block(pt, new Vector3(0f, -0.05f, 0.02f), new Vector3(0.008f, 0.03f, 0.04f), gun * 0.6f);                 // trigger guard
+            Hand(pt, new Vector3(0f, -0.075f, -0.035f));
             var muzzle = new GameObject("Muzzle");
             muzzle.transform.SetParent(pistolModel.transform, false);
             muzzle.transform.localPosition = new Vector3(0f, 0.01f, 0.25f);
@@ -338,6 +356,8 @@ namespace HazardPay.Player
             Part(medkitModel.transform, Vector3.zero, new Vector3(0.22f, 0.15f, 0.12f), new Color(0.95f, 0.95f, 0.95f));
             Part(medkitModel.transform, new Vector3(0f, 0f, -0.065f), new Vector3(0.12f, 0.04f, 0.01f), new Color(0.9f, 0.1f, 0.1f));
             Part(medkitModel.transform, new Vector3(0f, 0f, -0.065f), new Vector3(0.04f, 0.12f, 0.01f), new Color(0.9f, 0.1f, 0.1f));
+            Part(medkitModel.transform, new Vector3(0f, 0.065f, 0f), new Vector3(0.23f, 0.025f, 0.125f), PropKit.CompanyOrange);
+            Hand(medkitModel.transform, new Vector3(0.06f, -0.08f, -0.02f));
 
             handsModel = Part(viewRoot, new Vector3(0f, -0.55f, 0.85f), new Vector3(0.75f, 0.45f, 0.55f), Color.white);
             handsModel.name = "Hands";
@@ -346,6 +366,21 @@ namespace HazardPay.Player
             footModel = Part(viewRoot, new Vector3(0.1f, -1.1f, 0.4f), new Vector3(0.16f, 0.12f, 0.4f), new Color(0.25f, 0.22f, 0.2f));
             footModel.name = "Boot";
             footModel.SetActive(false);
+
+            // View models never cast shadows into the world.
+            foreach (Renderer r in viewRoot.GetComponentsInChildren<Renderer>(true))
+                r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        }
+
+        /// <summary>A gloved hand gripping at <paramref name="at"/>, with the suit sleeve and an orange cuff behind it.</summary>
+        private static void Hand(Transform parent, Vector3 at)
+        {
+            PropKit.Piece(parent, LowPoly.Blob(7, 4), at, new Vector3(0.075f, 0.075f, 0.09f), CrewModel.Rig);
+            PropKit.Piece(parent, LowPoly.Blob(6, 3), at + new Vector3(-0.035f, 0.015f, 0.02f), new Vector3(0.03f, 0.03f, 0.05f), CrewModel.Rig * 0.8f); // thumb
+            PropKit.Piece(parent, LowPoly.Limb(6, 0.9f), at + new Vector3(0.01f, -0.03f, -0.06f), new Vector3(0.075f, 0.07f, 0.075f), PropKit.CompanyOrange,
+                new Vector3(-100f, 0f, 0f)); // cuff
+            PropKit.Piece(parent, LowPoly.Limb(6, 0.85f), at + new Vector3(0.02f, -0.06f, -0.38f), new Vector3(0.095f, 0.34f, 0.095f), CrewModel.Suit,
+                new Vector3(82f, 0f, 0f)); // sleeve
         }
 
         private GameObject Group(string name, Vector3 localPos)
