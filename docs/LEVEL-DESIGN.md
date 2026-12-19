@@ -103,3 +103,17 @@ One random condition per day changes the risk: **Dust storm** (short sight lines
 - **Dark:** no sun and little ambient light inside. Each room has a lamp (some flicker), so the Helmet Lamp is worth buying.
 - **Residents:** day: a Scuttler pack, a Siphon, a Rustback. Night: 3 Lurkers waiting in vat halls and pipe rooms, a hunting pack and 2 more Scuttlers. Salvage: coils, gauges, batteries, tallow bricks.
 - StuckScan inside (`StuckScan "1500 interior"`): 0 level snags. Test commands: `UseStation plant|exit`, `GoToRoom <type>`.
+
+## 9. Step 4 built: pacing director and day conditions (2026-12-19)
+- **Director** (`Creatures/Director.cs`): tracks intensity (damage taken, kills, creatures fighting you within 25 m) and cycles Build-up, Peak (intensity over 0.8, at least 8 s) and Relax (30 s; sites don't refill). During build-up:
+  - quiet for 55 s by day or 35 s at night: a pack is sent toward you from behind (prey by day, hunters at night);
+  - carrying 50+ scrip of loot by day: a Siphon catches the scent (every 2 min at most);
+  - the haul home at night (60+ scrip, within 70 m of the ship): a hunting pack (every 100 s at most).
+- **Day conditions** (`Core/Conditions.cs`): forecast rolled on reaching orbit, shown on the Quota Board, the launch lever and the HUD. Day 1 is always clear.
+
+| Condition | Chance | Effect |
+| --- | --- | --- |
+| Clear | 50% | - |
+| Dust storm | 20% | Fog x5, creatures see 55% as far, loot +20% |
+| Calm | 20% | 55% of the residents, loot -15% |
+| Eclipse | 10% | Night light, night residents and HAZARD PAY all day |

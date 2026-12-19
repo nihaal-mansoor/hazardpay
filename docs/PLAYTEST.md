@@ -84,3 +84,21 @@ Every task's inputs and time are logged to `%USERPROFILE%\AppData\LocalLow\Defau
 - Grey-box art, generated placeholder sounds, basic on-screen UI.
 - The pistol is sold on Planet 1 so there's shooting to test (in the full design it arrives on Planet 2).
 - Days are about 8 minutes (the full design is about 15).
+
+## Test plan: look pass + steps 1-4 (2026-12-19)
+Play a full run (3 days). Things to look out for:
+
+1. **The look:** surfaces have texture (container panels and rust streaks, ground, rock, creature hide). Every sign is on a plate, painted on a surface, or on a screen, with no floating text. The ship has engine pods, wings, cockpit windows; inside, ribs, beams, lights, seats, a cargo net.
+2. **Sites:** walk into each site and check the name banner. Container Yard, Rust Quarry and the Wreck are close; Pipe Field and Rendering Plant 3 are far; the Ribcage is in the middle.
+3. **Creature rules:**
+   - Harvest a carcass near Scuttlers: they should come for it.
+   - Walk up to a grazing Rustback by day: it should rear up as a warning. Back off and it calms; stay and it charges.
+   - At night in the Pipe Field, crouch-walk (C) past the pipe ends, then sprint past: Lurkers should only wake when you're loud.
+   - A Siphon will try to steal from your bag. Kill it to get your loot back.
+4. **Salvage:** coils, gauges, batteries, tallow bricks lying at the sites; the Flight Recorder at the Wreck.
+5. **Inside Rendering Plant 3:** E on the plant's door. It's dark, so buy the Helmet Lamp. The layout changes every landing; the Rendering Ledger is in the deepest room. Find the EXIT before 04:00.
+6. **Pacing:** stand around quietly and something should find you. Carry loot by day and a Siphon shows up. At night, the run back to the ship with loot should get tense.
+7. **Conditions:** the forecast shows on the Quota Board and the lever (dust storm, calm or eclipse from day 2).
+8. **Night from the ship:** the Shift Clock (hold E) skips to the night shift.
+
+Tell me what felt fun, what felt like a chore, and anything that looked broken.

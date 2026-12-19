@@ -295,7 +295,7 @@ namespace HazardPay.UI
             DrawPhaseBar(gm, bar);
 
             // Objectives: what to do next, so nobody needs a wall of instructions.
-            var obj = new Rect(x, bar.yMax + 6f, bw, 0f);
+            var obj = new Rect(x, bar.yMax + 28f, bw, 0f); // room for the HAZARD PAY / condition line under the bar
             List<(string text, bool done)> list = Objectives(gm, p);
             obj.height = 44f + list.Count * 52f;
             UiKit.Box(obj, new Color(0.02f, 0.09f, 0.16f, 0.85f));
@@ -356,6 +356,10 @@ namespace HazardPay.UI
                 if (gm.DayCycle.IsNight)
                     UiKit.Shadow(new Rect(r.x, r.yMax + 2f, r.width, 22f), $"{Names.NightBonus}  +50%", UiKit.TinyRight, UiKit.Yellow);
             }
+            // Today's condition (or the forecast, in orbit), under the bar on the left.
+            DayCondition shown = landed ? Conditions.Current : Conditions.Forecast;
+            if (shown != DayCondition.Clear)
+                UiKit.Shadow(new Rect(r.x + 2f, r.yMax + 2f, r.width, 22f), (landed ? "" : "FORECAST: ") + Conditions.Name(shown).ToUpper(), UiKit.Tiny, UiKit.Amber);
         }
 
         private static GUIStyle phaseLabel;

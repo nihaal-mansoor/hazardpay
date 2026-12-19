@@ -47,6 +47,7 @@ namespace HazardPay.Core
 
         public DayCycle DayCycle { get; private set; }
         public CreatureSpawner Spawner { get; private set; }
+        public Director Director { get; private set; }
         public Ship Ship { get; set; }
         public PlayerRefs Player { get; set; }
         public SummoningPad Pad { get; set; }
@@ -68,6 +69,8 @@ namespace HazardPay.Core
 
             DayCycle = gameObject.AddComponent<DayCycle>();
             Spawner = gameObject.AddComponent<CreatureSpawner>();
+            Director = gameObject.AddComponent<Director>();
+            Conditions.Reset();
             WorldBuilder.Build(this, GetComponent<WorldPalette>());
 
             DayCycle.PhaseChanged += OnPhaseChanged;
@@ -104,10 +107,13 @@ namespace HazardPay.Core
             PlayerDeadThisDay = false;
             Player.Health.RestoreFull();
             Ship.SetDoorOpen(true);
+            Conditions.Arrive();
             DayCycle.StartDay();
             WorldBuilder.RebuildInterior((Cycle - 1) * DaysPerCycle + Day); // a new layout inside the plant every landing
             Spawner.BeginDay();
             Hud.Toast($"Landed on {Names.Planet1}. Day {Day} of {DaysPerCycle}.", 5f);
+            if (Conditions.Current != DayCondition.Clear)
+                Hud.Toast($"<color=#F2EB78>{Conditions.Name(Conditions.Current).ToUpper()}</color>: {Conditions.Describe(Conditions.Current)}", 7f);
         }
 
         /// <summary>Terminal button: leave before the night ends.</summary>
@@ -118,6 +124,7 @@ namespace HazardPay.Core
             if (State != RunState.Landed) return;
 
             bool aboard = Player.Health.IsAlive && Ship.Contains(Player.transform.position);
+            Conditions.Leave();
             Ship.SetDoorOpen(false);
             DayCycle.StopDay();
             Spawner.EndDay();
@@ -156,6 +163,9 @@ namespace HazardPay.Core
             State = RunState.Orbit;
             if (Day > DaysPerCycle) CheckQuota();
             else Hud.Toast($"Day {Day} of {DaysPerCycle}. Quota {QuotaPaid} / {Quota} {Names.Currency}.", 6f);
+            Conditions.RollForecast((Cycle - 1) * DaysPerCycle + Day);
+            if (State == RunState.Orbit && Conditions.Forecast != DayCondition.Clear)
+                Hud.Toast($"Forecast for the next landing: <color=#F2EB78>{Conditions.Name(Conditions.Forecast)}</color>.", 6f);
         }
 
         private void CheckQuota()

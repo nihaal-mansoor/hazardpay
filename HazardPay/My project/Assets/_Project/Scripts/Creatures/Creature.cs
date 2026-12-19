@@ -78,6 +78,9 @@ namespace HazardPay.Creatures
         public bool IsBoss => Data.role == CreatureRole.Boss;
         public int MashesLeft => Mathf.Max(0, MashToEscape - mashCount);
         /// <summary>For debugging and tests.</summary>
+        /// <summary>Fighting the player right now (for the pacing director).</summary>
+        public bool IsEngaged => state == State.Chase || state == State.Circle || state == State.Tell || state == State.Attack || state == State.Grab;
+
         public string StateName => state + (state == State.Tell || state == State.Attack ? "/" + attack : "");
 
         // Parts.
@@ -519,6 +522,7 @@ namespace HazardPay.Creatures
 
             float sight = IsBoss ? 999f : night ? (player.Flashlight.IsOn ? 30f : 14f) : 26f;
             if (state == State.Ambush) sight = 7f;
+            sight *= Conditions.SightMultiplier;
 
             if (distance < sight)
             {
@@ -1226,7 +1230,7 @@ namespace HazardPay.Creatures
 
             // Loot value is fixed at the moment of death (night kills are worth more).
             ItemData item = IsRare && Data.rareLoot != null ? Data.rareLoot : Data.loot;
-            int value = item != null ? Mathf.RoundToInt(item.sellValue * Data.lootCount * (night ? GM.Balance.nightValueMultiplier : 1f)) : 0;
+            int value = item != null ? Mathf.RoundToInt(item.sellValue * Data.lootCount * (night ? GM.Balance.nightValueMultiplier : 1f) * Conditions.LootMultiplier) : 0;
 
             // Turn into a carcass you can harvest.
             foreach (WeakPoint w in weakPoints)

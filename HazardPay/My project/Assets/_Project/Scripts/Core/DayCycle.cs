@@ -27,7 +27,7 @@ namespace HazardPay.Core
         public float Total => B.DayLengthSeconds;
         public float TimeUntilLaunch => Mathf.Max(0f, Total - Elapsed);
         public bool Finished => Running && Elapsed >= Total;
-        public bool IsNight => Running && Phase == DayPhase.Night;
+        public bool IsNight => Running && (Phase == DayPhase.Night || Conditions.Current == DayCondition.Eclipse);
 
         public event Action<DayPhase> PhaseChanged;
         public event Action LaunchWarning;
@@ -162,7 +162,7 @@ namespace HazardPay.Core
 
         private void ApplyLighting()
         {
-            float hour = Hour;
+            float hour = Conditions.Current == DayCondition.Eclipse ? 23f : Hour; // eclipse: night light all day
             int i = 0;
             while (i < Keys.Length - 2 && hour > Keys[i + 1].Hour) i++;
             LightKey a = Keys[i], b = Keys[i + 1];
@@ -174,6 +174,13 @@ namespace HazardPay.Core
             float ambient = Mathf.Lerp(a.Ambient, b.Ambient, k);
             float fog = Mathf.Lerp(a.FogDensity, b.FogDensity, k);
             Color fogColour = Color.Lerp(a.FogColour, b.FogColour, k);
+
+            if (Conditions.Current == DayCondition.DustStorm)
+            {
+                fog *= 5f;
+                fogColour = Color.Lerp(fogColour, new Color(0.5f, 0.37f, 0.25f) * Mathf.Clamp01(ambient * 3f + 0.2f), 0.7f);
+                intensity *= 0.55f;
+            }
 
             // Indoors (inside Rendering Plant 3, far east of the map): no sun, little ambient, a dark haze.
             // The rooms' own lamps (and your helmet lamp) do the lighting.

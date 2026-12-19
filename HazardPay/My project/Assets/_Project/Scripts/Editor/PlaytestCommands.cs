@@ -23,6 +23,7 @@ namespace HazardPay.EditorTools
             var p = GM.Player;
             var inv = p.Inventory;
             var sb = new StringBuilder();
+            sb.AppendLine($"director={(GM.Director != null ? GM.Director.State + " intensity=" + GM.Director.Intensity.ToString("0.00") + " last=" + GM.Director.LastEvent : "-")} condition={Conditions.Current} forecast={Conditions.Forecast}");
             sb.AppendLine($"state={GM.State} day={GM.Day}/{GM.DaysPerCycle} cycle={GM.Cycle} credits={GM.Credits} quota={GM.QuotaPaid}/{GM.Quota}");
             sb.AppendLine($"phase={GM.DayCycle.Phase} clock={GM.DayCycle.ClockText} running={GM.DayCycle.Running} launchIn={GM.DayCycle.TimeUntilLaunch:0}s");
             sb.AppendLine($"player pos={p.transform.position} hp={p.Health.Current:0} inShip={GM.Ship.Contains(p.transform.position)} pinned={p.Movement.Pinned}");
@@ -497,6 +498,14 @@ namespace HazardPay.EditorTools
                 return "in " + t.name;
             }
             return "error: no room " + type;
+        }
+
+        /// <summary>Sets the forecast for the next landing: clear, duststorm, calm, eclipse (test).</summary>
+        public static string Forecast(string which)
+        {
+            var c = (DayCondition)System.Enum.Parse(typeof(DayCondition), which, true);
+            typeof(Conditions).GetProperty("Forecast").SetValue(null, c);
+            return "forecast=" + c;
         }
 
         /// <summary>Selects a hotbar slot (1-4), like pressing the number key.</summary>

@@ -21,7 +21,7 @@ namespace HazardPay.World
                 return new InteractionInfo
                 {
                     Title = "Launch lever",
-                    Details = $"Destination: {Names.Planet1}  ·  Day {gm.Day} of {gm.DaysPerCycle}",
+                    Details = $"Destination: {Names.Planet1}  ·  Day {gm.Day} of {gm.DaysPerCycle}  ·  Forecast: {Conditions.Name(Conditions.Forecast)}",
                     Action = "Hold E: Land",
                     HoldSeconds = 0.8f,
                     Allowed = true

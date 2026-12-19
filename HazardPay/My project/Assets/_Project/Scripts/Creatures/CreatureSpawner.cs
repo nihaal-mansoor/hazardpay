@@ -40,7 +40,7 @@ namespace HazardPay.Creatures
         public void BeginDay()
         {
             DespawnAll();
-            night = false;
+            night = GM.DayCycle.IsNight; // true all day in an eclipse
             slots.Clear();
             foreach (SiteInfo site in Sites.All)
             {
@@ -112,7 +112,7 @@ namespace HazardPay.Creatures
                 if (s.Night != night) continue;
                 Prune(s);
                 int guard = 0;
-                while (s.Members.Count < s.Resident.Count && guard++ < 6 &&
+                while (s.Members.Count < Target(s) && guard++ < 6 &&
                        Creature.Alive.Count(c => c != null && !c.IsBoss) < MaxAlive && SpawnInto(s)) { }
             }
         }
@@ -122,13 +122,32 @@ namespace HazardPay.Creatures
             if (GM == null || GM.State != RunState.Landed || Time.time < nextTick) return;
             nextTick = Time.time + 1f;
             if (Creature.Alive.Count(c => c != null && !c.IsBoss) >= MaxAlive) return;
+            if (GM.Director != null && !GM.Director.AllowRefill) return; // a breather after a big fight
 
             foreach (Slot s in slots)
             {
                 if (s.Night != night) continue;
                 Prune(s);
-                if (s.Members.Count >= s.Resident.Count || Time.time < s.Site.NextRefill) continue;
+                if (s.Members.Count >= Target(s) || Time.time < s.Site.NextRefill) continue;
                 if (SpawnInto(s)) s.Site.NextRefill = Time.time + (night ? NightRefill : DayRefill);
+            }
+        }
+
+        /// <summary>How many of this resident the site keeps (fewer on a calm day).</summary>
+        private static int Target(Slot s) => Mathf.Max(1, Mathf.RoundToInt(s.Resident.Count * Conditions.Population));
+
+        /// <summary>A pack of three (with a leader) at a point, for the director.</summary>
+        public void SpawnPackAt(Vector3 at, bool aggressive)
+        {
+            var pack = new CreaturePack();
+            for (int i = 0; i < 3; i++)
+            {
+                Vector2 o = Random.insideUnitCircle * 3f;
+                Creature c = SpawnAt(Content.Scuttler, at + new Vector3(o.x, 0f, o.y), aggressive, leader: i == 0);
+                if (c == null) continue;
+                c.Pack = pack;
+                pack.Members.Add(c);
+                if (pack.Leader == null) pack.Leader = c;
             }
         }
 

@@ -31,6 +31,9 @@ namespace HazardPay.World
             string status = gm.State == RunState.Landed
                 ? $"ON {Names.Planet1.ToUpper()}  {gm.DayCycle.ClockText}  ·  LAUNCH AT 04:00"
                 : gm.BossDefeated ? $"IN ORBIT  ·  NAV TABLE: {Names.Planet2.ToUpper()} UNLOCKED" : "IN ORBIT  ·  HOLD E ON THE LEVER TO LAND";
+            status += gm.State == RunState.Landed
+                ? $"  ·  {Conditions.Name(Conditions.Current).ToUpper()}"
+                : $"  ·  FORECAST: {Conditions.Name(Conditions.Forecast).ToUpper()}";
 
             Screen.text =
                 $"QUOTA  {gm.QuotaPaid} / {gm.Quota} {Names.CurrencyUpper}\n" +
