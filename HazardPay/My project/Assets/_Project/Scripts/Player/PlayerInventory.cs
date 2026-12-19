@@ -219,23 +219,22 @@ namespace HazardPay.Player
         }
 
         /// <summary>Pick up something lying in the world.</summary>
-        public void TryPickup(WorldItem worldItem)
+        public bool TryPickup(WorldItem worldItem)
         {
             ItemData item = worldItem.Item;
             string reason;
-            bool ok;
-
-            if (item.twoHanded) ok = TryCarryInHands(item, worldItem.Value, out reason);
-            else if (item.kind == ItemKind.Medkit && TryAddHotbarItem(item, worldItem.Count)) { ok = true; reason = null; }
-            else ok = TryAddToBag(item, worldItem.Count, worldItem.Value, out reason);
+            bool ok = item.twoHanded
+                ? TryCarryInHands(item, worldItem.Value, out reason)
+                : TryAddToBag(item, worldItem.Count, worldItem.Value, out reason);
 
             if (!ok)
             {
                 Deny(reason);
-                return;
+                return false;
             }
             Sfx.Play2D(Sfx.Pickup);
             Destroy(worldItem.gameObject);
+            return true;
         }
 
         public bool TryAddWeapon(WeaponData weapon)

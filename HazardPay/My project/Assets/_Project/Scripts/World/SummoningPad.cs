@@ -15,7 +15,7 @@ namespace HazardPay.World
         public override InteractionInfo Describe(PlayerRefs player)
         {
             GameManager gm = GameManager.Instance;
-            var info = new InteractionInfo { Title = "Summoning site", Action = "E: Place the Boss Lure", Allowed = false };
+            var info = new InteractionInfo { Title = "Summoning site", Action = "Hold E: Place the Boss Lure", Allowed = false, HoldSeconds = 1f };
 
             if (gm.BossDefeated) info.Reason = "The Burrow Mother is dead";
             else if (summoning || gm.ActiveBoss != null) info.Reason = "She's already here. Fight!";
@@ -27,14 +27,17 @@ namespace HazardPay.World
             return info;
         }
 
-        public override void Interact(PlayerRefs player)
+        public override string TaskName => "Summon boss";
+
+        public override bool Interact(PlayerRefs player)
         {
             if (!Describe(player).Allowed || !player.Inventory.RemoveItem(Content.BossLure, 1))
             {
                 Sfx.Play2D(Sfx.Deny);
-                return;
+                return false;
             }
             StartCoroutine(Summon());
+            return true;
         }
 
         private IEnumerator Summon()

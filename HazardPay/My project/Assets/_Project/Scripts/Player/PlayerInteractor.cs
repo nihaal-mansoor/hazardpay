@@ -57,7 +57,7 @@ namespace HazardPay.Player
             if (Info.HoldSeconds <= 0f)
             {
                 if (!kb.eKey.wasPressedThisFrame) return;
-                if (Info.Allowed) Target.Interact(refs);
+                if (Info.Allowed) DoInteract();
                 else Deny();
                 return;
             }
@@ -80,13 +80,19 @@ namespace HazardPay.Player
                 {
                     HoldProgress = 0f;
                     waitForRelease = true;
-                    Target.Interact(refs);
+                    DoInteract();
                 }
             }
             else
             {
                 HoldProgress = 0f;
             }
+        }
+
+        private void DoInteract()
+        {
+            string task = Target.TaskName; // read first: the target may be destroyed by the interaction
+            if (Target.Interact(refs) && task != null) InputTracker.CompleteTask(task);
         }
 
         private void Deny()
@@ -101,7 +107,11 @@ namespace HazardPay.Player
             if (Target != null) Target.SetHighlighted(false);
             Target = next;
             HoldProgress = 0f;
-            if (Target != null) Target.SetHighlighted(true);
+            if (Target != null)
+            {
+                Target.SetHighlighted(true);
+                InputTracker.BeginTask(); // a task starts when you look at the thing you want to use
+            }
         }
 
         private Interactable FindBest()

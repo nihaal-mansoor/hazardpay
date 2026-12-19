@@ -182,82 +182,43 @@ namespace HazardPay.UI
             gm.AddEarnings(amount);
             Sfx.Play2D(Sfx.Sell);
             Hud.Toast($"+{amount} credits. Quota {gm.QuotaPaid} / {gm.Quota}.", 3f);
+            InputTracker.CompleteTask("Sell (terminal)");
         }
 
         private static void DrawShop(GameManager gm, Rect r)
         {
             PlayerInventory inv = gm.Player.Inventory;
             float y = r.y;
+            UiKit.Text(new Rect(r.x, y, r.width, 26f), "Faster: hold E on an item on the shop rack (right wall of the ship).", UiKit.Small, UiKit.Amber);
+            y += 34f;
 
-            ShopRow(gm, r, ref y, "Pistol", "Semi-automatic, 12 rounds, goes on the hotbar. Loud: creatures hear it.",
-                Content.PistolPrice, inv.HasWeapon(Content.Pistol) ? "OWNED" : null,
-                () => inv.TryAddWeapon(Content.Pistol), "Your hotbar is full.");
-            ShopRow(gm, r, ref y, $"Pistol rounds x{Content.RoundsPerPack}", $"You have {inv.CountItem(Content.PistolRounds)} spare (in your bag, 1 slot per 48).",
-                Content.RoundsPrice, null,
-                () => inv.TryAddToBag(Content.PistolRounds, Content.RoundsPerPack, 0, out _), "No room in your bag.");
-            ShopRow(gm, r, ref y, "Medkit", "Goes on the hotbar: select it and left click for +50 health.",
-                Content.MedkitPrice, null,
-                () => inv.TryAddHotbarItem(Content.Medkit, 1), "Your hotbar is full (or that medkit stack is).");
-            ShopRow(gm, r, ref y, "Boss Lure", "Place at the summoning site at night to summon the Burrow Mother.",
-                Content.LurePrice, gm.BossDefeated ? "NOT NEEDED" : null,
-                () => inv.TryAddToBag(Content.BossLure, 1, 0, out _), "No room in your bag.");
+            foreach (ShopKind kind in Shop.RackOrder)
+            {
+                ShopOffer offer = Shop.Get(kind, gm, inv);
+                UiKit.Text(new Rect(r.x, y, 620f, 28f), $"<b>{offer.Name}</b>", UiKit.Label, UiKit.Green);
+                UiKit.Text(new Rect(r.x, y + 26f, 700f, 26f), offer.Description, UiKit.Small, UiKit.Dim);
 
-            int nextBag = inv.BagTierIndex + 1;
-            if (nextBag < Content.Bags.Length)
-            {
-                BagTier b = Content.Bags[nextBag];
-                ShopRow(gm, r, ref y, $"Bag: {b.Name}", $"{b.Slots} slots, comfortable up to {b.ComfortableWeight:0} kg (you have {inv.Bag.Slots} / {inv.Bag.ComfortableWeight:0} kg).",
-                    b.Price, null, () => inv.UpgradeBag(nextBag), "");
-            }
-            else
-            {
-                ShopRow(gm, r, ref y, "Bag upgrades", $"You have the biggest bag: {inv.Bag.Name}.", 0, "MAXED", () => false, "");
-            }
-            ShopRow(gm, r, ref y, "Flashlight", "Press F to toggle. Essential at night.",
-                Content.FlashlightPrice, gm.HasFlashlight ? "OWNED" : null,
-                () => { gm.HasFlashlight = true; return true; }, "");
-            ShopRow(gm, r, ref y, "Armour plating", "Take 25% less damage.",
-                Content.ArmorPrice, gm.HasArmor ? "OWNED" : null,
-                () => { gm.HasArmor = true; return true; }, "");
-        }
-
-        private static void ShopRow(GameManager gm, Rect r, ref float y, string name, string description, int price,
-            string blockedLabel, System.Func<bool> buy, string failMessage)
-        {
-            UiKit.Text(new Rect(r.x, y, 620f, 28f), $"<b>{name}</b>", UiKit.Label, UiKit.Green);
-            UiKit.Text(new Rect(r.x, y + 26f, 700f, 26f), description, UiKit.Small, UiKit.Dim);
-
-            var button = new Rect(r.x + r.width - 280f, y + 4f, 280f, 46f);
-            if (blockedLabel != null)
-            {
-                GUI.enabled = false;
-                GUI.Button(button, blockedLabel, UiKit.Button);
-                GUI.enabled = true;
-            }
-            else
-            {
-                bool affordable = gm.Credits >= price;
-                if (GUI.Button(button, affordable ? $"BUY  {price} cr" : $"<color=#888888>BUY  {price} cr</color>", UiKit.Button))
+                var button = new Rect(r.x + r.width - 280f, y + 4f, 280f, 46f);
+                if (offer.Blocked != null)
                 {
-                    if (!affordable)
+                    GUI.enabled = false;
+                    GUI.Button(button, offer.Blocked.ToUpper(), UiKit.Button);
+                    GUI.enabled = true;
+                }
+                else
+                {
+                    bool affordable = gm.Credits >= offer.Price;
+                    string label = affordable ? $"BUY  {offer.Price} cr" : $"<color=#888888>BUY  {offer.Price} cr</color>";
+                    if (GUI.Button(button, label, UiKit.Button))
                     {
-                        Sfx.Play2D(Sfx.Deny);
-                        Hud.Toast($"Not enough credits: {name} costs {price}.", 2.5f);
-                    }
-                    else if (buy())
-                    {
-                        gm.TrySpend(price);
-                        Sfx.Play2D(Sfx.Sell, 0.6f);
-                        Hud.Toast($"Bought {name}.", 2f);
-                    }
-                    else
-                    {
-                        Sfx.Play2D(Sfx.Deny);
-                        Hud.Toast(failMessage, 2.5f);
+                        bool ok = Shop.TryBuy(kind, gm, inv, out string message);
+                        Sfx.Play2D(ok ? Sfx.Sell : Sfx.Deny, ok ? 0.6f : 1f);
+                        Hud.Toast(message, 2.5f);
+                        if (ok) InputTracker.CompleteTask("Buy (terminal)");
                     }
                 }
+                y += 62f;
             }
-            y += 66f;
         }
 
         private void DrawNavigation(GameManager gm, Rect r)
@@ -271,6 +232,7 @@ namespace HazardPay.UI
                 {
                     Close();
                     gm.Land();
+                    InputTracker.CompleteTask("Land (terminal)");
                 }
             }
             else

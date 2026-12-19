@@ -26,7 +26,7 @@ namespace HazardPay.Player
         private Renderer handsRenderer;
         private Light muzzleLight;
 
-        private float nextAttackTime, nextKickTime;
+        private float nextAttackTime, nextKickTime, nextHealTime;
         private float lastShotTime = -10f;
         private int recoilIndex;
         private bool reloading;
@@ -57,6 +57,7 @@ namespace HazardPay.Player
 
             Keyboard kb = Keyboard.current;
             if (kb != null && kb.vKey.wasPressedThisFrame) Kick();
+            if (kb != null && kb.qKey.wasPressedThisFrame) QuickHeal();
 
             if (refs.Movement.Pinned || refs.Interactor.IsBusy) return;
 
@@ -233,6 +234,29 @@ namespace HazardPay.Player
             int needed = reloadEntry.Weapon.magazineSize - reloadEntry.LoadedAmmo;
             reloadEntry.LoadedAmmo += refs.Inventory.TakeAmmo(Content.PistolRounds, needed);
             reloadEntry = null;
+        }
+
+        /// <summary>Q: use a medkit from anywhere (bag or hotbar), one key, no slot switching.</summary>
+        private void QuickHeal()
+        {
+            if (Time.time < nextHealTime) return;
+            if (refs.Health.Current >= refs.Health.Max)
+            {
+                Hud.Toast("Already at full health.", 1.5f);
+                return;
+            }
+            if (!refs.Inventory.RemoveItem(Content.Medkit, 1))
+            {
+                Sfx.Play2D(Sfx.Deny);
+                Hud.Toast("No medkits. Buy them at the shop rack in the ship.", 2f);
+                return;
+            }
+            nextHealTime = Time.time + 1f;
+            refs.Health.Heal(50f);
+            Sfx.Play2D(Sfx.Pickup);
+            Hud.Toast($"+50 health  ({refs.Inventory.CountItem(Content.Medkit)} medkits left)", 2f);
+            InputTracker.BeginTask();
+            InputTracker.CompleteTask("Heal");
         }
 
         private void UseItem(InventoryEntry entry)

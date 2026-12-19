@@ -14,13 +14,27 @@
 - **Combat v2:** armour plates (25% damage), weak points that only open (glow) when a creature rears up to attack or is staggered, attacks that hit where you *were* (sidestep them), stagger, a kick (V), packs that circle and take turns with a crested leader, Rustbacks that charge (and stun themselves on walls), Lurkers that pin you, creatures that hear gunshots and retreat to heal, armoured/frenzied variants on later days, and a boss that burrows under you.
 - **Settings** in the pause menu: sensitivity, field of view, volume, invert Y, screen shake, fullscreen, quality.
 
+## Ship stations (v0.3 step 1: one E each)
+
+| Station | Where | What E does |
+| --- | --- | --- |
+| Launch lever | By the door, right | Hold E: land (in orbit) or launch early (on the planet) |
+| Deposit chute | Back wall, left | E: sell everything you carry + everything in the cargo hold |
+| Shop rack | Right wall | Hold E on an item: buy it (price tags turn green when you can afford them) |
+| Contract monitor | Back wall, top | Nothing to press: quota, day, credits, what to do next |
+| Star map | By the door, left | Hold E: travel to Fungal Swamp (after the boss) |
+| Terminal | Back wall, centre | Optional: full lists and Company messages |
+
+Every task's inputs and time are logged to `%USERPROFILE%\AppData\LocalLow\DefaultCompany\Hazard Pay\PlaytestLogs\`, so after you play I can report how many presses each task really took.
+
 ## Controls
 
 | Key | Action |
 | --- | --- |
 | WASD / Mouse | Move / look |
 | Space / C / Shift | Jump / crouch / sprint |
-| Left click | Attack, or use the selected medkit |
+| Left click | Attack |
+| Q | Heal (uses a medkit from your bag) |
 | V | Kick (shoves small creatures, frees you from a grab) |
 | R | Reload |
 | E | Interact. **Hold E** to harvest a carcass. **Mash E** when pinned |

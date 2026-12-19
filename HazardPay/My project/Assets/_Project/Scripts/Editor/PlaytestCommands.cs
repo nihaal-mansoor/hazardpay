@@ -34,6 +34,13 @@ namespace HazardPay.EditorTools
             return sb.ToString();
         }
 
+        public static string BeginRun()
+        {
+            if (GM == null) return "error: not in Play mode";
+            GM.BeginRun();
+            return Status();
+        }
+
         public static string BeginAndLand()
         {
             if (GM == null) return "error: not in Play mode";
@@ -263,6 +270,40 @@ namespace HazardPay.EditorTools
             foreach (string s in snagSpots) sb.AppendLine("  " + s);
             return sb.ToString();
         }
+
+        /// <summary>
+        /// Uses a ship station the way the player would (checks what E would do, then does it):
+        /// "chute", "lever", "starmap", or "buy:Pistol" / "buy:Medkit" / "buy:Bag"...
+        /// </summary>
+        public static string UseStation(string which)
+        {
+            var p = GM.Player;
+            Interactable target;
+            if (which.StartsWith("buy:"))
+            {
+                var kind = (ShopKind)System.Enum.Parse(typeof(ShopKind), which.Substring(4), true);
+                target = Object.FindObjectsByType<ShopItem>().FirstOrDefault(s => s.Kind == kind);
+            }
+            else
+            {
+                target = which switch
+                {
+                    "chute" => Object.FindAnyObjectByType<DepositChute>(),
+                    "lever" => Object.FindAnyObjectByType<LaunchLever>(),
+                    "starmap" => Object.FindAnyObjectByType<StarMap>(),
+                    _ => null
+                };
+            }
+            if (target == null) return "error: no such station: " + which;
+
+            InteractionInfo info = target.Describe(p);
+            string before = $"[{info.Title}] {info.Details} | {(info.Allowed ? info.Action : "BLOCKED: " + info.Reason)} (hold {info.HoldSeconds:0.0}s)";
+            if (!info.Allowed) return before;
+            bool ok = target.Interact(p);
+            return before + $"\n -> {(ok ? "done" : "failed")}\n" + Status();
+        }
+
+        public static string InputSummary() => InputTracker.Summary();
 
         public static string GoToShip()
         {

@@ -29,7 +29,12 @@ namespace HazardPay.World
         private bool highlighted;
 
         public abstract InteractionInfo Describe(PlayerRefs player);
-        public abstract void Interact(PlayerRefs player);
+
+        /// <summary>Does the thing. Returns true if it succeeded (used to measure inputs per task).</summary>
+        public abstract bool Interact(PlayerRefs player);
+
+        /// <summary>Name of the task this completes, for the input tracker. Null = not a task by itself.</summary>
+        public virtual string TaskName => GetType().Name;
 
         protected virtual void OnEnable() => All.Add(this);
 

@@ -82,14 +82,16 @@ namespace HazardPay.World
             };
 
             string reason;
-            if (Item.twoHanded) info.Allowed = player.Inventory.CanCarryInHands(out reason);
-            else if (Item.kind == ItemKind.Medkit) { info.Allowed = true; reason = null; }
-            else info.Allowed = player.Inventory.CanFit(Item, Count, out reason);
+            info.Allowed = Item.twoHanded
+                ? player.Inventory.CanCarryInHands(out reason)
+                : player.Inventory.CanFit(Item, Count, out reason);
             info.Reason = reason;
             return info;
         }
 
-        public override void Interact(PlayerRefs player) => player.Inventory.TryPickup(this);
+        public override string TaskName => "Pick up";
+
+        public override bool Interact(PlayerRefs player) => player.Inventory.TryPickup(this);
 
         /// <summary>"12 cr · 1.0 kg · 1 slot"</summary>
         public static string ItemDetails(ItemData item, int count, int value)

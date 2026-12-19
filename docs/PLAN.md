@@ -43,9 +43,9 @@ Studios and indie developers broadly follow the same stages. The names vary, so 
 | Version | Name | Goal | Done when |
 | --- | --- | --- | --- |
 | v0.1 | Core loop prototype | The whole loop works, single player | Done (2026-12-19) |
-| **v0.2** | **Hunt & Haul** | Interaction, bag, weight, combat v2, settings | Picking up is effortless, the bag is a real decision, every creature is a fight worth talking about |
-| v0.3 | Co-op foundation | 2 to 4 players over Steam: everything in v0.2 works networked | Two friends finish a 3-day cycle together |
-| v0.4 | Vertical slice | Planet 1 at near-final quality: art, audio, main menu, tutorial | You'd happily show it in a trailer |
+| v0.2 | Hunt & Haul | Interaction, bag, weight, combat v2, settings | Done (2026-12-19) |
+| **v0.3** | **Look, Feel & Flow** | Art style, real characters, creatures and animation, sound, UI, minimal-click flow, loop improvements (`docs/LOOK-AND-FEEL.md`) | It looks, sounds and flows like a real game; routine tasks take 1 input |
+| v0.4 | Co-op foundation | 2 to 4 players over Steam: everything works networked | Two friends finish a 3-day cycle together |
 | v0.5 | Alpha | Planets 2 to 5, all weapons, creatures, bosses, meta progression | A full run plays start to finish |
 | v0.6 | Beta + demo | Balance, performance, bugs, Steam page and demo | Strangers finish the demo and wishlist |
 | v1.0 | Launch | Release on Steam | Released |

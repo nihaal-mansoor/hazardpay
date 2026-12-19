@@ -9,14 +9,19 @@ namespace HazardPay.World
         public override InteractionInfo Describe(PlayerRefs player) => new InteractionInfo
         {
             Title = "Company terminal",
-            Details = "Sell · Shop · Contract · Navigation",
+            Details = "Full lists and Company messages (the stations do the routine jobs faster)",
             Action = "E: Use",
             Allowed = true
         };
 
-        public override void Interact(PlayerRefs player)
+        // Opening the terminal isn't a task by itself; selling or buying from it is.
+        public override string TaskName => null;
+
+        public override bool Interact(PlayerRefs player)
         {
-            if (TerminalUI.Instance != null) TerminalUI.Instance.Open();
+            if (TerminalUI.Instance == null) return false;
+            TerminalUI.Instance.Open();
+            return true;
         }
     }
 }

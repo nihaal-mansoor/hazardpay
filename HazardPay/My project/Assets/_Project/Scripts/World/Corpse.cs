@@ -68,9 +68,11 @@ namespace HazardPay.World
             return info;
         }
 
-        public override void Interact(PlayerRefs player)
+        public override string TaskName => "Harvest";
+
+        public override bool Interact(PlayerRefs player)
         {
-            if (loot == null) return;
+            if (loot == null) return false;
             string reason;
             bool ok = loot.twoHanded
                 ? player.Inventory.TryCarryInHands(loot, value, out reason)
@@ -80,12 +82,13 @@ namespace HazardPay.World
             {
                 Sfx.Play2D(Sfx.Deny);
                 Hud.Toast(reason, 2.5f);
-                return;
+                return false;
             }
 
             Sfx.Play2D(Sfx.Pickup);
             Hud.Toast($"+ {loot.displayName}{(count > 1 ? " x" + count : "")}  ({value} cr)", 2f);
             Destroy(gameObject);
+            return true;
         }
 
         private void Update()

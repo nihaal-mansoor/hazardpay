@@ -194,7 +194,7 @@ namespace HazardPay.UI
             }
             else
             {
-                clock = $"IN ORBIT    DAY {gm.Day}/{gm.DaysPerCycle}    Use the terminal to land";
+                clock = $"IN ORBIT    DAY {gm.Day}/{gm.DaysPerCycle}    Hold E on the launch lever to land";
             }
             UiKit.Shadow(new Rect(0f, 20f, w, 30f), clock, UiKit.Center, clockColour);
 
@@ -326,9 +326,9 @@ namespace HazardPay.UI
         }
 
         private const string Controls =
-            "WASD move · Mouse look · Space jump · C crouch · Shift sprint · V kick\n" +
-            "Left click attack/use · R reload · E interact (hold E to harvest) · Tab bag\n" +
-            "G drop selected (hold G: drop all loot) · 1-4 / wheel hotbar · F flashlight · Esc pause";
+            "E: everything in the world (tap = use/pick up/sell, hold = harvest/buy/land/launch)\n" +
+            "WASD move · Mouse look · Space jump · C crouch · Shift sprint · Left click attack · R reload\n" +
+            "V kick · Q heal · Tab bag · G drop (hold G: drop all loot) · 1-4 hotbar · F flashlight · Esc pause";
 
         private const string TestKeys =
             "TEST KEYS:  F5 skip to next time of day · F6 +100 credits · F7 god mode\n" +
@@ -343,16 +343,17 @@ namespace HazardPay.UI
             string body =
                 $"The Company has parked you in orbit above Scrapyard Moon with a knife and 0 credits.\n" +
                 $"Your contract: pay <b>{gm.Quota} credits</b> within <b>{gm.DaysPerCycle} days</b>, or be ejected into space.\n\n" +
-                "<b>HOW TO PLAY</b>\n" +
-                "1. Use the terminal at the back of the ship to land.\n" +
+                "<b>HOW TO PLAY</b>  (E does everything in the world)\n" +
+                "1. Hold E on the launch lever by the door to land.\n" +
                 "2. Kill creatures. Their glowing weak points open when they rear up to attack:\n" +
                 "   sidestep the attack, then hit the glow. Armour plates shrug off damage.\n" +
                 "3. Hold E on a carcass to harvest it into your bag. Bags have slots AND weight:\n" +
                 "   the heavier you are, the slower you move. Overloaded = no sprint, loud steps.\n" +
-                "4. Sell loot at the terminal. Buy a pistol, ammo, medkits, a bigger bag, gear.\n" +
+                "4. Back in the ship: E on the deposit chute sells everything. Hold E on the shop\n" +
+                "   rack to buy gear. The wall monitor always shows your quota.\n" +
                 "5. Night: loot is worth 50% more, but packs hunt you and Lurkers ambush from pipes.\n" +
                 "   Be inside when the ship launches at 04:00, or lose everything you carry.\n" +
-                "6. Buy a Boss Lure, use it at the summoning site (north) at night, kill the Burrow Mother.";
+                "6. Buy a Boss Lure, hold E at the summoning site (north) at night, kill the Burrow Mother.";
             UiKit.Text(new Rect(x + 60f, y + 165f, pw - 120f, 470f), body, UiKit.Label, Color.white);
             UiKit.Text(new Rect(x + 60f, y + 640f, pw - 120f, 80f), Controls, UiKit.Small, UiKit.Green);
             UiKit.Text(new Rect(x + 60f, y + 715f, pw - 120f, 50f), TestKeys, UiKit.Small, UiKit.Amber);

@@ -77,6 +77,7 @@ namespace HazardPay.Core
             if (GetComponent<Hud>() == null) gameObject.AddComponent<Hud>();
             if (GetComponent<TerminalUI>() == null) gameObject.AddComponent<TerminalUI>();
             if (GetComponent<BagUI>() == null) gameObject.AddComponent<BagUI>();
+            if (GetComponent<InputTracker>() == null) gameObject.AddComponent<InputTracker>();
         }
 
         private void Update()
@@ -92,7 +93,7 @@ namespace HazardPay.Core
             if (State != RunState.Briefing) return;
             State = RunState.Orbit;
             UIState.OverlayOpen = false;
-            Hud.Toast("You're in orbit above Scrapyard Moon. Walk to the terminal at the back of the ship and press E.", 7f);
+            Hud.Toast("In orbit above Scrapyard Moon. Shop rack: right wall. Hold E on the launch lever by the door to land.", 8f);
         }
 
         public void Land()
