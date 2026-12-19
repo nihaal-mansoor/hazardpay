@@ -1068,6 +1068,7 @@ namespace HazardPay.Creatures
 
             string name = (IsRare ? "Gilded " : "") + Data.displayName;
             Corpse.Make(gameObject, name, item, Data.lootCount, value, IsBoss);
+            SetPlayerCollision(false); // Carcasses never block your movement (you can still target and harvest them).
 
             GM.RegisterKill(Data, IsRare, night);
             if (IsBoss) GM.OnBossKilled();

@@ -148,29 +148,67 @@ namespace HazardPay.Core
             Transform scrap = Group("Scrap");
             Color[] colours = { Rust, RustDark, Steel, DarkSteel, new Color(0.5f, 0.36f, 0.26f) };
 
-            int placed = 0;
-            for (int attempt = 0; attempt < 800 && placed < 75; attempt++)
+            // Level-design rules that keep the player from getting stuck (found with the StuckScan test):
+            // - no tilted boxes (a tilted box leaves a wedge-shaped gap under one edge);
+            // - every piece in a pile shares the pile's orientation and overlaps the base, so there are only
+            //   right-angle corners, never V-shaped notches;
+            // - stacked pieces sit fully on top of the base (no overhangs);
+            // - pieces are at least 1.1 m tall: clearly a wall or a crate to jump on, never a "looks
+            //   steppable but isn't" ledge;
+            // - piles and pipes keep their distance, so there are no narrow gaps between them.
+            var taken = new System.Collections.Generic.List<Vector2>();
+            bool Crowded(float x, float z, float spacing)
             {
-                float x = R(rng, -MapHalfSize + 6f, MapHalfSize - 6f);
-                float z = R(rng, -MapHalfSize + 6f, MapHalfSize - 6f);
-                if (NearReservedArea(x, z, 0f)) continue;
+                foreach (Vector2 c in taken)
+                    if ((c - new Vector2(x, z)).magnitude < spacing) return true;
+                return false;
+            }
+
+            int placed = 0;
+            for (int attempt = 0; attempt < 1500 && placed < 60; attempt++)
+            {
+                float x = R(rng, -MapHalfSize + 7f, MapHalfSize - 7f);
+                float z = R(rng, -MapHalfSize + 7f, MapHalfSize - 7f);
+                if (NearReservedArea(x, z, 2f) || Crowded(x, z, 12f)) continue;
+                taken.Add(new Vector2(x, z));
 
                 Transform pile = Group("Pile_" + placed, scrap);
                 pile.localPosition = new Vector3(x, 0f, z);
                 pile.localRotation = Quaternion.Euler(0f, R(rng, 0f, 360f), 0f);
 
-                int pieces = rng.Next(2, 6);
-                float top = 0f;
-                for (int p = 0; p < pieces; p++)
+                var baseSize = new Vector3(R(rng, 2.5f, 5f), R(rng, 1.1f, 2.6f), R(rng, 2.5f, 5f));
+                Box(pile, "Scrap", new Vector3(0f, baseSize.y / 2f, 0f), baseSize, colours[rng.Next(colours.Length)]);
+
+                int extras = rng.Next(1, 4);
+                for (int p = 0; p < extras; p++)
                 {
-                    bool stack = p > 0 && rng.NextDouble() < 0.35;
-                    var size = new Vector3(R(rng, 1f, 4f), R(rng, 0.6f, 2.8f), R(rng, 1f, 4f));
-                    float y = stack ? top + size.y / 2f : size.y / 2f;
-                    var pos = stack ? new Vector3(R(rng, -0.6f, 0.6f), y, R(rng, -0.6f, 0.6f))
-                        : new Vector3(R(rng, -2.5f, 2.5f), y, R(rng, -2.5f, 2.5f));
-                    var euler = new Vector3(R(rng, -6f, 6f), R(rng, 0f, 90f), R(rng, -6f, 6f));
-                    Box(pile, "Scrap", pos, size, colours[rng.Next(colours.Length)], euler);
-                    top = Mathf.Max(top, y + size.y / 2f);
+                    Vector3 size, pos;
+                    if (rng.NextDouble() < 0.4)
+                    {
+                        // On top, fully supported by the base.
+                        size = new Vector3(R(rng, 0.8f, baseSize.x * 0.7f), R(rng, 0.8f, 1.8f), R(rng, 0.8f, baseSize.z * 0.7f));
+                        float px = R(rng, -(baseSize.x - size.x) / 2f, (baseSize.x - size.x) / 2f);
+                        float pz = R(rng, -(baseSize.z - size.z) / 2f, (baseSize.z - size.z) / 2f);
+                        pos = new Vector3(px, baseSize.y + size.y / 2f, pz);
+                    }
+                    else
+                    {
+                        // Against one side, overlapping the base by 0.6 m.
+                        size = new Vector3(R(rng, 1.2f, 3f), R(rng, 1.1f, baseSize.y + 0.8f), R(rng, 1.2f, 3f));
+                        bool alongX = rng.NextDouble() < 0.5;
+                        float sign = rng.NextDouble() < 0.5 ? -1f : 1f;
+                        if (alongX)
+                        {
+                            float slide = Mathf.Max(0f, (baseSize.z - size.z) / 2f);
+                            pos = new Vector3(sign * (baseSize.x / 2f + size.x / 2f - 0.6f), size.y / 2f, R(rng, -slide, slide));
+                        }
+                        else
+                        {
+                            float slide = Mathf.Max(0f, (baseSize.x - size.x) / 2f);
+                            pos = new Vector3(R(rng, -slide, slide), size.y / 2f, sign * (baseSize.z / 2f + size.z / 2f - 0.6f));
+                        }
+                    }
+                    Box(pile, "Scrap", pos, size, colours[rng.Next(colours.Length)]);
                 }
                 placed++;
             }
@@ -178,11 +216,12 @@ namespace HazardPay.Core
             // Big pipes: Pipe Lurkers hide at their ends at night.
             Transform pipes = Group("Pipes");
             int pipeCount = 0;
-            for (int attempt = 0; attempt < 300 && pipeCount < 12; attempt++)
+            for (int attempt = 0; attempt < 600 && pipeCount < 12; attempt++)
             {
                 float x = R(rng, -MapHalfSize + 12f, MapHalfSize - 12f);
                 float z = R(rng, -MapHalfSize + 12f, MapHalfSize - 25f);
-                if (NearReservedArea(x, z, 4f)) continue;
+                if (NearReservedArea(x, z, 4f) || Crowded(x, z, 13f)) continue;
+                taken.Add(new Vector2(x, z));
 
                 GameObject pipe = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
                 pipe.name = "Pipe_" + pipeCount;
@@ -192,6 +231,12 @@ namespace HazardPay.Core
                 pipe.transform.localRotation = Quaternion.Euler(0f, yaw, 90f);
                 pipe.transform.localScale = new Vector3(2.2f, 5f, 2.2f);
                 pipe.GetComponent<Renderer>().sharedMaterial = pal.Get(DarkSteel);
+
+                // A round pipe lying on the ground leaves a wedge under its curve that traps the player.
+                // Use flat-sided collision instead (removed immediately so the navmesh never sees the old one).
+                Object.DestroyImmediate(pipe.GetComponent<Collider>());
+                var flat = pipe.AddComponent<BoxCollider>();
+                flat.size = new Vector3(1f, 2f, 1f);
 
                 Vector3 axis = pipe.transform.up;
                 Vector3 side = Vector3.Cross(axis, Vector3.up).normalized;
@@ -207,22 +252,26 @@ namespace HazardPay.Core
             // Crashed tower: visible from most of the map, helps navigation.
             Transform tower = Group("CrashedTower");
             tower.localPosition = new Vector3(45f, 0f, 25f);
-            Box(tower, "Tower", new Vector3(0f, 11f, 0f), new Vector3(5f, 28f, 5f), Steel, new Vector3(0f, 20f, 28f));
-            Box(tower, "TowerTop", new Vector3(-6.5f, 22.5f, 2f), new Vector3(7f, 2f, 7f), DarkSteel, new Vector3(0f, 20f, 28f));
-            PointLight(tower, new Vector3(-7f, 24f, 2f), RedGlow, 30f, 3f);
-            Box(tower, "Beacon", new Vector3(-7f, 23.8f, 2f), new Vector3(0.6f, 0.6f, 0.6f), RedGlow, default, true);
+            // A slight lean only: a steeply tilted box leaves an overhang at its foot that traps the player.
+            Box(tower, "Tower", new Vector3(0f, 13.5f, 0f), new Vector3(5f, 28f, 5f), Steel, new Vector3(0f, 20f, 8f));
+            Box(tower, "TowerTop", new Vector3(-1.8f, 27.6f, 0.7f), new Vector3(7f, 2f, 7f), DarkSteel, new Vector3(0f, 20f, 18f));
+            PointLight(tower, new Vector3(-2.1f, 29.2f, 0.8f), RedGlow, 30f, 3f);
+            Box(tower, "Beacon", new Vector3(-2.1f, 29f, 0.8f), new Vector3(0.6f, 0.6f, 0.6f), RedGlow, default, true);
 
             // Giant skeleton.
             Transform skeleton = Group("Skeleton");
             skeleton.localPosition = new Vector3(-45f, 0f, 30f);
             skeleton.localRotation = Quaternion.Euler(0f, 15f, 0f);
-            Box(skeleton, "Spine", new Vector3(0f, 1.2f, 0f), new Vector3(1.4f, 1.4f, 26f), Bone);
-            Box(skeleton, "Skull", new Vector3(0f, 1.8f, 15f), new Vector3(3.5f, 3f, 4.5f), Bone, new Vector3(-10f, 0f, 0f));
+            // Spine and skull sit flat on the ground (no gap underneath to wedge into).
+            Box(skeleton, "Spine", new Vector3(0f, 0.7f, 0f), new Vector3(1.4f, 1.4f, 26f), Bone);
+            Box(skeleton, "Skull", new Vector3(0f, 1.5f, 15f), new Vector3(3.5f, 3f, 4.5f), Bone);
+            // Ribs arc outwards from above the spine and never come below head height,
+            // so you can walk under and beside them without bumping or getting wedged.
             for (int i = 0; i < 8; i++)
             {
                 float z = -10f + i * 3f;
-                Box(skeleton, "Rib_L" + i, new Vector3(-2.6f, 3.2f, z), new Vector3(0.5f, 7f, 0.5f), Bone, new Vector3(0f, 0f, -38f));
-                Box(skeleton, "Rib_R" + i, new Vector3(2.6f, 3.2f, z), new Vector3(0.5f, 7f, 0.5f), Bone, new Vector3(0f, 0f, 38f));
+                Box(skeleton, "Rib_L" + i, new Vector3(-2.85f, 5.06f, z), new Vector3(0.5f, 7f, 0.5f), Bone, new Vector3(0f, 0f, 38f));
+                Box(skeleton, "Rib_R" + i, new Vector3(2.85f, 5.06f, z), new Vector3(0.5f, 7f, 0.5f), Bone, new Vector3(0f, 0f, -38f));
             }
 
             // Signpost outside the ship pointing north to the summoning site.
@@ -331,6 +380,8 @@ namespace HazardPay.Core
             cc.center = new Vector3(0f, 0.9f, 0f);
             cc.stepOffset = 0.35f;
             cc.slopeLimit = 45f;
+            cc.skinWidth = 0.05f;       // about 15% of the radius, as Unity recommends
+            cc.minMoveDistance = 0f;    // never ignore small moves (a common cause of sticking)
 
             var camGo = new GameObject("PlayerCamera");
             camGo.tag = "MainCamera";

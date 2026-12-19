@@ -210,6 +210,34 @@ namespace HazardPay.Core
             UIState.OverlayOpen = false;
         }
 
+        /// <summary>Safety net (pause menu): moves the player to the nearest open spot on the ground.</summary>
+        public void Unstuck()
+        {
+            Vector3 from = Player.transform.position;
+            var cc = Player.GetComponent<CharacterController>();
+            for (float radius = 1.5f; radius <= 12f; radius += 1.5f)
+            {
+                for (int i = 0; i < 12; i++)
+                {
+                    float a = i / 12f * Mathf.PI * 2f;
+                    Vector3 probe = from + new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * radius;
+                    if (!UnityEngine.AI.NavMesh.SamplePosition(probe, out UnityEngine.AI.NavMeshHit hit, 2f, UnityEngine.AI.NavMesh.AllAreas)) continue;
+                    Vector3 feet = hit.position + Vector3.up * 0.1f;
+                    bool blocked = Physics.CheckCapsule(feet + Vector3.up * (cc.radius + 0.05f), feet + Vector3.up * (cc.height - cc.radius),
+                        cc.radius, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+                    if (blocked) continue;
+
+                    cc.enabled = false;
+                    Player.transform.position = feet;
+                    cc.enabled = true;
+                    Player.Movement.ResetVelocity();
+                    Hud.Toast("Moved you to open ground.", 2f);
+                    return;
+                }
+            }
+            Hud.Toast("Couldn't find open ground nearby.", 2f);
+        }
+
         public void Restart()
         {
             Progression.Save();

@@ -368,10 +368,15 @@ namespace HazardPay.UI
             UiKit.Text(new Rect(x + 40f, y + 190f, pw - 80f, 60f), TestKeys, UiKit.Small, UiKit.Amber);
 
             float bx = x + pw / 2f - 160f;
-            if (GUI.Button(new Rect(bx, y + 290f, 320f, 56f), "RESUME  (Esc)", UiKit.Button)) TogglePause();
-            if (GUI.Button(new Rect(bx, y + 360f, 320f, 56f), "SETTINGS", UiKit.Button)) showSettings = true;
-            if (GUI.Button(new Rect(bx, y + 430f, 320f, 56f), "RESTART RUN", UiKit.Button)) gm.Restart();
-            if (GUI.Button(new Rect(bx, y + 500f, 320f, 56f), "QUIT", UiKit.Button)) Quit();
+            if (GUI.Button(new Rect(bx, y + 280f, 320f, 56f), "RESUME  (Esc)", UiKit.Button)) TogglePause();
+            if (GUI.Button(new Rect(bx, y + 344f, 320f, 56f), "SETTINGS", UiKit.Button)) showSettings = true;
+            if (GUI.Button(new Rect(bx, y + 408f, 320f, 56f), "UNSTUCK", UiKit.Button))
+            {
+                gm.Unstuck();
+                TogglePause();
+            }
+            if (GUI.Button(new Rect(bx, y + 472f, 320f, 56f), "RESTART RUN", UiKit.Button)) gm.Restart();
+            if (GUI.Button(new Rect(bx, y + 536f, 320f, 56f), "QUIT", UiKit.Button)) Quit();
         }
 
         private void DrawSettings()

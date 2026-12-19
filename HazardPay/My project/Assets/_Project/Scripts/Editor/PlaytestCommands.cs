@@ -176,6 +176,94 @@ namespace HazardPay.EditorTools
             return c != null ? $"spawned {c.name} at {Vector3.Distance(c.transform.position, p.transform.position):0.0} m, state {c.StateName}" : "error: spawn failed";
         }
 
+        /// <summary>
+        /// Walks the player's real CharacterController from many random points in random directions and
+        /// reports where it gets stopped, classified as: wall (blocked at chest height, normal),
+        /// low (blocked at knee height only: a ledge too tall to step), or snag (nothing ahead at knee or
+        /// chest height, yet it can't move: wedges, overhangs, gaps). Lists the objects involved.
+        /// </summary>
+        public static string StuckScan(string samples)
+        {
+            int count = string.IsNullOrEmpty(samples) ? 400 : int.Parse(samples);
+            var p = GM.Player;
+            var cc = p.GetComponent<CharacterController>();
+            var mv = p.Movement;
+            Vector3 original = p.transform.position;
+            mv.enabled = false;
+
+            var rng = new System.Random(7);
+            var snagCulprits = new System.Collections.Generic.Dictionary<string, int>();
+            var lowCulprits = new System.Collections.Generic.Dictionary<string, int>();
+            var snagSpots = new System.Collections.Generic.List<string>();
+            int walls = 0, lows = 0, snags = 0, clean = 0;
+            int layers = Physics.DefaultRaycastLayers;
+
+            for (int i = 0; i < count; i++)
+            {
+                float half = WorldBuilder.MapHalfSize - 6f;
+                var guess = new Vector3((float)(rng.NextDouble() * 2 - 1) * half, 0f, (float)(rng.NextDouble() * 2 - 1) * half);
+                if (!UnityEngine.AI.NavMesh.SamplePosition(guess, out UnityEngine.AI.NavMeshHit nav, 2f, UnityEngine.AI.NavMesh.AllAreas)) continue;
+                if (GM.Ship.Contains(nav.position)) continue;
+                float angle = (float)(rng.NextDouble() * Mathf.PI * 2);
+                var dir = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle));
+
+                cc.enabled = false;
+                p.transform.position = nav.position + Vector3.up * 0.05f;
+                cc.enabled = true;
+
+                float vy = 0f;
+                string outcome = "clean";
+                for (int step = 0; step < 80; step++)
+                {
+                    const float dt = 0.02f;
+                    Vector3 before = p.transform.position;
+                    vy = cc.isGrounded && vy < 0f ? -2f : vy - 20f * dt;
+                    cc.Move((dir * 6f + Vector3.up * vy) * dt);
+                    Vector3 moved = p.transform.position - before;
+                    moved.y = 0f;
+                    if (moved.magnitude > 0.03f) continue;
+
+                    Vector3 at = p.transform.position;
+                    // As wide as the player's body, so brushing a corner counts as a wall, not a snag.
+                    bool chest = Physics.SphereCast(at + Vector3.up * 1.3f, 0.3f, dir, out _, 0.8f, layers, QueryTriggerInteraction.Ignore);
+                    bool knee = Physics.SphereCast(at + Vector3.up * 0.45f, 0.3f, dir, out _, 0.8f, layers, QueryTriggerInteraction.Ignore);
+                    if (chest) { outcome = "wall"; break; }
+
+                    Collider[] near = Physics.OverlapCapsule(at + Vector3.up * 0.35f, at + Vector3.up * 1.45f, 0.5f, layers, QueryTriggerInteraction.Ignore);
+                    var names = near.Select(c => c.transform.parent != null && c.transform.parent.name.StartsWith("Pile") ? "ScrapPile" : c.name)
+                        .Where(n => n != "Ground").Distinct().ToList();
+                    string key = names.Count > 0 ? string.Join("+", names) : "(nothing nearby)";
+                    var bucket = knee ? lowCulprits : snagCulprits;
+                    bucket[key] = bucket.TryGetValue(key, out int c0) ? c0 + 1 : 1;
+                    if (!knee && snagSpots.Count < 8) snagSpots.Add($"({at.x:0.0}, {at.y:0.0}, {at.z:0.0}) {key}");
+                    outcome = knee ? "low" : "snag";
+                    break;
+                }
+
+                switch (outcome)
+                {
+                    case "wall": walls++; break;
+                    case "low": lows++; break;
+                    case "snag": snags++; break;
+                    default: clean++; break;
+                }
+            }
+
+            cc.enabled = false;
+            p.transform.position = original;
+            cc.enabled = true;
+            mv.enabled = true;
+            mv.ResetVelocity();
+
+            var sb = new StringBuilder();
+            sb.AppendLine($"walks: clean={clean} wall={walls} low-ledge={lows} SNAG={snags}");
+            sb.AppendLine("snag culprits: " + string.Join(", ", snagCulprits.OrderByDescending(k => k.Value).Take(10).Select(k => $"{k.Key} x{k.Value}")));
+            sb.AppendLine("low-ledge culprits: " + string.Join(", ", lowCulprits.OrderByDescending(k => k.Value).Take(8).Select(k => $"{k.Key} x{k.Value}")));
+            sb.AppendLine("sample snag spots:");
+            foreach (string s in snagSpots) sb.AppendLine("  " + s);
+            return sb.ToString();
+        }
+
         public static string GoToShip()
         {
             GM.Player.RespawnAt(GM.Ship.SpawnPoint);

@@ -36,6 +36,11 @@ namespace HazardPay.Player
 
         private void Update()
         {
+            // Must run before any early return: E released while nothing is targeted (e.g. the carcass you
+            // just harvested vanished) still counts, otherwise the next harvest needs a second press.
+            Keyboard keys = Keyboard.current;
+            if (keys != null && !keys.eKey.isPressed) waitForRelease = false;
+
             if (UIState.CursorNeeded || !refs.Health.IsAlive || refs.Movement.Pinned)
             {
                 SetTarget(null);
@@ -48,8 +53,6 @@ namespace HazardPay.Player
             Info = Target.Describe(refs);
             Keyboard kb = Keyboard.current;
             if (kb == null) return;
-
-            if (kb.eKey.wasReleasedThisFrame) waitForRelease = false;
 
             if (Info.HoldSeconds <= 0f)
             {
