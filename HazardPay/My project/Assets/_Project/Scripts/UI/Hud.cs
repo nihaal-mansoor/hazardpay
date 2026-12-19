@@ -349,8 +349,8 @@ namespace HazardPay.UI
                 "   sidestep the attack, then hit the glow. Armour plates shrug off damage.\n" +
                 "3. Hold E on a carcass to harvest it into your bag. Bags have slots AND weight:\n" +
                 "   the heavier you are, the slower you move. Overloaded = no sprint, loud steps.\n" +
-                "4. Back in the ship: E on the deposit chute sells everything. Hold E on the shop\n" +
-                "   rack to buy gear. The wall monitor always shows your quota.\n" +
+                "4. Back in the ship: E on the deposit chute sells everything. E on the store terminal\n" +
+                "   to buy gear (one click per item). The wall monitor always shows your quota.\n" +
                 "5. Night: loot is worth 50% more, but packs hunt you and Lurkers ambush from pipes.\n" +
                 "   Be inside when the ship launches at 04:00, or lose everything you carry.\n" +
                 "6. Buy a Boss Lure, hold E at the summoning site (north) at night, kill the Burrow Mother.";

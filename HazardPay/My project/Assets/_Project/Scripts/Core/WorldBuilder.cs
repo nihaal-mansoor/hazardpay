@@ -344,13 +344,13 @@ namespace HazardPay.Core
             TextMesh monitorText = Sign(root, "", new Vector3(0f, 3.0f, -7.93f), new Vector3(0f, 180f, 0f), 0.028f, screenGreen);
             root.gameObject.AddComponent<ContractMonitor>().Screen = monitorText;
 
-            // Terminal (optional: full lists and Company messages).
+            // Terminal = the Company store: E opens it, one click (or number key) buys.
             Transform station = Group("TerminalStation", root);
             station.localPosition = new Vector3(0f, 0f, -7.3f);
             Box(station, "Desk", new Vector3(0f, 0.55f, 0f), new Vector3(2.4f, 1.1f, 0.9f), DarkSteel);
             Box(station, "Screen", new Vector3(0f, 1.55f, -0.3f), new Vector3(1.7f, 1f, 0.08f), new Color(0.1f, 0.9f, 0.4f), default, true);
             station.gameObject.AddComponent<Terminal>();
-            Sign(root, "TERMINAL", new Vector3(0f, 2.15f, -7.75f), new Vector3(0f, 180f, 0f), 0.025f, screenGreen);
+            Sign(root, "COMPANY STORE", new Vector3(0f, 2.15f, -7.75f), new Vector3(0f, 180f, 0f), 0.025f, companyOrange);
 
             // Deposit chute (back left, next to the cargo hold): E sells everything.
             Transform chute = Group("DepositChute", root);
@@ -359,20 +359,6 @@ namespace HazardPay.Core
             Box(chute, "Slot", new Vector3(0f, 1.15f, 0.56f), new Vector3(1.4f, 0.18f, 0.04f), new Color(1f, 0.8f, 0.2f), default, true);
             chute.gameObject.AddComponent<DepositChute>();
             Sign(chute, "DEPOSIT CHUTE\nE: SELL ALL", new Vector3(0f, 1.95f, 0.5f), new Vector3(0f, 180f, 0f), 0.03f, Color.white);
-
-            // Shop rack (right wall): hold E on an item to buy it.
-            Box(root, "ShopShelf", new Vector3(5.55f, 0.55f, -2.4f), new Vector3(0.8f, 1.1f, 9.4f), DarkSteel);
-            Sign(root, "COMPANY STORE  ·  HOLD E TO BUY", new Vector3(5.95f, 3.1f, -2.4f), new Vector3(0f, 90f, 0f), 0.035f, companyOrange);
-            for (int i = 0; i < Shop.RackOrder.Length; i++)
-            {
-                ShopKind kind = Shop.RackOrder[i];
-                float z = -6.5f + i * 1.35f;
-                GameObject display = Box(root, "Shop_" + kind, new Vector3(5.45f, 1.1f + ShopDisplaySize(kind).y / 2f, z),
-                    ShopDisplaySize(kind), ShopDisplayColour(kind), default, kind == ShopKind.Lure);
-                var item = display.AddComponent<ShopItem>();
-                item.Kind = kind;
-                item.PriceTag = Sign(root, "", new Vector3(5.2f, 2.05f, z), new Vector3(0f, 90f, 0f), 0.02f, screenGreen);
-            }
 
             // Launch lever (front right, by the door): hold E to land or launch.
             Transform lever = Group("LaunchLever", root);
@@ -409,7 +395,6 @@ namespace HazardPay.Core
 
             PointLight(root, new Vector3(0f, 3.6f, -4f), new Color(1f, 0.85f, 0.65f), 12f, 4f);
             PointLight(root, new Vector3(0f, 3.6f, 3.5f), new Color(1f, 0.85f, 0.65f), 12f, 3.5f);
-            PointLight(root, new Vector3(4.5f, 3.2f, -2.4f), new Color(1f, 0.7f, 0.4f), 7f, 2f); // store rack
             PointLight(root, new Vector3(0f, 3.3f, 9.5f), new Color(1f, 0.8f, 0.5f), 10f, 1.5f); // Porch light.
 
             var spawn = new GameObject("SpawnPoint").transform;
@@ -424,34 +409,6 @@ namespace HazardPay.Core
             ship.Interior = new Bounds(ShipCenter + new Vector3(0f, 2f, 0f), new Vector3(12f, 4.2f, 16f));
             ship.SpawnPoint = spawn;
             return ship;
-        }
-
-        private static Vector3 ShopDisplaySize(ShopKind kind)
-        {
-            switch (kind)
-            {
-                case ShopKind.Pistol: return new Vector3(0.3f, 0.2f, 0.45f);
-                case ShopKind.Rounds: return new Vector3(0.3f, 0.2f, 0.3f);
-                case ShopKind.Medkit: return new Vector3(0.35f, 0.25f, 0.45f);
-                case ShopKind.Flashlight: return new Vector3(0.18f, 0.18f, 0.45f);
-                case ShopKind.Armor: return new Vector3(0.15f, 0.55f, 0.6f);
-                case ShopKind.Bag: return new Vector3(0.45f, 0.55f, 0.6f);
-                default: return new Vector3(0.3f, 0.35f, 0.3f); // Lure
-            }
-        }
-
-        private static Color ShopDisplayColour(ShopKind kind)
-        {
-            switch (kind)
-            {
-                case ShopKind.Pistol: return new Color(0.2f, 0.21f, 0.23f);
-                case ShopKind.Rounds: return new Color(0.8f, 0.7f, 0.3f);
-                case ShopKind.Medkit: return new Color(0.95f, 0.95f, 0.95f);
-                case ShopKind.Flashlight: return new Color(0.9f, 0.85f, 0.4f);
-                case ShopKind.Armor: return new Color(0.45f, 0.47f, 0.5f);
-                case ShopKind.Bag: return new Color(0.45f, 0.32f, 0.2f);
-                default: return new Color(1f, 0.15f, 0.1f); // Lure
-            }
         }
 
         private static PlayerRefs BuildPlayer(Ship ship)

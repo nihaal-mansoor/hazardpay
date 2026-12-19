@@ -93,7 +93,7 @@ namespace HazardPay.Core
             if (State != RunState.Briefing) return;
             State = RunState.Orbit;
             UIState.OverlayOpen = false;
-            Hud.Toast("In orbit above Scrapyard Moon. Shop rack: right wall. Hold E on the launch lever by the door to land.", 8f);
+            Hud.Toast("In orbit above Scrapyard Moon. Store: terminal at the back. Hold E on the launch lever by the door to land.", 8f);
         }
 
         public void Land()

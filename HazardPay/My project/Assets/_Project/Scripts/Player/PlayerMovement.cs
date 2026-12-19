@@ -86,6 +86,16 @@ namespace HazardPay.Player
         /// <summary>Pinned by a creature: can't move or jump until freed.</summary>
         public bool Pinned { get; set; }
 
+        // ---- Test hooks (used by automated playtests, never by normal play) ----
+        /// <summary>Overrides keyboard movement when set.</summary>
+        public Vector2? TestMoveInput { get; set; }
+        /// <summary>Set to true to press jump once.</summary>
+        public bool TestJump { get; set; }
+        /// <summary>Highest horizontal speed reached since last reset.</summary>
+        public float PeakHorizontalSpeed { get; set; }
+        /// <summary>The fix for being launched off edges. Only turned off to compare in tests.</summary>
+        public static bool CapCollisionSpeed = true;
+
         public bool IsGrounded { get; private set; }
         public bool IsCrouching { get; private set; }
         public bool IsSprinting { get; private set; }
@@ -180,8 +190,9 @@ namespace HazardPay.Player
                 velocity.x = 0f;
                 velocity.z = 0f;
             }
-            Vector2 moveInput = inputAllowed ? moveAction.ReadValue<Vector2>() : Vector2.zero;
-            if (inputAllowed && jumpAction.WasPressedThisFrame()) lastJumpPressedTime = Time.time;
+            Vector2 moveInput = TestMoveInput ?? (inputAllowed ? moveAction.ReadValue<Vector2>() : Vector2.zero);
+            if ((inputAllowed && jumpAction.WasPressedThisFrame()) || TestJump) lastJumpPressedTime = Time.time;
+            TestJump = false;
 
             UpdateCrouch(dt);
 
@@ -224,13 +235,23 @@ namespace HazardPay.Player
             // Keep the controller pressed onto the ground so it stays "grounded" on slopes.
             if (IsGrounded && velocity.y < 0f) velocity.y = -2f;
 
+            var intended = new Vector3(velocity.x, 0f, velocity.z);
             CollisionFlags flags = controller.Move(velocity * dt);
 
             // Let walls and ceilings stop us, instead of keeping speed we can't use.
+            // Unity's measured velocity also includes the push it gives the player to get out of a box
+            // (e.g. landing on an edge). Feeding that back as momentum used to launch the player, so
+            // collisions may only slow us down or turn us, never speed us up.
             Vector3 actual = controller.velocity;
+            actual.y = 0f;
+            if (CapCollisionSpeed && actual.sqrMagnitude > intended.sqrMagnitude)
+                actual = intended.sqrMagnitude > 0.0001f ? actual.normalized * intended.magnitude : Vector3.zero;
             velocity.x = actual.x;
             velocity.z = actual.z;
             if ((flags & CollisionFlags.Above) != 0 && velocity.y > 0f) velocity.y = 0f;
+
+            float horizontalSpeed = actual.magnitude;
+            if (horizontalSpeed > PeakHorizontalSpeed) PeakHorizontalSpeed = horizontalSpeed;
 
             IsGrounded = controller.isGrounded;
             if (IsGrounded) lastGroundedTime = Time.time;

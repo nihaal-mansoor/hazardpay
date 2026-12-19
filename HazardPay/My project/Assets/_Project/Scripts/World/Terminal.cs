@@ -8,9 +8,9 @@ namespace HazardPay.World
     {
         public override InteractionInfo Describe(PlayerRefs player) => new InteractionInfo
         {
-            Title = "Company terminal",
-            Details = "Full lists and Company messages (the stations do the routine jobs faster)",
-            Action = "E: Use",
+            Title = "Company store",
+            Details = "Weapons, ammo, medkits, bags, gear",
+            Action = "E: Open the store",
             Allowed = true
         };
 

@@ -278,22 +278,21 @@ namespace HazardPay.EditorTools
         public static string UseStation(string which)
         {
             var p = GM.Player;
-            Interactable target;
             if (which.StartsWith("buy:"))
             {
                 var kind = (ShopKind)System.Enum.Parse(typeof(ShopKind), which.Substring(4), true);
-                target = Object.FindObjectsByType<ShopItem>().FirstOrDefault(s => s.Kind == kind);
+                bool bought = Shop.TryBuy(kind, GM, p.Inventory, out string message);
+                return $"{(bought ? "bought" : "refused")}: {message}\n" + Status();
             }
-            else
+
+            Interactable target = which switch
             {
-                target = which switch
-                {
-                    "chute" => Object.FindAnyObjectByType<DepositChute>(),
-                    "lever" => Object.FindAnyObjectByType<LaunchLever>(),
-                    "starmap" => Object.FindAnyObjectByType<StarMap>(),
-                    _ => null
-                };
-            }
+                "chute" => Object.FindAnyObjectByType<DepositChute>(),
+                "lever" => Object.FindAnyObjectByType<LaunchLever>(),
+                "starmap" => Object.FindAnyObjectByType<StarMap>(),
+                "terminal" => Object.FindAnyObjectByType<Terminal>(),
+                _ => null
+            };
             if (target == null) return "error: no such station: " + which;
 
             InteractionInfo info = target.Describe(p);
@@ -304,6 +303,21 @@ namespace HazardPay.EditorTools
         }
 
         public static string InputSummary() => InputTracker.Summary();
+
+        /// <summary>"40 fixed" or "40 legacy": starts the jump test (runs over many frames). Read with JumpTestReport.</summary>
+        public static string StartJumpTest(string args)
+        {
+            string[] parts = (args ?? "40 fixed").Split(' ');
+            int trials = int.Parse(parts[0]);
+            bool capped = parts.Length < 2 || parts[1] != "legacy";
+            var tester = GM.Player.GetComponent<HazardPay.DevTools.JumpTester>();
+            if (tester == null) tester = GM.Player.gameObject.AddComponent<HazardPay.DevTools.JumpTester>();
+            tester.Begin(trials, capped);
+            return "started";
+        }
+
+        public static string JumpTestReport() =>
+            (HazardPay.DevTools.JumpTester.Running ? "[still running] " : "") + HazardPay.DevTools.JumpTester.Report;
 
         public static string GoToShip()
         {

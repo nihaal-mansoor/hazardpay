@@ -20,10 +20,9 @@
 | --- | --- | --- |
 | Launch lever | By the door, right | Hold E: land (in orbit) or launch early (on the planet) |
 | Deposit chute | Back wall, left | E: sell everything you carry + everything in the cargo hold |
-| Shop rack | Right wall | Hold E on an item: buy it (price tags turn green when you can afford them) |
+| Company store (terminal) | Back wall, centre | E: open. Click an item or press its number to buy. Walk away to close. |
 | Contract monitor | Back wall, top | Nothing to press: quota, day, credits, what to do next |
 | Star map | By the door, left | Hold E: travel to Fungal Swamp (after the boss) |
-| Terminal | Back wall, centre | Optional: full lists and Company messages |
 
 Every task's inputs and time are logged to `%USERPROFILE%\AppData\LocalLow\DefaultCompany\Hazard Pay\PlaytestLogs\`, so after you play I can report how many presses each task really took.
 
