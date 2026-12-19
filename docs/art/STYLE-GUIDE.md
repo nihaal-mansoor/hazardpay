@@ -1,6 +1,8 @@
 # Hazard Pay: art style guide (draft)
 
-**Status:** style tests built (2026-12-19). Press **F10** in the game to cycle the styles, then pick one. This guide assumes **A: toon + ink outlines** (recommended); it will be finalised once you choose.
+**Status:** **decided 2026-12-19: A, cel-shaded (toon + ink outlines).** F10 still cycles the styles for comparison.
+
+**Built so far:** toon shader and ink outlines; a low-poly prop kit generated in code (`LowPoly`, `PropKit`): barrels, crates, shipping containers, tire stacks, girders, wrecked trucks, sodium lamps, boulders, ground patches, pebbles, distant mountains; ship dressing (hazard stripes, Company logo, signs, roof antenna, pipes, lockers); standing stones at the summoning site; moonlit nights with blue-grey ink lines; the UI theme (Rajdhani + Share Tech Mono, Company-orange headers, cards).
 
 ## 1. The look in one sentence
 **"Corporate Grime":** chunky low-poly shapes, flat toon lighting, dark ink outlines, heavy fog, and a cheerful corporate brand clashing with a rusty, hostile world.
@@ -13,7 +15,7 @@
 | B: Plain low-poly | Unity's standard lighting (the v0.2 look) | Softer and more realistic; shapes blend together at a distance |
 | C: Toon, no outlines | A without the lines | Flat and graphic, but objects merge into each other |
 
-**Known issue in all styles: night is too dark.** In A the black outlines also vanish against dark shapes. To fix in the lighting pass: a faint moonlight, a stronger rim light at night, and a lighter outline colour after dusk.
+**Night (fixed):** a cold moon rises after dusk and the ink lines shift to a moonlit blue-grey, so shapes stay readable while it's dark. Note for future tuning: lighting colours are display colours, so anything below about 0.05 brightness reads as pure black.
 
 ## 3. Colour
 

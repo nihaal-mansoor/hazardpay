@@ -68,6 +68,9 @@ namespace HazardPay.EditorTools
             palette.glow = glow;
             palette.worldText = GetOrCreateTextMaterial();
             palette.toonShader = Shader.Find("HazardPay/Toon");
+            palette.hudFont = AssetDatabase.LoadAssetAtPath<Font>("Assets/_Project/UI/Fonts/Rajdhani-SemiBold.ttf");
+            palette.hudFontBold = AssetDatabase.LoadAssetAtPath<Font>("Assets/_Project/UI/Fonts/Rajdhani-Bold.ttf");
+            palette.monoFont = AssetDatabase.LoadAssetAtPath<Font>("Assets/_Project/UI/Fonts/ShareTechMono-Regular.ttf");
             palette.outlineFeatures = EnsureOutlineFeatures();
             game.AddComponent<GameManager>();
             game.AddComponent<Hud>();
@@ -101,6 +104,8 @@ namespace HazardPay.EditorTools
                 outlineMat = new Material(shader) { name = "InkOutline" };
                 AssetDatabase.CreateAsset(outlineMat, matPath);
             }
+            outlineMat.SetFloat("_Thickness", 1.5f);
+            EditorUtility.SetDirty(outlineMat);
 
             var features = new System.Collections.Generic.List<UnityEngine.Rendering.Universal.ScriptableRendererFeature>();
             foreach (string guid in AssetDatabase.FindAssets("t:UniversalRendererData"))

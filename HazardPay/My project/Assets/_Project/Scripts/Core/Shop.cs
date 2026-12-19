@@ -88,7 +88,7 @@ namespace HazardPay.Core
                     return new ShopOffer
                     {
                         Name = b.Name, Price = b.Price,
-                        Description = $"{b.Slots} slots, comfortable up to {b.ComfortableWeight:0} kg (yours: {inv.Bag.Slots} slots, {inv.Bag.ComfortableWeight:0} kg)."
+                        Description = $"{b.Slots} slots, {b.ComfortableWeight:0} kg comfortable (yours: {inv.Bag.Slots}, {inv.Bag.ComfortableWeight:0} kg)."
                     };
                 }
             }

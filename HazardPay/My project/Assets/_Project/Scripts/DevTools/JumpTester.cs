@@ -34,7 +34,8 @@ namespace HazardPay.DevTools
             var refs = GetComponent<PlayerRefs>();
             var mv = refs.Movement;
             var cc = GetComponent<CharacterController>();
-            List<BoxCollider> boxes = FindObjectsByType<BoxCollider>().Where(b => b.name == "Scrap").ToList();
+            List<BoxCollider> boxes = FindObjectsByType<BoxCollider>()
+                .Where(b => b.transform.parent != null && b.transform.parent.name.StartsWith("Pile")).ToList();
             var rng = new System.Random(11);
             var peaks = new List<float>();
             var launches = new List<string>();

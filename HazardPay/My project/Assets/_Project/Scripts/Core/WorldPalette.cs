@@ -15,6 +15,10 @@ namespace HazardPay.Core
         public Material worldText;
         [Tooltip("HazardPay/Toon shader, used by the toon art styles.")]
         public Shader toonShader;
+        [Header("UI fonts")]
+        public Font hudFont;
+        public Font hudFontBold;
+        public Font monoFont;
         [Tooltip("The ink-outline full-screen effects on the URP renderers (switched by the art style).")]
         public UnityEngine.Rendering.Universal.ScriptableRendererFeature[] outlineFeatures;
 
@@ -30,6 +34,17 @@ namespace HazardPay.Core
                 foreach (Material m in cache.Values)
                     if (m != null) ApplyShader(m);
             }
+        }
+
+        private Color lastOutlineColour = new Color(-1f, 0f, 0f);
+
+        public void SetOutlineColour(Color colour)
+        {
+            if (outlineFeatures == null || colour == lastOutlineColour) return;
+            lastOutlineColour = colour;
+            foreach (var feature in outlineFeatures)
+                if (feature is UnityEngine.Rendering.Universal.FullScreenPassRendererFeature f && f.passMaterial != null)
+                    f.passMaterial.SetColor("_OutlineColor", colour);
         }
 
         public void SetOutlines(bool on)

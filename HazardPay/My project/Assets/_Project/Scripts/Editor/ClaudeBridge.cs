@@ -176,6 +176,18 @@ namespace HazardPay.EditorTools
                 case "hierarchy":
                     return Hierarchy();
 
+                case "gameshot":
+                {
+                    // The real Game view including the UI (Play mode only). Written at the end of the frame.
+                    if (!EditorApplication.isPlaying) return "error: gameshot needs Play mode";
+                    string name = string.IsNullOrEmpty(arg) ? DateTime.Now.ToString("yyyyMMdd-HHmmss") + "-game.png" : arg;
+                    if (!name.EndsWith(".png", StringComparison.OrdinalIgnoreCase)) name += ".png";
+                    string path = Path.Combine(Screenshots, name);
+                    if (File.Exists(path)) File.Delete(path);
+                    ScreenCapture.CaptureScreenshot(path);
+                    return path;
+                }
+
                 default:
                     return "error: unknown command '" + cmd + "'. Known: ping, status, refresh, menu, play, stop, " +
                            "save, open, exec, screenshot, hierarchy";

@@ -83,19 +83,18 @@ namespace HazardPay.UI
 
             float w = UiKit.Width, h = UiKit.Height;
             const float pw = 1000f;
-            float ph = 150f + Shop.RackOrder.Length * 66f + 60f;
+            float ph = 150f + Shop.RackOrder.Length * 66f + 10f;
             float x = (w - pw) / 2f, y = (h - ph) / 2f;
 
             UiKit.Rect(new Rect(0, 0, w, h), new Color(0f, 0f, 0f, 0.45f));
-            UiKit.Rect(new Rect(x, y, pw, ph), new Color(0.01f, 0.04f, 0.02f, 0.97f));
-            UiKit.Border(new Rect(x, y, pw, ph), UiKit.Green, 2f);
+            UiKit.Panel(new Rect(x, y, pw, ph), "STORE");
 
-            UiKit.Text(new Rect(x + 30f, y + 18f, pw - 60f, 34f), "<b>COMPANY STORE</b>", UiKit.Label, UiKit.Green);
-            UiKit.Text(new Rect(x + 30f, y + 18f, pw - 60f, 34f), $"CREDITS {gm.Credits}   ·   QUOTA {gm.QuotaPaid}/{gm.Quota}", UiKit.Right, UiKit.Green);
-            UiKit.Text(new Rect(x + 30f, y + 56f, pw - 60f, 26f),
-                "Click an item or press its number to buy.  Walk away (or E / Tab / Esc) to close.", UiKit.Small, UiKit.Dim);
+            UiKit.Text(new Rect(x + 30f, y + 70f, pw - 60f, 30f), $"CREDITS  {gm.Credits}", UiKit.Mono, UiKit.Green);
+            UiKit.Text(new Rect(x + 30f, y + 70f, pw - 60f, 30f), $"QUOTA  {gm.QuotaPaid} / {gm.Quota}", UiKit.MonoRight, UiKit.Green);
+            UiKit.Text(new Rect(x + 30f, y + 100f, pw - 60f, 26f),
+                "> Click an item or press its number to buy. Walk away (or E / Tab / Esc) to close.", UiKit.MonoSmall, UiKit.Dim);
 
-            float row = y + 100f;
+            float row = y + 136f;
             for (int i = 0; i < Shop.RackOrder.Length; i++)
             {
                 ShopKind kind = Shop.RackOrder[i];
@@ -107,13 +106,19 @@ namespace HazardPay.UI
                 if (can && GUI.Button(r, GUIContent.none, GUIStyle.none)) Buy(kind);
 
                 Color nameColour = can ? UiKit.Green : offer.Blocked != null ? UiKit.Dim : UiKit.Amber;
-                UiKit.Text(new Rect(r.x + 12f, r.y + 4f, 40f, 30f), $"{i + 1}", UiKit.Label, UiKit.Dim);
-                UiKit.Text(new Rect(r.x + 50f, r.y + 4f, 520f, 30f), $"<b>{offer.Name}</b>", UiKit.Label, nameColour);
-                UiKit.Text(new Rect(r.x + 50f, r.y + 30f, 640f, 26f), offer.Description, UiKit.Small, UiKit.Dim);
+                UiKit.KeyChip(new Rect(r.x + 10f, r.y + 14f, 28f, 28f), $"{i + 1}", can ? UiKit.Green : UiKit.Dim);
+                UiKit.Text(new Rect(r.x + 52f, r.y + 4f, 520f, 30f), offer.Name.ToUpper(), UiKit.Mono, nameColour);
+                UiKit.Text(new Rect(r.x + 52f, r.y + 32f, 600f, 24f), offer.Description, UiKit.MonoSmall, UiKit.Dim);
 
-                string right = offer.Blocked != null ? offer.Blocked.ToUpper()
-                    : can ? $"{offer.Price} cr" : $"{offer.Price} cr  ·  {reason}";
-                UiKit.Text(new Rect(r.x, r.y + 14f, r.width - 16f, 30f), right, UiKit.Right, can ? UiKit.Green : UiKit.Dim);
+                if (offer.Blocked != null)
+                {
+                    UiKit.Text(new Rect(r.x, r.y + 16f, r.width - 16f, 30f), offer.Blocked.ToUpper(), UiKit.MonoRight, UiKit.Dim);
+                }
+                else
+                {
+                    UiKit.Text(new Rect(r.x, r.y + 4f, r.width - 16f, 30f), $"{offer.Price} CR", UiKit.MonoRight, can ? UiKit.Green : UiKit.Amber);
+                    if (!can) UiKit.Text(new Rect(r.x + 660f, r.y + 32f, r.width - 676f, 24f), reason, UiKit.MonoSmallRight, UiKit.Dim);
+                }
                 row += 66f;
             }
         }

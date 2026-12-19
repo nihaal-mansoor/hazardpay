@@ -42,6 +42,8 @@ namespace HazardPay.Core
             BuildLandmarks();
             gm.Pad = BuildSummoningPad();
             gm.Ship = BuildShip();
+            Physics.SyncTransforms(); // so scenery placement can check against what's already built
+            BuildScenery(rng);
 
             // Navigation mesh: lets creatures find paths around the scrap. Built with the ship door closed,
             // so creatures can never path inside the ship.
@@ -176,41 +178,7 @@ namespace HazardPay.Core
                 Transform pile = Group("Pile_" + placed, scrap);
                 pile.localPosition = new Vector3(x, 0f, z);
                 pile.localRotation = Quaternion.Euler(0f, R(rng, 0f, 360f), 0f);
-
-                var baseSize = new Vector3(R(rng, 2.5f, 5f), R(rng, 1.1f, 2.6f), R(rng, 2.5f, 5f));
-                Box(pile, "Scrap", new Vector3(0f, baseSize.y / 2f, 0f), baseSize, colours[rng.Next(colours.Length)]);
-
-                int extras = rng.Next(1, 4);
-                for (int p = 0; p < extras; p++)
-                {
-                    Vector3 size, pos;
-                    if (rng.NextDouble() < 0.4)
-                    {
-                        // On top, fully supported by the base.
-                        size = new Vector3(R(rng, 0.8f, baseSize.x * 0.7f), R(rng, 0.8f, 1.8f), R(rng, 0.8f, baseSize.z * 0.7f));
-                        float px = R(rng, -(baseSize.x - size.x) / 2f, (baseSize.x - size.x) / 2f);
-                        float pz = R(rng, -(baseSize.z - size.z) / 2f, (baseSize.z - size.z) / 2f);
-                        pos = new Vector3(px, baseSize.y + size.y / 2f, pz);
-                    }
-                    else
-                    {
-                        // Against one side, overlapping the base by 0.6 m.
-                        size = new Vector3(R(rng, 1.2f, 3f), R(rng, 1.1f, baseSize.y + 0.8f), R(rng, 1.2f, 3f));
-                        bool alongX = rng.NextDouble() < 0.5;
-                        float sign = rng.NextDouble() < 0.5 ? -1f : 1f;
-                        if (alongX)
-                        {
-                            float slide = Mathf.Max(0f, (baseSize.z - size.z) / 2f);
-                            pos = new Vector3(sign * (baseSize.x / 2f + size.x / 2f - 0.6f), size.y / 2f, R(rng, -slide, slide));
-                        }
-                        else
-                        {
-                            float slide = Mathf.Max(0f, (baseSize.x - size.x) / 2f);
-                            pos = new Vector3(R(rng, -slide, slide), size.y / 2f, sign * (baseSize.z / 2f + size.z / 2f - 0.6f));
-                        }
-                    }
-                    Box(pile, "Scrap", pos, size, colours[rng.Next(colours.Length)]);
-                }
+                BuildJunkHeap(pile, rng, colours);
                 placed++;
             }
 
@@ -245,6 +213,120 @@ namespace HazardPay.Core
                 gm.Spawner.LurkerSpots.Add(new Vector3(x, 0f, z) - axis * 6.5f);
                 gm.Spawner.LurkerSpots.Add(new Vector3(x, 0f, z) + side * 2.2f);
                 pipeCount++;
+            }
+        }
+
+        /// <summary>
+        /// One junk heap, built from props that share the heap's orientation and touch or overlap
+        /// (right-angle corners only, no gaps, no overhangs at head height or below).
+        /// </summary>
+        private static void BuildJunkHeap(Transform pile, System.Random rng, Color[] colours)
+        {
+            Color[] paint = { PropKit.FadedTeal, PropKit.FadedRed, PropKit.CompanyOrange * 0.85f, PropKit.Rust, PropKit.Steel };
+            switch (rng.Next(5))
+            {
+                case 0: // Container yard: one or two containers, crates against the side.
+                    PropKit.ShippingContainer(pile, Vector3.zero, 0f, paint[rng.Next(paint.Length)]);
+                    if (rng.NextDouble() < 0.4)
+                        PropKit.ShippingContainer(pile, new Vector3(0f, 0f, R(rng, -0.8f, 0.8f)), 0f, paint[rng.Next(paint.Length)], 2.62f);
+                    PropKit.Crate(pile, new Vector3(1.2f + 0.6f, 0f, R(rng, -2f, 2f)), 0f, 1.2f, PropKit.Wood);
+                    if (rng.NextDouble() < 0.6) PropKit.BarrelCluster(pile, new Vector3(-1.2f - 0.72f, 0f, R(rng, -2f, 2f)), 0f, rng);
+                    break;
+
+                case 1: // Crate and barrel heap.
+                    PropKit.Crate(pile, Vector3.zero, 0f, 1.4f, PropKit.Wood);
+                    PropKit.Crate(pile, new Vector3(0f, 1.4f, 0f), 0f, 1.1f, PropKit.Wood * 0.9f);
+                    PropKit.BarrelCluster(pile, new Vector3(1.4f / 2f + 0.72f, 0f, 0f), 0f, rng);
+                    PropKit.TireStack(pile, new Vector3(-1.4f / 2f - 0.47f, 0f, 0.2f), 0f);
+                    break;
+
+                case 2: // Wrecked truck with barrels.
+                    PropKit.WreckedTruck(pile, Vector3.zero, 0f, paint[rng.Next(paint.Length)] * 0.8f);
+                    PropKit.BarrelCluster(pile, new Vector3(0f, 0f, -2.5f - 0.72f), 0f, rng);
+                    break;
+
+                case 3: // Girders and tires.
+                    PropKit.GirderStack(pile, Vector3.zero, 0f, R(rng, 5f, 7f));
+                    PropKit.TireStack(pile, new Vector3(0.8f + 0.47f, 0f, R(rng, -1.5f, 1.5f)), 0f);
+                    PropKit.Crate(pile, new Vector3(-0.8f - 0.6f, 0f, R(rng, -1.5f, 1.5f)), 0f, 1.2f, colours[rng.Next(colours.Length)]);
+                    break;
+
+                default: // Old-style scrap block with props around it.
+                {
+                    var size = new Vector3(R(rng, 2.5f, 4.5f), R(rng, 1.2f, 2.4f), R(rng, 2.5f, 4.5f));
+                    Box(pile, "Scrap", new Vector3(0f, size.y / 2f, 0f), size, colours[rng.Next(colours.Length)]);
+                    PropKit.BarrelCluster(pile, new Vector3(size.x / 2f + 0.72f, 0f, 0f), 0f, rng);
+                    if (rng.NextDouble() < 0.5) PropKit.Crate(pile, new Vector3(0f, size.y, 0f), 0f, 1.1f, PropKit.Wood);
+                    break;
+                }
+            }
+        }
+
+        /// <summary>Boulders, lamps, ground patches, pebbles and a ring of distant mountains.</summary>
+        private static void BuildScenery(System.Random rng)
+        {
+            Transform scenery = Group("Scenery");
+
+            // Boulders, spaced out so they never form narrow gaps with each other.
+            var placedRocks = new System.Collections.Generic.List<Vector2>();
+            for (int attempt = 0; attempt < 400 && placedRocks.Count < 22; attempt++)
+            {
+                float x = R(rng, -MapHalfSize + 6f, MapHalfSize - 6f);
+                float z = R(rng, -MapHalfSize + 6f, MapHalfSize - 6f);
+                if (NearReservedArea(x, z, 3f)) continue;
+                bool crowded = false;
+                foreach (Vector2 p in placedRocks) if ((p - new Vector2(x, z)).magnitude < 9f) crowded = true;
+                // Keep clear of heaps and pipes (the box starts above the ground so the ground doesn't count).
+                if (crowded || Physics.CheckBox(new Vector3(x, 2f, z), new Vector3(4.5f, 1.5f, 4.5f))) continue;
+                placedRocks.Add(new Vector2(x, z));
+                float s = R(rng, 1.6f, 3.4f);
+                PropKit.Boulder(scenery, new Vector3(x, 0f, z), new Vector3(s * R(rng, 0.9f, 1.3f), s * R(rng, 0.7f, 1f), s), rng.Next(1000));
+            }
+
+            Physics.SyncTransforms();
+
+            // Sodium lamps: landmarks that light the way at night (ship to summoning site, and a few strays).
+            var lamps = new[]
+            {
+                new Vector3(6.5f, 0f, -28f), new Vector3(6.5f, 0f, -6f), new Vector3(6.5f, 0f, 16f), new Vector3(6.5f, 0f, 38f),
+                new Vector3(40f, 0f, 18f), new Vector3(-40f, 0f, 22f), new Vector3(-30f, 0f, -45f), new Vector3(32f, 0f, -40f)
+            };
+            foreach (Vector3 lamp in lamps)
+            {
+                // Nudge sideways until the spot is clear of heaps.
+                Vector3 spot = lamp;
+                for (int tries = 0; tries < 6 && Physics.CheckBox(spot + Vector3.up * 2f, new Vector3(0.8f, 1.5f, 0.8f)); tries++)
+                    spot += new Vector3(2.5f, 0f, 0f);
+                PropKit.LampPost(scenery, spot, -90f);
+            }
+
+            // Ground variety: oil stains and dusty patches (visual only).
+            for (int i = 0; i < 45; i++)
+            {
+                float x = R(rng, -MapHalfSize + 3f, MapHalfSize - 3f);
+                float z = R(rng, -MapHalfSize + 3f, MapHalfSize - 3f);
+                bool oil = rng.NextDouble() < 0.5;
+                PropKit.GroundPatch(scenery, new Vector3(x, 0f, z), R(rng, 2f, 7f),
+                    oil ? PropKit.Oil * 1.4f : new Color(0.45f, 0.37f, 0.3f), R(rng, 0f, 360f));
+            }
+
+            // Pebbles (visual only, too small to block anything).
+            for (int i = 0; i < 90; i++)
+            {
+                float x = R(rng, -MapHalfSize + 2f, MapHalfSize - 2f);
+                float z = R(rng, -MapHalfSize + 2f, MapHalfSize - 2f);
+                float s = R(rng, 0.15f, 0.35f);
+                PropKit.Boulder(scenery, new Vector3(x, 0f, z), new Vector3(s, s * 0.6f, s), rng.Next(1000), false);
+            }
+
+            // Distant mountains above the cliff walls, so the horizon isn't a flat line (visual only).
+            Transform backdrop = Group("Backdrop");
+            for (int i = 0; i < 28; i++)
+            {
+                float a = i / 28f * Mathf.PI * 2f + R(rng, -0.08f, 0.08f);
+                float dist = R(rng, 105f, 135f);
+                float w = R(rng, 30f, 55f), h = R(rng, 18f, 45f);
+                PropKit.Boulder(backdrop, new Vector3(Mathf.Cos(a) * dist, -2f, Mathf.Sin(a) * dist), new Vector3(w, h, w), rng.Next(1000), false);
             }
         }
 
@@ -295,6 +377,21 @@ namespace HazardPay.Core
                     new Vector3(0.7f, 0.1f, 0.7f), RedGlow, new Vector3(0f, -a * Mathf.Rad2Deg, 0f), true);
             }
             PointLight(root, new Vector3(0f, 3f, 0f), RedGlow, 18f, 2f);
+
+            // Standing stones around the site, and old bones.
+            for (int i = 0; i < 7; i++)
+            {
+                float a = (i + 0.5f) / 7f * Mathf.PI * 2f;
+                if (Mathf.Abs(Mathf.Sin(a) + 1f) < 0.35f) continue; // leave the south side open (the way in)
+                PropKit.Boulder(root, new Vector3(Mathf.Cos(a) * 8.5f, 0f, Mathf.Sin(a) * 8.5f),
+                    new Vector3(1.3f, 3.5f + (i % 3) * 1.2f, 1.3f), 500 + i);
+            }
+            for (int i = 0; i < 6; i++)
+            {
+                float a = i * 1.1f;
+                PropKit.Block(root, new Vector3(Mathf.Cos(a) * 5.4f, 0.25f, Mathf.Sin(a) * 5.4f), new Vector3(0.18f, 0.12f, 1.2f),
+                    PropKit.Bone, new Vector3(0f, a * 57f, 0f));
+            }
 
             Transform altarGroup = Group("Altar", root);
             altarGroup.localPosition = new Vector3(0f, 0f, -4f);
@@ -393,6 +490,8 @@ namespace HazardPay.Core
             Sign(root, "THE COMPANY VALUES YOUR SACRIFICE", new Vector3(-5.95f, 3.4f, 3f), new Vector3(0f, -90f, 0f), 0.03f, Color.white);
             Sign(root, "HAZARD PAY\nCONTRACT VESSEL 7", new Vector3(0f, 4.9f, 8.45f), new Vector3(0f, 180f, 0f), 0.06f, Color.white);
 
+            DressShip(root, companyOrange);
+
             PointLight(root, new Vector3(0f, 3.6f, -4f), new Color(1f, 0.85f, 0.65f), 12f, 4f);
             PointLight(root, new Vector3(0f, 3.6f, 3.5f), new Color(1f, 0.85f, 0.65f), 12f, 3.5f);
             PointLight(root, new Vector3(0f, 3.3f, 9.5f), new Color(1f, 0.8f, 0.5f), 10f, 1.5f); // Porch light.
@@ -409,6 +508,57 @@ namespace HazardPay.Core
             ship.Interior = new Bounds(ShipCenter + new Vector3(0f, 2f, 0f), new Vector3(12f, 4.2f, 16f));
             ship.SpawnPoint = spawn;
             return ship;
+        }
+
+        /// <summary>Decoration for the ship, inside and out. Visual only, except the lockers and crates.</summary>
+        private static void DressShip(Transform root, Color companyOrange)
+        {
+            // Outside: hazard stripes around the door.
+            for (int i = 0; i < 6; i++)
+            {
+                Color c = i % 2 == 0 ? PropKit.HazardYellow : PropKit.Oil;
+                PropKit.Block(root, new Vector3(-1.62f, 0.25f + i * 0.5f, 8.43f), new Vector3(0.22f, 0.5f, 0.04f), c);
+                PropKit.Block(root, new Vector3(1.62f, 0.25f + i * 0.5f, 8.43f), new Vector3(0.22f, 0.5f, 0.04f), i % 2 == 0 ? PropKit.Oil : PropKit.HazardYellow);
+            }
+
+            // Outside: Company logo plates on the front, an orange band along the sides.
+            PropKit.Block(root, new Vector3(-3.95f, 2.2f, 8.43f), new Vector3(2.4f, 2.4f, 0.04f), companyOrange);
+            PropKit.Piece(root, LowPoly.Prism(16), new Vector3(-3.95f, 2.4f, 8.47f), new Vector3(1.5f, 0.03f, 1.5f), Color.white, new Vector3(90f, 0f, 0f));
+            Sign(root, "THE\nCOMPANY", new Vector3(-3.95f, 2.4f, 8.5f), new Vector3(0f, 180f, 0f), 0.04f, companyOrange * 0.8f);
+            Sign(root, "CAUTION\nCREW MAY BE\nEJECTED", new Vector3(3.95f, 2.2f, 8.45f), new Vector3(0f, 180f, 0f), 0.03f, PropKit.HazardYellow);
+            PropKit.Block(root, new Vector3(-6.43f, 2.9f, 0f), new Vector3(0.04f, 0.4f, 16.8f), companyOrange);
+            PropKit.Block(root, new Vector3(6.43f, 2.9f, 0f), new Vector3(0.04f, 0.4f, 16.8f), companyOrange);
+
+            // Roof: antenna with a dish and a red beacon, and vents.
+            PropKit.Piece(root, LowPoly.Prism(6), new Vector3(4f, 5.7f, -5f), new Vector3(0.14f, 3f, 0.14f), PropKit.DarkSteel);
+            PropKit.Piece(root, LowPoly.Prism(12), new Vector3(4f, 6.5f, -4.6f), new Vector3(1.3f, 0.12f, 1.3f), PropKit.Steel, new Vector3(-55f, 0f, 0f));
+            PropKit.Block(root, new Vector3(4f, 7.25f, -5f), new Vector3(0.2f, 0.2f, 0.2f), new Color(1f, 0.15f, 0.1f), default, true);
+            PropKit.Block(root, new Vector3(-3f, 4.45f, -4f), new Vector3(1.2f, 0.5f, 1.2f), PropKit.DarkSteel);
+            PropKit.Block(root, new Vector3(-3f, 4.45f, 2f), new Vector3(1.2f, 0.5f, 1.2f), PropKit.DarkSteel);
+
+            // Inside: ceiling pipes.
+            Mesh pipe = LowPoly.Prism(8);
+            PropKit.Piece(root, pipe, new Vector3(-4.6f, 3.75f, 0f), new Vector3(0.28f, 16f, 0.28f), PropKit.Steel, new Vector3(90f, 0f, 0f));
+            PropKit.Piece(root, pipe, new Vector3(4.8f, 3.75f, 0f), new Vector3(0.22f, 16f, 0.22f), companyOrange * 0.8f, new Vector3(90f, 0f, 0f));
+            PropKit.Piece(root, pipe, new Vector3(4.4f, 3.8f, 0f), new Vector3(0.14f, 16f, 0.14f), PropKit.DarkSteel, new Vector3(90f, 0f, 0f));
+
+            // Inside: a row of crew lockers on the right wall (one solid block).
+            Transform lockers = PropKit.Root(root, "Lockers", new Vector3(5.72f, 0f, -3f));
+            for (int i = 0; i < 7; i++)
+            {
+                float z = -2.25f + i * 0.75f;
+                PropKit.Block(lockers, new Vector3(0f, 1f, z), new Vector3(0.55f, 2f, 0.72f), i % 3 == 0 ? PropKit.FadedTeal : PropKit.DarkSteel);
+                PropKit.Block(lockers, new Vector3(-0.28f, 1.55f, z), new Vector3(0.02f, 0.12f, 0.4f), PropKit.Oil);   // vents
+                PropKit.Block(lockers, new Vector3(-0.28f, 1.0f, z + 0.25f), new Vector3(0.03f, 0.25f, 0.05f), PropKit.Steel); // handle
+            }
+            PropKit.Solid(lockers, new Vector3(0f, 1f, 0f), new Vector3(0.55f, 2f, 5.25f));
+            Sign(root, "CREW LOCKERS", new Vector3(5.42f, 2.3f, -3f), new Vector3(0f, 90f, 0f), 0.025f, Color.white);
+
+            // Inside: spare crates by the star map; hazard stripes on the floor at the door.
+            PropKit.Crate(root, new Vector3(-5.35f, 0f, 3.2f), 0f, 1.1f, PropKit.Wood);
+            for (int i = 0; i < 6; i++)
+                PropKit.Block(root, new Vector3(-1.25f + i * 0.5f, 0.045f, 7.6f), new Vector3(0.5f, 0.01f, 0.4f),
+                    i % 2 == 0 ? PropKit.HazardYellow : PropKit.Oil);
         }
 
         private static PlayerRefs BuildPlayer(Ship ship)

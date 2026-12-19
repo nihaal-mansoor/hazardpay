@@ -61,18 +61,17 @@ namespace HazardPay.UI
             GUI.depth = 1;
 
             float w = UiKit.Width;
-            const float pw = 760f, ph = 820f;
-            float x = w - pw - 40f, y = 130f;
-            UiKit.Rect(new Rect(x, y, pw, ph), new Color(0.02f, 0.04f, 0.03f, 0.93f));
-            UiKit.Border(new Rect(x, y, pw, ph), UiKit.Green, 2f);
+            const float pw = 760f, ph = 860f;
+            float x = w - pw - 40f, y = 120f;
+            UiKit.Panel(new Rect(x, y, pw, ph), "BAG");
 
-            UiKit.Text(new Rect(x + 24f, y + 16f, pw - 48f, 34f), $"<b>{inv.Bag.Name.ToUpper()}</b>", UiKit.Label, UiKit.Green);
-            UiKit.Text(new Rect(x + 24f, y + 16f, pw - 48f, 34f), $"{inv.UsedSlots}/{inv.Bag.Slots} slots · {inv.SellableValue} cr", UiKit.Right, UiKit.Green);
+            UiKit.Text(new Rect(x + 24f, y + 68f, pw - 48f, 34f), $"<b>{inv.Bag.Name.ToUpper()}</b>", UiKit.Label, UiKit.Gold);
+            UiKit.Text(new Rect(x + 24f, y + 68f, pw - 48f, 34f), $"{inv.UsedSlots}/{inv.Bag.Slots} slots  ·  {inv.SellableValue} cr", UiKit.Right, UiKit.Gold);
 
             // Slot strip: one cell per slot, coloured by what fills it.
             float cellGap = 4f;
             float cell = Mathf.Min(44f, (pw - 48f - (inv.Bag.Slots - 1) * cellGap) / inv.Bag.Slots);
-            float cx = x + 24f, cy = y + 58f;
+            float cx = x + 24f, cy = y + 108f;
             int used = 0;
             foreach (InventoryEntry e in inv.BagItems)
             {

@@ -56,9 +56,11 @@ namespace HazardPay.Core
             new LightKey(7f, 14f, 0.9f, new Color(1f, 0.85f, 0.7f), 0.36f, 0.008f, new Color(0.6f, 0.5f, 0.42f)),
             new LightKey(12f, 58f, 1.25f, new Color(1f, 0.97f, 0.92f), 0.5f, 0.005f, new Color(0.66f, 0.58f, 0.5f)),
             new LightKey(18f, 12f, 0.8f, new Color(1f, 0.6f, 0.35f), 0.3f, 0.01f, new Color(0.6f, 0.38f, 0.28f)),
-            new LightKey(20f, -6f, 0.1f, new Color(0.6f, 0.4f, 0.5f), 0.08f, 0.022f, new Color(0.14f, 0.09f, 0.11f)),
-            new LightKey(22f, -30f, 0.05f, new Color(0.4f, 0.5f, 0.8f), 0.05f, 0.035f, new Color(0.03f, 0.035f, 0.055f)),
-            new LightKey(28f, -30f, 0.05f, new Color(0.4f, 0.5f, 0.8f), 0.05f, 0.035f, new Color(0.03f, 0.035f, 0.055f)),
+            new LightKey(20f, -6f, 0.15f, new Color(0.6f, 0.4f, 0.5f), 0.14f, 0.02f, new Color(0.2f, 0.13f, 0.16f)),
+            // Night: a cold moon rises, so shapes stay readable while it's still dark and dangerous.
+            // (Colours here are display colours: anything under ~0.05 reads as pure black.)
+            new LightKey(21.5f, 35f, 0.5f, new Color(0.55f, 0.65f, 1f), 0.17f, 0.024f, new Color(0.1f, 0.12f, 0.2f)),
+            new LightKey(28f, 30f, 0.45f, new Color(0.55f, 0.65f, 1f), 0.16f, 0.026f, new Color(0.09f, 0.11f, 0.18f)),
         };
 
         public void StartDay()
@@ -179,6 +181,10 @@ namespace HazardPay.Core
             RenderSettings.fogDensity = fog;
             RenderSettings.fogColor = fogColour;
             SetSkyColour(fogColour);
+
+            // Ink lines: near-black by day, a lighter moonlit blue-grey at night so they stay visible.
+            float night = Mathf.InverseLerp(0.3f, 0.16f, ambient);
+            WorldPalette.Instance?.SetOutlineColour(Color.Lerp(new Color(0.06f, 0.04f, 0.04f), new Color(0.2f, 0.24f, 0.34f), night));
         }
 
         private void ApplyOrbitLighting()
@@ -191,6 +197,7 @@ namespace HazardPay.Core
             RenderSettings.fogDensity = 0.03f;
             RenderSettings.fogColor = new Color(0.005f, 0.005f, 0.015f);
             SetSkyColour(new Color(0.005f, 0.005f, 0.015f));
+            WorldPalette.Instance?.SetOutlineColour(new Color(0.06f, 0.04f, 0.04f));
         }
 
         private static void SetSkyColour(Color colour)

@@ -119,7 +119,7 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
---- !u!1 &161038471
+--- !u!1 &654893653
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -127,11 +127,11 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 161038476}
-  - component: {fileID: 161038475}
-  - component: {fileID: 161038474}
-  - component: {fileID: 161038473}
-  - component: {fileID: 161038472}
+  - component: {fileID: 654893658}
+  - component: {fileID: 654893657}
+  - component: {fileID: 654893656}
+  - component: {fileID: 654893655}
+  - component: {fileID: 654893654}
   m_Layer: 0
   m_Name: Game
   m_TagString: Untagged
@@ -139,49 +139,49 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &161038472
+--- !u!114 &654893654
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 161038471}
+  m_GameObject: {fileID: 654893653}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 2d975f4099a32fb4d9b7d054f9c7b71e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HazardPay.UI.TerminalUI
---- !u!114 &161038473
+--- !u!114 &654893655
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 161038471}
+  m_GameObject: {fileID: 654893653}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 66d29fd9a29860b47ae964ba12cdb099, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HazardPay.UI.Hud
---- !u!114 &161038474
+--- !u!114 &654893656
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 161038471}
+  m_GameObject: {fileID: 654893653}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 86d4f01078e0069418a606c1acc3df13, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HazardPay.Core.GameManager
---- !u!114 &161038475
+--- !u!114 &654893657
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 161038471}
+  m_GameObject: {fileID: 654893653}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f13b104ef5ba6994cae138fd2097c6ad, type: 3}
@@ -191,17 +191,20 @@ MonoBehaviour:
   glow: {fileID: 2100000, guid: b1a827392e515514991923ef0c18e512, type: 2}
   worldText: {fileID: 2100000, guid: 79e851060ff43d5449458cf1babfc35a, type: 2}
   toonShader: {fileID: 4800000, guid: 539ec2352cd71454684bf9a5bf7659d4, type: 3}
+  hudFont: {fileID: 12800000, guid: 0fe34f659b625da4d97606d03c00e023, type: 3}
+  hudFontBold: {fileID: 12800000, guid: aea529bdd70c4a04cb317082f23d4a8c, type: 3}
+  monoFont: {fileID: 12800000, guid: b9b907243a6515447aac3feae5e13c25, type: 3}
   outlineFeatures:
   - {fileID: -7445632524079220841, guid: 65bc7dbf4170f435aa868c779acfb082, type: 2}
   - {fileID: -5590707136218135549, guid: f288ae1f4751b564a96ac7587541f7a2, type: 2}
   - {fileID: -4605716439526470049, guid: ba6e69114eba6af4585b7b850051b2d9, type: 2}
---- !u!4 &161038476
+--- !u!4 &654893658
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 161038471}
+  m_GameObject: {fileID: 654893653}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -214,4 +217,4 @@ Transform:
 SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
-  - {fileID: 161038476}
+  - {fileID: 654893658}
