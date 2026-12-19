@@ -12,9 +12,21 @@ namespace HazardPay.Core
         private static AudioSource source2D;
 
         private static AudioClip shot, swing, hit, kill, sell, siren, tell, hurt, rare, pickup, deny, door, roar, empty, reload;
+        private static AudioClip armor, weak, kick, grab, charge, tremor, heavyStep, harvest, stagger, hiss;
 
-        public static AudioClip Shot => shot != null ? shot : (shot = Noise("shot", 0.25f, 0.9f, 14f, 0.55f));
-        public static AudioClip Swing => swing != null ? swing : (swing = Noise("swing", 0.14f, 0.35f, 22f, 0.12f));
+        public static AudioClip Armor => armor != null ? armor : (armor = Notes("armor", 0.05f, 0.35f, 3200f, 2400f));
+        public static AudioClip Weak => weak != null ? weak : (weak = NoiseClip("weak", 0.12f, 0.7f, 30f, 0.8f));
+        public static AudioClip KickHit => kick != null ? kick : (kick = Tone("kick", 0.12f, 160f, 60f, 0.8f, 18f));
+        public static AudioClip Grab => grab != null ? grab : (grab = NoiseClip("grab", 0.5f, 0.8f, 5f, 0.2f));
+        public static AudioClip Charge => charge != null ? charge : (charge = Tone("charge", 0.9f, 90f, 60f, 0.9f, 2f, true));
+        public static AudioClip Tremor => tremor != null ? tremor : (tremor = NoiseClip("tremor", 1.5f, 0.9f, 1.2f, 0.015f));
+        public static AudioClip HeavyStep => heavyStep != null ? heavyStep : (heavyStep = Tone("step", 0.08f, 110f, 70f, 0.4f, 25f));
+        public static AudioClip Harvest => harvest != null ? harvest : (harvest = NoiseClip("harvest", 0.3f, 0.4f, 8f, 0.1f));
+        public static AudioClip Stagger => stagger != null ? stagger : (stagger = Notes("stagger", 0.06f, 0.4f, 600f, 450f, 300f));
+        public static AudioClip Hiss => hiss != null ? hiss : (hiss = NoiseClip("hiss", 0.45f, 0.5f, 3f, 0.9f));
+
+        public static AudioClip Shot => shot != null ? shot : (shot = NoiseClip("shot", 0.25f, 0.9f, 14f, 0.55f));
+        public static AudioClip Swing => swing != null ? swing : (swing = NoiseClip("swing", 0.14f, 0.35f, 22f, 0.12f));
         public static AudioClip Hit => hit != null ? hit : (hit = Tone("hit", 0.06f, 1400f, 1700f, 0.35f, 40f));
         public static AudioClip Kill => kill != null ? kill : (kill = Notes("kill", 0.07f, 0.4f, 900f, 1350f));
         public static AudioClip Sell => sell != null ? sell : (sell = Notes("sell", 0.08f, 0.4f, 660f, 880f, 1320f));
@@ -24,8 +36,8 @@ namespace HazardPay.Core
         public static AudioClip Rare => rare != null ? rare : (rare = Notes("rare", 0.09f, 0.35f, 1568f, 2093f, 2637f));
         public static AudioClip Pickup => pickup != null ? pickup : (pickup = Tone("pickup", 0.08f, 500f, 900f, 0.3f, 18f));
         public static AudioClip Deny => deny != null ? deny : (deny = Tone("deny", 0.16f, 210f, 150f, 0.25f, 8f, true));
-        public static AudioClip Door => door != null ? door : (door = Noise("door", 0.9f, 0.5f, 2.5f, 0.04f));
-        public static AudioClip Roar => roar != null ? roar : (roar = Noise("roar", 1.6f, 1f, 1.6f, 0.025f));
+        public static AudioClip Door => door != null ? door : (door = NoiseClip("door", 0.9f, 0.5f, 2.5f, 0.04f));
+        public static AudioClip Roar => roar != null ? roar : (roar = NoiseClip("roar", 1.6f, 1f, 1.6f, 0.025f));
         public static AudioClip Empty => empty != null ? empty : (empty = Tone("empty", 0.03f, 3000f, 2500f, 0.25f, 60f, true));
         public static AudioClip Reload => reload != null ? reload : (reload = Notes("reload", 0.05f, 0.3f, 1200f, 0f, 800f));
 
@@ -39,17 +51,17 @@ namespace HazardPay.Core
                 source2D.spatialBlend = 0f;
                 source2D.ignoreListenerPause = true;
             }
-            source2D.PlayOneShot(clip, volume);
+            source2D.PlayOneShot(clip, volume * Settings.EffectsVolume);
         }
 
         public static void PlayAt(AudioClip clip, Vector3 position, float volume = 1f)
         {
-            if (clip != null) AudioSource.PlayClipAtPoint(clip, position, volume);
+            if (clip != null) AudioSource.PlayClipAtPoint(clip, position, volume * Settings.EffectsVolume);
         }
 
         // ---------- Generators ----------
 
-        private static AudioClip Noise(string name, float duration, float volume, float decay, float smoothing)
+        private static AudioClip NoiseClip(string name, float duration, float volume, float decay, float smoothing)
         {
             int n = Mathf.CeilToInt(Rate * duration);
             var data = new float[n];

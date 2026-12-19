@@ -202,12 +202,14 @@ Every creature has a **rare variant** (2 to 5% chance) worth about 10 times its 
 
 Inventory management is a core skill. Every trip is a decision about space, weight and safety.
 
-- **Backpack:** 4 slots at the start, upgradable to 8.
-- **Weapons, ammo and medkits take slots too.** Supplies compete with loot.
-- **Weight slows movement.** With Counter-Strike-like movement, a full backpack is felt immediately.
-- **Large items are two-handed** (big carcasses, rare eggs). **While carrying one, you can't shoot.**
-- **Boss trophies need two players** to carry.
-- **Dying drops everything carried** where you fell. Teammates can recover it. The cargo hold is always safe.
+*(Updated for v0.2; details and reasoning in `docs/PLAN.md` section 5.)*
+
+- **Hotbar (4 slots, keys 1-4):** weapons and medkits.
+- **Bag:** all loot and spare ammo. Items have a **size** (1 or 4 slots) and a **weight**. Bags are upgrades: Company Satchel (6 slots, 12 kg, start), Field Pack (10 slots, 20 kg, 120 cr), Hauler Frame (16 slots, 35 kg, 400 cr).
+- **Weight slows movement in stages:** up to 40% of the bag's comfortable weight, no effect; 40 to 100%, speed falls to 75%; over 100% (overloaded), 55% speed, no sprinting, lower jumps, footsteps creatures can hear; over 150%, you can't pick up more.
+- **Carcasses:** creatures leave bodies; **hold E** to harvest the loot straight into the bag (faster with the knife; noisy at night).
+- **Both hands:** only boss trophies, too big for any bag. You can't fight while carrying one. In co-op, a two-person carry.
+- **Dying or being left behind loses everything carried** (weapons are kept). The cargo hold (items dropped inside the ship) is always safe.
 
 **Later options:** spoilage of organic loot (sell fast or use cold storage), a cargo drone, a hauling cart.
 

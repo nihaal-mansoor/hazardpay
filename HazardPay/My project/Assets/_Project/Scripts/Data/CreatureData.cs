@@ -45,6 +45,8 @@ namespace HazardPay.Data
         [Min(0f)] public float tellDuration = 0.4f;
 
         [Header("Combat")]
+        [Tooltip("Damage taken within 2 seconds that staggers it (stops it and exposes its weak point).")]
+        [Min(1f)] public float staggerDamage = 30f;
         [Min(1f)] public float maxHealth = 30f;
         [Min(0f)] public float attackDamage = 10f;
         [Min(0f)] public float moveSpeed = 3.5f;

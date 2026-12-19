@@ -1,7 +1,7 @@
 # Hazard Pay: development plan
 
 **Last updated:** 2026-12-19
-**Where we are:** the single-player prototype (v0.1) works end to end. Next is **v0.2 "Hunt & Haul"**: get interaction, the bag and creature combat to feel great before adding co-op.
+**Where we are:** v0.2 "Hunt & Haul" is built (2026-12-19) and waiting for playtest feedback (`docs/PLAYTEST.md`). All the section 9 decisions were taken as recommended. After feedback and tuning: co-op (v0.3).
 
 ---
 
@@ -211,15 +211,18 @@ Everything a finished game needs, and when it comes.
 
 Each step is built, tested by me through the bridge, then handed to you to play.
 
-1. **Interaction v2:** cone detection, highlight, labels, fit check (section 4.1, 4.2).
-2. **Harvesting:** bodies stay; hold E to harvest into the bag (section 4.3).
-3. **Bag and hotbar:** sizes, weight, speed curve, HUD weight bar, bag upgrades (section 5).
-4. **Bag screen (Tab):** grid, drop, sort (section 5.3).
-5. **Combat systems:** hit zones, opening weak points, dodgeable attacks, stagger, kick (section 6.1).
-6. **Creature redesigns:** Scuttler, Rustback, Pipe Lurker, then the Burrow Mother (section 6.2).
-7. **Senses and tactics:** hearing, flanking, retreat and heal (section 6.1).
-8. **Settings menu** (section 7.2).
-9. **Playtest v0.2** with the checklist; tune; then start co-op (v0.3).
+- [x] **Interaction v2:** cone detection, highlight, labels, fit check (section 4.1, 4.2).
+- [x] **Harvesting:** bodies stay; hold E to harvest into the bag (section 4.3).
+- [x] **Bag and hotbar:** sizes, weight, speed curve, HUD weight bar, bag upgrades (section 5).
+- [x] **Bag screen (Tab):** slot strip, item list, drop, sort (section 5.3).
+- [x] **Combat systems:** hit zones, opening weak points, dodgeable attacks, stagger, kick (section 6.1).
+- [x] **Creature redesigns:** Scuttler, Rustback, Pipe Lurker, Burrow Mother (section 6.2).
+- [x] **Senses and tactics:** sight and hearing, packs circling, retreat and heal, variants (section 6.1).
+- [x] **Settings menu** (section 7.2).
+- [x] **First Git commit** (v0.1).
+- [ ] **Playtest v0.2** with the checklist; tune; then start co-op (v0.3).
+
+**Found and fixed while building v0.2:** the camera sits inside the player's own collision capsule, so rays aimed downward (interaction, shooting) were hitting the player's body. This was the main cause of "picking up is very difficult" in v0.1. The player now sits on the "Ignore Raycast" layer.
 
 ---
 

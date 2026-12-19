@@ -4,7 +4,7 @@ using UnityEngine;
 namespace HazardPay.Core
 {
     /// <summary>
-    /// All prototype content (items, weapons, creatures, balance), created in code from the GDD numbers.
+    /// All prototype content (items, weapons, creatures, bags, balance), created in code from the GDD numbers.
     /// Later these move into ScriptableObject assets edited in the Inspector.
     /// </summary>
     public static class Content
@@ -16,13 +16,22 @@ namespace HazardPay.Core
         public static WeaponData Knife, Pistol;
         public static CreatureData Scuttler, Rustback, PipeLurker, BurrowMother;
 
+        /// <summary>Bags: index 0 is the starting bag.</summary>
+        public static readonly BagTier[] Bags =
+        {
+            new BagTier("Company Satchel", 6, 12f, 0),
+            new BagTier("Field Pack", 10, 20f, 120),
+            new BagTier("Hauler Frame", 16, 35f, 400),
+        };
+
+        public const int HotbarSlots = 4;
+
         // Shop prices (credits)
         public const int PistolPrice = 150;
         public const int RoundsPrice = 10;
         public const int RoundsPerPack = 12;
         public const int MedkitPrice = 30;
         public const int LurePrice = 150;
-        public const int SlotPrice = 100;
         public const int FlashlightPrice = 40;
         public const int ArmorPrice = 120;
         public const int Planet2TravelCost = 180;
@@ -39,31 +48,35 @@ namespace HazardPay.Core
             Color rust = new Color(0.72f, 0.42f, 0.2f);
             Color gold = new Color(1f, 0.78f, 0.2f);
 
-            Carapace = Item("Scuttler Carapace", 12, 1f, false, 3, ItemKind.Loot, rust);
-            GildedCarapace = Item("Gilded Carapace", 120, 1f, false, 3, ItemKind.Loot, gold, true);
-            RustbackShell = Item("Rustback Shell", 40, 6f, true, 1, ItemKind.Loot, new Color(0.45f, 0.32f, 0.24f));
-            GildedShell = Item("Gilded Rustback Shell", 400, 6f, true, 1, ItemKind.Loot, gold, true);
-            LurkerGland = Item("Lurker Gland", 35, 0.5f, false, 3, ItemKind.Loot, new Color(0.3f, 0.8f, 0.4f), true);
-            GildedGland = Item("Gilded Lurker Gland", 350, 0.5f, false, 3, ItemKind.Loot, gold, true);
-            BossTrophy = Item("Burrow Mother Trophy", 200, 12f, true, 1, ItemKind.Loot, new Color(0.85f, 0.25f, 0.15f), true);
-            PistolRounds = Item("Pistol Rounds", 0, 0.02f, false, 48, ItemKind.Ammo, new Color(0.8f, 0.7f, 0.3f));
-            Medkit = Item("Medkit", 0, 0.5f, false, 2, ItemKind.Medkit, new Color(0.95f, 0.95f, 0.95f));
-            BossLure = Item("Boss Lure", 0, 1f, false, 1, ItemKind.Lure, new Color(1f, 0.15f, 0.1f), true);
+            //                       name                    value  kg     size stack kind            colour
+            Carapace = Item("Scuttler Carapace", 12, 1f, 1, 3, ItemKind.Loot, rust);
+            GildedCarapace = Item("Gilded Carapace", 120, 1f, 1, 3, ItemKind.Loot, gold, true);
+            RustbackShell = Item("Rustback Shell", 45, 5f, 4, 1, ItemKind.Loot, new Color(0.45f, 0.32f, 0.24f));
+            GildedShell = Item("Gilded Rustback Shell", 450, 5f, 4, 1, ItemKind.Loot, gold, true);
+            LurkerGland = Item("Lurker Gland", 35, 0.5f, 1, 3, ItemKind.Loot, new Color(0.3f, 0.8f, 0.4f), true);
+            GildedGland = Item("Gilded Lurker Gland", 350, 0.5f, 1, 3, ItemKind.Loot, gold, true);
+            PistolRounds = Item("Pistol Rounds", 0, 0.02f, 1, 48, ItemKind.Ammo, new Color(0.8f, 0.7f, 0.3f));
+            Medkit = Item("Medkit", 0, 0.5f, 1, 3, ItemKind.Medkit, new Color(0.95f, 0.95f, 0.95f));
+            BossLure = Item("Boss Lure", 0, 1f, 1, 1, ItemKind.Lure, new Color(1f, 0.15f, 0.1f), true);
+
+            // Too big for any bag: carried in both hands (a two-person carry once co-op exists).
+            BossTrophy = Item("Burrow Mother Trophy", 250, 12f, 4, 1, ItemKind.Loot, new Color(0.85f, 0.25f, 0.15f), true);
+            BossTrophy.twoHanded = true;
 
             Knife = ScriptableObject.CreateInstance<WeaponData>();
             Knife.displayName = "Knife";
             Knife.isMelee = true;
             Knife.damage = 25f;
             Knife.weakPointMultiplier = 2f;
-            Knife.backstabMultiplier = 2f;
+            Knife.backstabMultiplier = 2.5f;
             Knife.range = 2.3f;
-            Knife.fireRate = 100f; // one swing every 0.6 s
+            Knife.fireRate = 110f; // one swing every 0.55 s
             Knife.weight = 0.5f;
 
             Pistol = ScriptableObject.CreateInstance<WeaponData>();
             Pistol.displayName = "Pistol";
             Pistol.price = PistolPrice;
-            Pistol.damage = 20f;
+            Pistol.damage = 18f;
             Pistol.weakPointMultiplier = 2.5f;
             Pistol.range = 120f;
             Pistol.fireRate = 400f;
@@ -80,46 +93,52 @@ namespace HazardPay.Core
             Pistol.recoilResetSeconds = 0.45f;
             Pistol.weight = 1f;
 
-            Scuttler = Creature("Scuttler", CreatureRole.Fodder, 30f, 8f, 3.4f, new Color(0.55f, 0.3f, 0.15f),
-                new Vector3(0.9f, 0.45f, 1.1f), Carapace, GildedCarapace, 10);
+            Scuttler = Creature("Scuttler", CreatureRole.Fodder, 40f, 9f, 3.6f, new Color(0.55f, 0.3f, 0.15f),
+                new Vector3(0.9f, 0.45f, 1.1f), Carapace, GildedCarapace, 12);
+            Scuttler.staggerDamage = 30f;
             Scuttler.attackRange = 1.2f;
-            Scuttler.tellDuration = 0.35f;
+            Scuttler.attackCooldown = 1.6f;
+            Scuttler.tellDuration = 0.45f;
             Scuttler.nightAggressionRange = 22f;
             Scuttler.silhouette = "Low and wide, six legs";
-            Scuttler.attackTell = "Clicking, then rears up";
+            Scuttler.attackTell = "Clicks and rears up, then lunges where you stood";
 
-            Rustback = Creature("Rustback", CreatureRole.Tank, 150f, 22f, 1.9f, new Color(0.35f, 0.26f, 0.2f),
-                new Vector3(1.8f, 1.2f, 2.4f), RustbackShell, GildedShell, 30);
-            Rustback.attackRange = 1.8f;
-            Rustback.attackCooldown = 2f;
-            Rustback.tellDuration = 0.7f;
-            Rustback.nightAggressionRange = 10f;
+            Rustback = Creature("Rustback", CreatureRole.Tank, 170f, 25f, 2f, new Color(0.35f, 0.26f, 0.2f),
+                new Vector3(1.8f, 1.2f, 2.4f), RustbackShell, GildedShell, 35);
+            Rustback.staggerDamage = 70f;
+            Rustback.attackRange = 2f;
+            Rustback.attackCooldown = 3f;
+            Rustback.tellDuration = 1f;
+            Rustback.nightAggressionRange = 12f;
+            Rustback.attackTell = "Paws the ground and roars, then charges in a straight line";
 
-            PipeLurker = Creature("Pipe Lurker", CreatureRole.Ambusher, 45f, 18f, 6.5f, new Color(0.14f, 0.17f, 0.14f),
-                new Vector3(0.7f, 0.5f, 1.6f), LurkerGland, GildedGland, 25);
+            PipeLurker = Creature("Pipe Lurker", CreatureRole.Ambusher, 55f, 8f, 6.5f, new Color(0.14f, 0.17f, 0.14f),
+                new Vector3(0.7f, 0.5f, 1.6f), LurkerGland, GildedGland, 28);
             PipeLurker.nightOnly = true;
-            PipeLurker.attackRange = 1.3f;
-            PipeLurker.tellDuration = 0.25f;
+            PipeLurker.staggerDamage = 35f;
+            PipeLurker.attackRange = 1.4f;
+            PipeLurker.tellDuration = 0.35f;
             PipeLurker.nightSpeedMultiplier = 1f;
+            PipeLurker.attackTell = "Hisses, then leaps to grab and pin you";
 
-            BurrowMother = Creature("Burrow Mother", CreatureRole.Boss, 700f, 30f, 3.2f, new Color(0.5f, 0.18f, 0.1f),
+            BurrowMother = Creature("Burrow Mother", CreatureRole.Boss, 900f, 30f, 3.4f, new Color(0.5f, 0.18f, 0.1f),
                 new Vector3(4f, 2.5f, 5f), BossTrophy, null, 300);
-            BurrowMother.attackRange = 2.5f;
-            BurrowMother.attackCooldown = 1.6f;
-            BurrowMother.tellDuration = 0.8f;
+            BurrowMother.staggerDamage = 160f;
+            BurrowMother.attackRange = 2.8f;
+            BurrowMother.attackCooldown = 2.2f;
+            BurrowMother.tellDuration = 0.9f;
             BurrowMother.rareVariantChance = 0f;
             BurrowMother.nightSpeedMultiplier = 1f;
         }
 
-        private static ItemData Item(string name, int value, float weight, bool twoHanded, int stack, ItemKind kind,
+        private static ItemData Item(string name, int value, float weight, int size, int stack, ItemKind kind,
             Color colour, bool glows = false)
         {
             var item = ScriptableObject.CreateInstance<ItemData>();
             item.displayName = name;
             item.sellValue = value;
             item.weight = weight;
-            item.twoHanded = twoHanded;
-            item.requiresTwoCarriers = false; // Solo prototype: one player can carry everything.
+            item.size = size;
             item.maxStack = stack;
             item.kind = kind;
             item.colour = colour;
@@ -144,6 +163,23 @@ namespace HazardPay.Core
             c.rareVariantChance = rareLoot != null ? 0.05f : 0f;
             c.xpReward = xp;
             return c;
+        }
+    }
+
+    /// <summary>A bag the player can carry: how many slots, and how much weight before it slows you.</summary>
+    public readonly struct BagTier
+    {
+        public readonly string Name;
+        public readonly int Slots;
+        public readonly float ComfortableWeight;
+        public readonly int Price;
+
+        public BagTier(string name, int slots, float comfortableWeight, int price)
+        {
+            Name = name;
+            Slots = slots;
+            ComfortableWeight = comfortableWeight;
+            Price = price;
         }
     }
 }

@@ -40,13 +40,21 @@ namespace HazardPay.UI
         {
             if (UIState.AnyMenuOpen) return;
             GameManager gm = GameManager.Instance;
+            UIState.BagOpen = false;
             UIState.TerminalOpen = true;
             tab = gm.State == RunState.Orbit && gm.Credits == 0 && gm.Day == 1 && gm.Cycle == 1 ? Tab.Navigation
                 : gm.Player.Inventory.SellableValue > 0 ? Tab.Sell : Tab.Contract;
             Sfx.Play2D(Sfx.Pickup);
         }
 
-        public void Close() => UIState.TerminalOpen = false;
+        /// <summary>Frame the terminal was closed on, so the same Tab press doesn't also open the bag.</summary>
+        public static int ClosedFrame { get; private set; } = -1;
+
+        public void Close()
+        {
+            if (UIState.TerminalOpen) ClosedFrame = Time.frameCount;
+            UIState.TerminalOpen = false;
+        }
 
         private void Update()
         {
@@ -164,7 +172,7 @@ namespace HazardPay.UI
             GUI.enabled = true;
 
             UiKit.Text(new Rect(bx, r.y + 220f, bw, 200f),
-                "Night kills are worth 50% more.\n\nTip: drop big items in the cargo hold (G) to free your hands, then keep hunting.",
+                "Night kills are worth 50% more.\n\nTip: anything you drop inside the ship (G, or hold G for all loot) is safe in the cargo hold and can be sold from here.",
                 UiKit.Small, UiKit.Dim);
         }
 
@@ -181,21 +189,30 @@ namespace HazardPay.UI
             PlayerInventory inv = gm.Player.Inventory;
             float y = r.y;
 
-            ShopRow(gm, r, ref y, "Pistol", "Semi-automatic, 12 rounds. Takes a backpack slot. Buy rounds too.",
+            ShopRow(gm, r, ref y, "Pistol", "Semi-automatic, 12 rounds, goes on the hotbar. Loud: creatures hear it.",
                 Content.PistolPrice, inv.HasWeapon(Content.Pistol) ? "OWNED" : null,
-                () => inv.TryAddWeapon(Content.Pistol), "No free backpack slot.");
-            ShopRow(gm, r, ref y, $"Pistol rounds x{Content.RoundsPerPack}", $"You have {inv.CountItem(Content.PistolRounds)} spare. Stack in one slot.",
+                () => inv.TryAddWeapon(Content.Pistol), "Your hotbar is full.");
+            ShopRow(gm, r, ref y, $"Pistol rounds x{Content.RoundsPerPack}", $"You have {inv.CountItem(Content.PistolRounds)} spare (in your bag, 1 slot per 48).",
                 Content.RoundsPrice, null,
-                () => inv.TryAddItem(Content.PistolRounds, Content.RoundsPerPack, 0), "No room in the backpack.");
-            ShopRow(gm, r, ref y, "Medkit", "Select it and left click: +50 health.",
+                () => inv.TryAddToBag(Content.PistolRounds, Content.RoundsPerPack, 0, out _), "No room in your bag.");
+            ShopRow(gm, r, ref y, "Medkit", "Goes on the hotbar: select it and left click for +50 health.",
                 Content.MedkitPrice, null,
-                () => inv.TryAddItem(Content.Medkit, 1, 0), "No room in the backpack.");
+                () => inv.TryAddHotbarItem(Content.Medkit, 1), "Your hotbar is full (or that medkit stack is).");
             ShopRow(gm, r, ref y, "Boss Lure", "Place at the summoning site at night to summon the Burrow Mother.",
                 Content.LurePrice, gm.BossDefeated ? "NOT NEEDED" : null,
-                () => inv.TryAddItem(Content.BossLure, 1, 0), "No room in the backpack.");
-            ShopRow(gm, r, ref y, "Backpack slot +1", $"You have {inv.Slots.Count} of {gm.Balance.maxBackpackSlots} slots.",
-                Content.SlotPrice, inv.CanAddSlot ? null : "MAXED",
-                () => { inv.AddSlot(); return true; }, "");
+                () => inv.TryAddToBag(Content.BossLure, 1, 0, out _), "No room in your bag.");
+
+            int nextBag = inv.BagTierIndex + 1;
+            if (nextBag < Content.Bags.Length)
+            {
+                BagTier b = Content.Bags[nextBag];
+                ShopRow(gm, r, ref y, $"Bag: {b.Name}", $"{b.Slots} slots, comfortable up to {b.ComfortableWeight:0} kg (you have {inv.Bag.Slots} / {inv.Bag.ComfortableWeight:0} kg).",
+                    b.Price, null, () => inv.UpgradeBag(nextBag), "");
+            }
+            else
+            {
+                ShopRow(gm, r, ref y, "Bag upgrades", $"You have the biggest bag: {inv.Bag.Name}.", 0, "MAXED", () => false, "");
+            }
             ShopRow(gm, r, ref y, "Flashlight", "Press F to toggle. Essential at night.",
                 Content.FlashlightPrice, gm.HasFlashlight ? "OWNED" : null,
                 () => { gm.HasFlashlight = true; return true; }, "");

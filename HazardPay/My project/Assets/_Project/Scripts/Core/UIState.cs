@@ -1,7 +1,8 @@
 namespace HazardPay.Core
 {
     /// <summary>
-    /// Which menus are open. Player input (moving, looking, shooting) is ignored while any is open.
+    /// Which menus are open. While any menu is open the player can't move, look or shoot.
+    /// The bag screen is lighter: you can still walk, but not look around or shoot.
     /// </summary>
     public static class UIState
     {
@@ -9,14 +10,20 @@ namespace HazardPay.Core
         public static bool Paused;
         /// <summary>Full-screen overlays: briefing, death, game over, victory.</summary>
         public static bool OverlayOpen;
+        /// <summary>The bag screen (Tab). The game keeps running and you can still walk.</summary>
+        public static bool BagOpen;
 
         public static bool AnyMenuOpen => TerminalOpen || Paused || OverlayOpen;
+
+        /// <summary>True when the mouse is needed for a menu (no looking, no shooting).</summary>
+        public static bool CursorNeeded => AnyMenuOpen || BagOpen;
 
         public static void Reset()
         {
             TerminalOpen = false;
             Paused = false;
             OverlayOpen = false;
+            BagOpen = false;
         }
     }
 }

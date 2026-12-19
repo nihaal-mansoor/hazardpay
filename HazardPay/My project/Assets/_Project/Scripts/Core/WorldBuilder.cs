@@ -321,6 +321,9 @@ namespace HazardPay.Core
         {
             var go = new GameObject("Player");
             go.transform.SetPositionAndRotation(ship.SpawnPoint.position, ship.SpawnPoint.rotation);
+            // "Ignore Raycast" layer: the camera sits inside the player's capsule, so without this every
+            // look/shoot/interact ray aimed downward would hit the player's own body.
+            go.layer = 2;
 
             var cc = go.AddComponent<CharacterController>();
             cc.height = 1.8f;

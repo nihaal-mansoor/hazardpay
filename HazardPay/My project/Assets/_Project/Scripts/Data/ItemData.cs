@@ -33,6 +33,9 @@ namespace HazardPay.Data
         [Tooltip("Weight slows the carrier down. 0 = weightless.")]
         [Min(0f)] public float weight = 1f;
 
+        [Tooltip("Bag slots one stack of this item takes: 1 small, 2 medium, 4 large.")]
+        [Range(1, 4)] public int size = 1;
+
         [Tooltip("Two-handed items fill both hands: the carrier cannot shoot.")]
         public bool twoHanded;
 

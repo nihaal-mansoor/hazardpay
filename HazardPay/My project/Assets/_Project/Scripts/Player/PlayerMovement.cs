@@ -74,6 +74,18 @@ namespace HazardPay.Player
         /// </summary>
         public float SpeedMultiplier { get; set; } = 1f;
 
+        /// <summary>Overloaded players can't sprint.</summary>
+        public bool CanSprint { get; set; } = true;
+
+        /// <summary>Scales jump height (lower when overloaded).</summary>
+        public float JumpMultiplier { get; set; } = 1f;
+
+        /// <summary>Scales how fast sprinting drains stamina (higher when carrying a lot).</summary>
+        public float StaminaDrainMultiplier { get; set; } = 1f;
+
+        /// <summary>Pinned by a creature: can't move or jump until freed.</summary>
+        public bool Pinned { get; set; }
+
         public bool IsGrounded { get; private set; }
         public bool IsCrouching { get; private set; }
         public bool IsSprinting { get; private set; }
@@ -96,6 +108,26 @@ namespace HazardPay.Player
 
         /// <summary>Stops all momentum, e.g. after respawning.</summary>
         public void ResetVelocity() => velocity = Vector3.zero;
+
+        /// <summary>Knockback, e.g. from a Rustback charge.</summary>
+        public void AddImpulse(Vector3 impulse)
+        {
+            velocity += impulse;
+            if (impulse.y > 0f)
+            {
+                IsGrounded = false;
+                lastGroundedTime = float.NegativeInfinity;
+            }
+        }
+
+        /// <summary>Spends stamina for an action (e.g. a kick). Returns false if there isn't enough.</summary>
+        public bool TrySpendStamina(float amount)
+        {
+            if (Stamina < amount) return false;
+            Stamina -= amount;
+            lastSprintTime = Time.time;
+            return true;
+        }
 
         /// <summary>No moving, jumping or crouching while a menu is open or the player is dead.</summary>
         private bool InputAllowed
@@ -142,7 +174,12 @@ namespace HazardPay.Player
             float dt = Time.deltaTime;
             if (dt <= 0f) return;
 
-            bool inputAllowed = InputAllowed;
+            bool inputAllowed = InputAllowed && !Pinned;
+            if (Pinned)
+            {
+                velocity.x = 0f;
+                velocity.z = 0f;
+            }
             Vector2 moveInput = inputAllowed ? moveAction.ReadValue<Vector2>() : Vector2.zero;
             if (inputAllowed && jumpAction.WasPressedThisFrame()) lastJumpPressedTime = Time.time;
 
@@ -166,7 +203,7 @@ namespace HazardPay.Player
             if ((IsGrounded || canUseCoyote) && jumpQueued && velocity.y <= 0.01f)
             {
                 // Jumping skips friction for this frame, which keeps momentum when chaining jumps.
-                velocity.y = Mathf.Sqrt(2f * gravity * jumpHeight);
+                velocity.y = Mathf.Sqrt(2f * gravity * jumpHeight * JumpMultiplier);
                 lastJumpPressedTime = float.NegativeInfinity;
                 lastGroundedTime = float.NegativeInfinity;
                 IsGrounded = false;
@@ -287,12 +324,12 @@ namespace HazardPay.Player
         private void UpdateSprintAndStamina(float dt, Vector2 moveInput)
         {
             bool movingForward = moveInput.y > 0.1f;
-            bool wantsSprint = InputAllowed && sprintAction.IsPressed() && movingForward && !IsCrouching && IsGrounded;
+            bool wantsSprint = InputAllowed && !Pinned && CanSprint && sprintAction.IsPressed() && movingForward && !IsCrouching && IsGrounded;
 
             if (wantsSprint && (IsSprinting ? Stamina > 0f : Stamina >= minStaminaToSprint))
             {
                 IsSprinting = true;
-                Stamina = Mathf.Max(0f, Stamina - sprintDrainPerSecond * dt);
+                Stamina = Mathf.Max(0f, Stamina - sprintDrainPerSecond * StaminaDrainMultiplier * dt);
                 lastSprintTime = Time.time;
             }
             else

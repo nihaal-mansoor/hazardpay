@@ -11,7 +11,7 @@ namespace HazardPay.UI
         public const float RefHeight = 1080f;
 
         private static Font mono;
-        public static GUIStyle Label, Center, Small, SmallCenter, Title, BigTitle, Button, Right;
+        public static GUIStyle Label, Center, Small, SmallCenter, SmallRight, Title, BigTitle, Button, Right;
 
         public static float Scale => Screen.height / RefHeight;
         public static float Width => Screen.width / Scale;
@@ -40,6 +40,7 @@ namespace HazardPay.UI
             Right = new GUIStyle(Label) { alignment = TextAnchor.UpperRight };
             Small = new GUIStyle(Label) { fontSize = 16 };
             SmallCenter = new GUIStyle(Small) { alignment = TextAnchor.MiddleCenter };
+            SmallRight = new GUIStyle(Small) { alignment = TextAnchor.UpperRight };
             Title = new GUIStyle(Center) { fontSize = 34, fontStyle = FontStyle.Bold };
             BigTitle = new GUIStyle(Center) { fontSize = 80, fontStyle = FontStyle.Bold };
             Button = new GUIStyle(GUI.skin.button) { font = mono, fontSize = 20, richText = true };

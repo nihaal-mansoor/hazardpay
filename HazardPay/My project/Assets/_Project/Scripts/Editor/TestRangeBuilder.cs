@@ -112,6 +112,7 @@ namespace HazardPay.EditorTools
             // The player.
             var player = new GameObject("Player");
             player.transform.position = new Vector3(0f, 0.1f, -2f);
+            player.layer = 2; // Ignore Raycast: keeps rays from hitting the player's own body.
 
             var controller = player.AddComponent<CharacterController>();
             controller.height = 1.8f;

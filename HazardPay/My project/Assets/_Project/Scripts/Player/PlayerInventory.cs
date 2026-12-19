@@ -9,7 +9,7 @@ using UnityEngine.InputSystem;
 
 namespace HazardPay.Player
 {
-    /// <summary>One backpack slot: either a weapon or a stack of items.</summary>
+    /// <summary>One hotbar slot or one bag stack: either a weapon or a stack of items.</summary>
     public class InventoryEntry
     {
         public ItemData Item;
@@ -23,192 +23,294 @@ namespace HazardPay.Player
         public bool IsWeapon => Weapon != null;
         public string Name => IsWeapon ? Weapon.displayName : Item.displayName;
         public float Weight => IsWeapon ? Weapon.weight : Item.weight * Count;
+        public int Size => IsWeapon ? 0 : Item.size;
     }
 
     /// <summary>
-    /// Backpack slots (weapons take slots too), plus a separate "both hands" carry for big items.
-    /// Carried weight slows the player down.
+    /// Hotbar (weapons and medkits, keys 1-4) + bag (all loot and spare ammo, limited by slots and weight)
+    /// + both hands (only for items too big for any bag, like boss trophies).
+    /// Load slows you down in stages; overloaded means no sprinting and footsteps creatures can hear.
     /// </summary>
     public class PlayerInventory : MonoBehaviour
     {
-        private readonly List<InventoryEntry> slots = new List<InventoryEntry>();
-        private PlayerRefs refs;
+        // Load stages, as a share of the bag's comfortable weight.
+        public const float LightLoad = 0.4f;
+        public const float FullLoad = 1f;
+        public const float MaxLoad = 1.5f;
 
-        public IReadOnlyList<InventoryEntry> Slots => slots;
+        private readonly InventoryEntry[] hotbar = new InventoryEntry[Content.HotbarSlots];
+        private readonly List<InventoryEntry> bag = new List<InventoryEntry>();
+        private PlayerRefs refs;
+        private float nextHeavyStep;
+        private float dropKeyDownTime;
+        private bool dropHoldTriggered;
+
+        public IReadOnlyList<InventoryEntry> Hotbar => hotbar;
+        public IReadOnlyList<InventoryEntry> BagItems => bag;
+        public int BagTierIndex { get; private set; }
+        public BagTier Bag => Content.Bags[BagTierIndex];
         public int SelectedIndex { get; private set; }
         public InventoryEntry Hands { get; private set; }
         public bool HandsFull => Hands != null;
-        public InventoryEntry Selected => slots.Count > 0 ? slots[SelectedIndex] : null;
+        public InventoryEntry Selected => hotbar[SelectedIndex];
         public WeaponData EquippedWeapon => !HandsFull && Selected != null ? Selected.Weapon : null;
-        public bool CanAddSlot => slots.Count < Content.Balance.maxBackpackSlots;
 
-        public float TotalWeight
+        public int UsedSlots => bag.Sum(e => e.Size);
+        public int FreeSlots => Bag.Slots - UsedSlots;
+
+        public float TotalWeight =>
+            hotbar.Where(e => e != null).Sum(e => e.Weight) + bag.Sum(e => e.Weight) + (HandsFull ? Hands.Weight : 0f);
+
+        public float LoadRatio => TotalWeight / Bag.ComfortableWeight;
+        public bool Overloaded => LoadRatio > FullLoad;
+
+        public float SpeedMultiplier
         {
             get
             {
-                float w = slots.Where(s => s != null).Sum(s => s.Weight);
-                return HandsFull ? w + Hands.Weight : w;
+                float r = LoadRatio;
+                if (r <= LightLoad) return 1f;
+                if (r <= FullLoad) return Mathf.Lerp(1f, 0.75f, (r - LightLoad) / (FullLoad - LightLoad));
+                return 0.55f;
             }
         }
 
-        public float SpeedMultiplier => Content.Balance.SpeedMultiplierForWeight(TotalWeight);
+        public float StaminaDrainMultiplier => LoadRatio <= LightLoad ? 1f : 1f + (Mathf.Min(LoadRatio, MaxLoad) - LightLoad) * 1.5f;
 
-        private void Awake()
-        {
-            refs = GetComponent<PlayerRefs>();
-            for (int i = 0; i < Content.Balance.startingBackpackSlots; i++) slots.Add(null);
-        }
+        private void Awake() => refs = GetComponent<PlayerRefs>();
 
         public void Initialise() => TryAddWeapon(Content.Knife);
 
+        // ---------- Every frame ----------
+
         private void Update()
         {
-            refs.Movement.SpeedMultiplier = SpeedMultiplier;
+            ApplyEncumbrance();
             if (UIState.AnyMenuOpen || !refs.Health.IsAlive) return;
 
             Keyboard kb = Keyboard.current;
-            if (kb != null)
+            if (kb != null && !UIState.BagOpen)
             {
-                for (int i = 0; i < slots.Count && i < 8; i++)
+                for (int i = 0; i < hotbar.Length; i++)
                     if (kb[(Key)((int)Key.Digit1 + i)].wasPressedThisFrame) Select(i);
-                if (kb.gKey.wasPressedThisFrame) DropSelected();
+                HandleDropKey(kb);
             }
 
             Mouse mouse = Mouse.current;
-            if (mouse != null && slots.Count > 0)
+            if (mouse != null && !UIState.BagOpen)
             {
                 float scroll = mouse.scroll.ReadValue().y;
-                if (scroll > 0.1f) Select((SelectedIndex - 1 + slots.Count) % slots.Count);
-                else if (scroll < -0.1f) Select((SelectedIndex + 1) % slots.Count);
+                if (scroll > 0.1f) Select((SelectedIndex - 1 + hotbar.Length) % hotbar.Length);
+                else if (scroll < -0.1f) Select((SelectedIndex + 1) % hotbar.Length);
             }
+        }
+
+        private void ApplyEncumbrance()
+        {
+            PlayerMovement mv = refs.Movement;
+            mv.SpeedMultiplier = SpeedMultiplier;
+            mv.CanSprint = !Overloaded;
+            mv.JumpMultiplier = Overloaded ? 0.55f : 1f;
+            mv.StaminaDrainMultiplier = StaminaDrainMultiplier;
+
+            // Overloaded footsteps are loud: creatures nearby hear them.
+            if (Overloaded && mv.IsGrounded && mv.HorizontalSpeed > 1f && Time.time >= nextHeavyStep)
+            {
+                nextHeavyStep = Time.time + 0.45f;
+                Sfx.Play2D(Sfx.HeavyStep, 0.5f);
+                Noise.Make(transform.position, Noise.HeavyFootstep);
+            }
+        }
+
+        /// <summary>Tap G: drop the selected hotbar item (or what's in your hands). Hold G: drop all loot from the bag.</summary>
+        private void HandleDropKey(Keyboard kb)
+        {
+            if (kb.gKey.wasPressedThisFrame)
+            {
+                dropKeyDownTime = Time.time;
+                dropHoldTriggered = false;
+            }
+            if (kb.gKey.isPressed && !dropHoldTriggered && Time.time - dropKeyDownTime >= 0.6f)
+            {
+                dropHoldTriggered = true;
+                DropAllLoot();
+            }
+            if (kb.gKey.wasReleasedThisFrame && !dropHoldTriggered) DropSelected();
         }
 
         public void Select(int index)
         {
-            if (index < 0 || index >= slots.Count || index == SelectedIndex) return;
+            if (index < 0 || index >= hotbar.Length || index == SelectedIndex) return;
             if (HandsFull)
             {
-                Deny("Your hands are full. Drop what you're carrying first (G).");
+                Deny("Your hands are full. Drop it first (G).");
                 return;
             }
             SelectedIndex = index;
-            refs.Weapons.OnSelectionChanged();
+            Changed();
         }
 
-        public void AddSlot()
+        // ---------- Capacity ----------
+
+        /// <summary>Checks whether items fit in the bag; gives a reason if not.</summary>
+        public bool CanFit(ItemData item, int count, out string reason)
         {
-            if (CanAddSlot) slots.Add(null);
+            float newRatio = (TotalWeight + item.weight * count) / Bag.ComfortableWeight;
+            if (newRatio > MaxLoad)
+            {
+                reason = "Too heavy: drop something or get a bigger bag";
+                return false;
+            }
+
+            int remaining = count;
+            foreach (InventoryEntry e in bag)
+                if (e.Item == item) remaining -= Mathf.Max(0, item.maxStack - e.Count);
+            int stacksNeeded = remaining > 0 ? Mathf.CeilToInt(remaining / (float)item.maxStack) : 0;
+            if (stacksNeeded * item.size > FreeSlots)
+            {
+                reason = $"Bag full ({UsedSlots}/{Bag.Slots} slots, needs {item.size})";
+                return false;
+            }
+
+            reason = null;
+            return true;
+        }
+
+        public bool CanCarryInHands(out string reason)
+        {
+            reason = HandsFull ? "Your hands are already full" : null;
+            return !HandsFull;
         }
 
         // ---------- Adding ----------
 
+        public bool TryAddToBag(ItemData item, int count, int totalValue, out string reason)
+        {
+            if (!CanFit(item, count, out reason)) return false;
+
+            float unitValue = count > 0 ? totalValue / (float)count : 0f;
+            int remaining = count;
+            foreach (InventoryEntry e in bag)
+            {
+                if (remaining == 0) break;
+                if (e.Item != item || e.Count >= item.maxStack) continue;
+                int take = Mathf.Min(item.maxStack - e.Count, remaining);
+                e.Count += take;
+                e.Value += Mathf.RoundToInt(unitValue * take);
+                remaining -= take;
+            }
+            while (remaining > 0)
+            {
+                int take = Mathf.Min(item.maxStack, remaining);
+                bag.Add(new InventoryEntry { Item = item, Count = take, Value = Mathf.RoundToInt(unitValue * take) });
+                remaining -= take;
+            }
+            Changed();
+            return true;
+        }
+
+        public bool TryCarryInHands(ItemData item, int value, out string reason)
+        {
+            if (!CanCarryInHands(out reason)) return false;
+            Hands = new InventoryEntry { Item = item, Count = 1, Value = value };
+            Hud.Toast($"Carrying {item.displayName} in both hands: you can't use weapons. G to drop.", 4f);
+            Changed();
+            return true;
+        }
+
+        /// <summary>Pick up something lying in the world.</summary>
         public void TryPickup(WorldItem worldItem)
         {
             ItemData item = worldItem.Item;
+            string reason;
+            bool ok;
 
-            if (item.twoHanded)
+            if (item.twoHanded) ok = TryCarryInHands(item, worldItem.Value, out reason);
+            else if (item.kind == ItemKind.Medkit && TryAddHotbarItem(item, worldItem.Count)) { ok = true; reason = null; }
+            else ok = TryAddToBag(item, worldItem.Count, worldItem.Value, out reason);
+
+            if (!ok)
             {
-                if (HandsFull)
-                {
-                    Deny("Your hands are full. Drop what you're carrying first (G).");
-                    return;
-                }
-                Hands = new InventoryEntry { Item = item, Count = 1, Value = worldItem.Value };
-                Destroy(worldItem.gameObject);
-                Sfx.Play2D(Sfx.Pickup);
-                Hud.Toast($"Carrying {item.displayName} in both hands: you can't use weapons. G to drop.", 4f);
-                refs.Weapons.OnSelectionChanged();
+                Deny(reason);
                 return;
             }
-
-            float unitValue = worldItem.Count > 0 ? worldItem.Value / (float)worldItem.Count : 0f;
-            int remaining = AddToSlots(item, worldItem.Count, unitValue);
-
-            if (remaining == worldItem.Count)
-            {
-                Deny($"Backpack full ({slots.Count} slots). Sell, drop (G) or buy more slots.");
-                return;
-            }
-
             Sfx.Play2D(Sfx.Pickup);
-            if (remaining > 0)
-            {
-                worldItem.Count = remaining;
-                worldItem.Value = Mathf.RoundToInt(unitValue * remaining);
-                Hud.Toast("Backpack full: part of the stack was left behind.", 3f);
-            }
-            else
-            {
-                Destroy(worldItem.gameObject);
-            }
-            refs.Weapons.OnSelectionChanged();
-        }
-
-        /// <summary>Adds items to the backpack only if all of them fit.</summary>
-        public bool TryAddItem(ItemData item, int count, int totalValue)
-        {
-            if (FreeCapacity(item) < count) return false;
-            AddToSlots(item, count, count > 0 ? totalValue / (float)count : 0f);
-            refs.Weapons.OnSelectionChanged();
-            return true;
+            Destroy(worldItem.gameObject);
         }
 
         public bool TryAddWeapon(WeaponData weapon)
         {
-            int index = slots.IndexOf(null);
-            if (index < 0) return false;
-            slots[index] = new InventoryEntry { Weapon = weapon, LoadedAmmo = weapon.magazineSize };
-            if (refs != null && refs.Weapons != null) refs.Weapons.OnSelectionChanged();
+            for (int i = 0; i < hotbar.Length; i++)
+            {
+                if (hotbar[i] != null) continue;
+                hotbar[i] = new InventoryEntry { Weapon = weapon, LoadedAmmo = weapon.magazineSize };
+                Changed();
+                return true;
+            }
+            return false;
+        }
+
+        /// <summary>Medkits live on the hotbar so they're one key away.</summary>
+        public bool TryAddHotbarItem(ItemData item, int count)
+        {
+            foreach (InventoryEntry e in hotbar)
+            {
+                if (e == null || e.Item != item || e.Count + count > item.maxStack) continue;
+                e.Count += count;
+                Changed();
+                return true;
+            }
+            for (int i = 0; i < hotbar.Length; i++)
+            {
+                if (hotbar[i] != null) continue;
+                hotbar[i] = new InventoryEntry { Item = item, Count = count };
+                Changed();
+                return true;
+            }
+            return false;
+        }
+
+        public bool UpgradeBag(int tier)
+        {
+            if (tier <= BagTierIndex || tier >= Content.Bags.Length) return false;
+            BagTierIndex = tier;
+            Changed();
             return true;
         }
 
-        private int AddToSlots(ItemData item, int count, float unitValue)
-        {
-            int remaining = count;
-            foreach (InventoryEntry s in slots)
-            {
-                if (remaining == 0) break;
-                if (s == null || s.Item != item || s.Count >= item.maxStack) continue;
-                int take = Mathf.Min(item.maxStack - s.Count, remaining);
-                s.Count += take;
-                s.Value += Mathf.RoundToInt(unitValue * take);
-                remaining -= take;
-            }
-            for (int i = 0; i < slots.Count && remaining > 0; i++)
-            {
-                if (slots[i] != null) continue;
-                int take = Mathf.Min(item.maxStack, remaining);
-                slots[i] = new InventoryEntry { Item = item, Count = take, Value = Mathf.RoundToInt(unitValue * take) };
-                remaining -= take;
-            }
-            return remaining;
-        }
-
-        private int FreeCapacity(ItemData item) =>
-            slots.Sum(s => s == null ? item.maxStack : s.Item == item ? item.maxStack - s.Count : 0);
-
         // ---------- Querying and removing ----------
 
-        public bool HasWeapon(WeaponData weapon) => slots.Any(s => s != null && s.Weapon == weapon);
+        public bool HasWeapon(WeaponData weapon) => hotbar.Any(e => e != null && e.Weapon == weapon);
 
-        public int CountItem(ItemData item) => slots.Where(s => s != null && s.Item == item).Sum(s => s.Count);
+        public int CountItem(ItemData item) =>
+            bag.Where(e => e.Item == item).Sum(e => e.Count) + hotbar.Where(e => e != null && e.Item == item).Sum(e => e.Count);
 
         public bool RemoveItem(ItemData item, int count)
         {
             if (CountItem(item) < count) return false;
-            for (int i = slots.Count - 1; i >= 0 && count > 0; i--)
+            for (int i = bag.Count - 1; i >= 0 && count > 0; i--)
             {
-                InventoryEntry s = slots[i];
-                if (s == null || s.Item != item) continue;
-                int take = Mathf.Min(count, s.Count);
-                int unit = s.Count > 0 ? s.Value / s.Count : 0;
-                s.Count -= take;
-                s.Value -= unit * take;
-                count -= take;
-                if (s.Count <= 0) slots[i] = null;
+                if (bag[i].Item != item) continue;
+                count -= TakeFrom(bag[i], count);
+                if (bag[i].Count <= 0) bag.RemoveAt(i);
             }
-            refs.Weapons.OnSelectionChanged();
+            for (int i = 0; i < hotbar.Length && count > 0; i++)
+            {
+                if (hotbar[i] == null || hotbar[i].Item != item) continue;
+                count -= TakeFrom(hotbar[i], count);
+                if (hotbar[i].Count <= 0) hotbar[i] = null;
+            }
+            Changed();
             return true;
+        }
+
+        private static int TakeFrom(InventoryEntry e, int wanted)
+        {
+            int take = Mathf.Min(wanted, e.Count);
+            int unit = e.Count > 0 ? e.Value / e.Count : 0;
+            e.Count -= take;
+            e.Value -= unit * take;
+            return take;
         }
 
         public int TakeAmmo(ItemData ammo, int wanted)
@@ -222,23 +324,28 @@ namespace HazardPay.Player
         {
             InventoryEntry s = Selected;
             if (s == null || s.IsWeapon) return;
-            int unit = s.Count > 0 ? s.Value / s.Count : 0;
-            s.Count--;
-            s.Value -= unit;
-            if (s.Count <= 0) slots[SelectedIndex] = null;
-            refs.Weapons.OnSelectionChanged();
+            TakeFrom(s, 1);
+            if (s.Count <= 0) hotbar[SelectedIndex] = null;
+            Changed();
+        }
+
+        // ---------- Dropping ----------
+
+        private Vector3 DropPoint(int index = 0)
+        {
+            Transform cam = refs.Camera.transform;
+            Vector3 forward = Vector3.ProjectOnPlane(cam.forward, Vector3.up).normalized;
+            Vector3 side = Vector3.Cross(Vector3.up, forward);
+            return transform.position + forward * 1.2f + side * ((index % 3) - 1) * 0.5f + Vector3.up * (0.6f + index / 3 * 0.4f);
         }
 
         public void DropSelected()
         {
-            Transform cam = refs.Camera.transform;
-            Vector3 position = cam.position + cam.forward * 1.1f;
-
             if (HandsFull)
             {
-                WorldItem.Spawn(Hands.Item, Hands.Count, Hands.Value, position);
+                WorldItem.Spawn(Hands.Item, Hands.Count, Hands.Value, DropPoint());
                 Hands = null;
-                refs.Weapons.OnSelectionChanged();
+                Changed();
                 return;
             }
 
@@ -246,48 +353,91 @@ namespace HazardPay.Player
             if (s == null) return;
             if (s.IsWeapon)
             {
-                Deny("Weapons can't be dropped in this prototype.");
+                Deny("Weapons can't be dropped. Hold G to drop all the loot in your bag.");
                 return;
             }
-            WorldItem.Spawn(s.Item, s.Count, s.Value, position);
-            slots[SelectedIndex] = null;
-            refs.Weapons.OnSelectionChanged();
+            WorldItem.Spawn(s.Item, s.Count, s.Value, DropPoint());
+            hotbar[SelectedIndex] = null;
+            Changed();
+        }
+
+        public void DropBagEntry(InventoryEntry entry)
+        {
+            if (!bag.Contains(entry)) return;
+            WorldItem.Spawn(entry.Item, entry.Count, entry.Value, DropPoint());
+            bag.Remove(entry);
+            Changed();
+        }
+
+        /// <summary>Drops every loot stack from the bag at your feet (ammo and lures stay).</summary>
+        public void DropAllLoot()
+        {
+            List<InventoryEntry> loot = bag.Where(e => e.Item.IsSellable).ToList();
+            if (loot.Count == 0 && !HandsFull)
+            {
+                Hud.Toast("No loot to drop.", 1.5f);
+                return;
+            }
+            for (int i = 0; i < loot.Count; i++)
+            {
+                WorldItem.Spawn(loot[i].Item, loot[i].Count, loot[i].Value, DropPoint(i));
+                bag.Remove(loot[i]);
+            }
+            if (HandsFull)
+            {
+                WorldItem.Spawn(Hands.Item, Hands.Count, Hands.Value, DropPoint(loot.Count));
+                Hands = null;
+            }
+            Hud.Toast("Dropped all loot.", 1.5f);
+            Changed();
+        }
+
+        public void SortBag()
+        {
+            List<InventoryEntry> sorted = bag.OrderByDescending(e => e.Item.IsSellable)
+                .ThenByDescending(e => e.Value).ThenBy(e => e.Item.displayName).ToList();
+            bag.Clear();
+            bag.AddRange(sorted);
+            Changed();
         }
 
         // ---------- Selling and losing ----------
 
-        public int SellableValue =>
-            slots.Where(s => s != null && !s.IsWeapon && s.Item.IsSellable).Sum(s => s.Value) +
-            (HandsFull && Hands.Item.IsSellable ? Hands.Value : 0);
+        public int SellableValue => bag.Where(e => e.Item.IsSellable).Sum(e => e.Value) + (HandsFull && Hands.Item.IsSellable ? Hands.Value : 0);
 
         public IEnumerable<InventoryEntry> SellableEntries
         {
             get
             {
-                foreach (InventoryEntry s in slots)
-                    if (s != null && !s.IsWeapon && s.Item.IsSellable) yield return s;
+                foreach (InventoryEntry e in bag)
+                    if (e.Item.IsSellable) yield return e;
                 if (HandsFull && Hands.Item.IsSellable) yield return Hands;
             }
         }
 
-        /// <summary>Removes all sellable loot from the player and returns its value.</summary>
+        /// <summary>Removes all sellable loot and returns its value.</summary>
         public int SellCarried()
         {
             int total = SellableValue;
-            for (int i = 0; i < slots.Count; i++)
-                if (slots[i] != null && !slots[i].IsWeapon && slots[i].Item.IsSellable) slots[i] = null;
+            bag.RemoveAll(e => e.Item.IsSellable);
             if (HandsFull && Hands.Item.IsSellable) Hands = null;
-            refs.Weapons.OnSelectionChanged();
+            Changed();
             return total;
         }
 
         /// <summary>Death or being left behind: lose everything except weapons.</summary>
         public void LoseCarriedItems()
         {
-            for (int i = 0; i < slots.Count; i++)
-                if (slots[i] != null && !slots[i].IsWeapon) slots[i] = null;
+            bag.Clear();
             Hands = null;
-            refs.Weapons.OnSelectionChanged();
+            for (int i = 0; i < hotbar.Length; i++)
+                if (hotbar[i] != null && !hotbar[i].IsWeapon) hotbar[i] = null;
+            Changed();
+        }
+
+        private void Changed()
+        {
+            if (refs != null && refs.Weapons != null) refs.Weapons.OnSelectionChanged();
         }
 
         private static void Deny(string message)

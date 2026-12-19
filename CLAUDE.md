@@ -51,13 +51,17 @@ The user has given full permission for Claude to drive the Unity Editor. `Assets
 - Unity Input System (new), NavMesh for creature movement.
 
 ## Current phase
-Single-player playable prototype of the core loop is built (2026-12-19): `Assets/_Project/Scenes/Prototype.unity`, Windows build in `HazardPay/My project/Builds/Windows/`. Playtest checklist: `docs/PLAYTEST.md`. User playtested v0.1: likes it; wants easier pickup, a bag for all loot with weight slowing movement, and tougher creature combat. The full plan, roadmap and v0.2 build order are in `docs/PLAN.md` (follow it). Next: v0.2 "Hunt & Haul", then co-op (v0.3).
+Single-player playable prototype of the core loop is built (2026-12-19): `Assets/_Project/Scenes/Prototype.unity`, Windows build in `HazardPay/My project/Builds/Windows/`. Playtest checklist: `docs/PLAYTEST.md`. v0.2 "Hunt & Haul" built 2026-12-19 (interaction cone + highlight, carcass harvesting, hotbar + bag with sizes/weight, combat v2, settings). Plan and roadmap: `docs/PLAN.md`. Waiting on the user's v0.2 playtest (`docs/PLAYTEST.md`). Next: tune from feedback, then co-op (v0.3).
+- The Player GameObject is on layer 2 (Ignore Raycast) so camera rays don't hit the player's own capsule. Keep it that way.
+- Playtest automation: `PlaytestCommands` (Status, BeginAndLand, KillAll, CollectLoot, SpawnAhead, Creatures, HitZoneTest, DebugInteract, LookAtNearestCorpse, SummonBoss...). Editor-script changes need Play mode stopped first (stop, refresh, play).
 
 Prototype code map (`Assets/_Project/Scripts/`):
 - `Core/` GameManager (run flow, quota, days), DayCycle (time + lighting), WorldBuilder (generates the level, ship, player at runtime), Content (all item/weapon/creature data in code), Progression (XP), Sfx (generated sounds), UIState, WorldPalette (materials)
 - `Player/` movement, look, health, inventory, interactor, weapons, flashlight, PlayerRefs
 - `Creatures/` Creature (AI + factory), CreatureSpawner, WeakPoint
-- `World/` WorldItem, Ship, Terminal, SummoningPad, Interactable
-- `UI/` Hud, TerminalUI, UiKit (IMGUI)
+- `World/` Interactable (Describe/Interact + highlight), WorldItem, Corpse (hold-E harvest), Ship, Terminal, SummoningPad
+- `UI/` Hud (HUD, overlays, settings), BagUI (Tab), TerminalUI, UiKit (IMGUI)
+- `Core/` also: Settings (PlayerPrefs), Noise (creature hearing), Fx (bursts, warning rings)
+- `Creatures/` also: CreaturePack (attack token, leader), HitZone/HitResult/HitInfo, ArmorPlate
 - `Editor/` ClaudeBridge, PrototypeBuilder (scene + Windows build), PlaytestCommands (bridge test commands), TestRangeBuilder
 - Movement feel chosen: accel 14, friction 12, stopSpeed 3.5; mouse sensitivity 0.15 default (saved per user with [ ]).

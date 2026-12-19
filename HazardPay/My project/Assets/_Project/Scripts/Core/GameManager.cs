@@ -76,6 +76,7 @@ namespace HazardPay.Core
 
             if (GetComponent<Hud>() == null) gameObject.AddComponent<Hud>();
             if (GetComponent<TerminalUI>() == null) gameObject.AddComponent<TerminalUI>();
+            if (GetComponent<BagUI>() == null) gameObject.AddComponent<BagUI>();
         }
 
         private void Update()
@@ -126,6 +127,9 @@ namespace HazardPay.Core
             }
 
             WorldItem.DestroyAllOutside(Ship);
+            Corpse.DestroyAll();
+            Player.Movement.Pinned = false;
+            UIState.BagOpen = false;
 
             if (!aboard)
             {
@@ -177,6 +181,7 @@ namespace HazardPay.Core
             if (State != RunState.Landed || PlayerDeadThisDay) return;
             PlayerDeadThisDay = true;
             UIState.TerminalOpen = false;
+            UIState.BagOpen = false;
             UIState.OverlayOpen = true;
             StartCoroutine(DeathSequence());
         }
@@ -309,8 +314,8 @@ namespace HazardPay.Core
             }
             if (kb.f9Key.wasPressedThisFrame && State != RunState.Briefing)
             {
-                bool added = Player.Inventory.TryAddItem(Content.BossLure, 1, 0);
-                Hud.Toast(added ? "[Test] Added a Boss Lure to your backpack." : "[Test] Backpack full.", 2f);
+                bool added = Player.Inventory.TryAddToBag(Content.BossLure, 1, 0, out string reason);
+                Hud.Toast(added ? "[Test] Added a Boss Lure to your bag." : "[Test] " + reason, 2f);
             }
         }
 

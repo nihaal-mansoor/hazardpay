@@ -6,34 +6,24 @@ using UnityEngine.InputSystem;
 namespace HazardPay.Player
 {
     /// <summary>
-    /// Mouse look: turning left/right rotates the whole player body,
-    /// looking up/down tilts only the camera. [ and ] change sensitivity.
+    /// Mouse look: turning left/right rotates the whole player body, looking up/down tilts only the camera.
+    /// Reads sensitivity, invert Y and field of view from Settings. Also handles recoil and screen shake.
     /// </summary>
     public class PlayerLook : MonoBehaviour
     {
-        [Header("Feel")]
-        [Tooltip("Degrees turned per pixel of mouse movement.")]
-        [SerializeField] private float sensitivity = 0.15f;
-        [SerializeField] private bool invertY;
         [SerializeField] private float maxLookAngle = 89f;
-
-        [Header("References")]
         [Tooltip("The camera (or an object holding it). Found automatically if left empty.")]
         [SerializeField] private Transform cameraPivot;
 
-        private const string SensitivityKey = "HazardPay.MouseSensitivity";
-
         private InputAction lookAction;
+        private Camera cam;
         private float pitch;
+        private float shake;
 
         private void Awake()
         {
-            if (cameraPivot == null)
-            {
-                Camera cam = GetComponentInChildren<Camera>();
-                if (cam != null) cameraPivot = cam.transform;
-            }
-
+            cam = GetComponentInChildren<Camera>();
+            if (cameraPivot == null && cam != null) cameraPivot = cam.transform;
             if (cameraPivot == null)
             {
                 Debug.LogError("PlayerLook: no camera found. Make the camera a child of the Player.", this);
@@ -51,22 +41,26 @@ namespace HazardPay.Player
 
             lookAction = actions.FindAction("Player/Look", throwIfNotFound: true);
             actions.FindActionMap("Player", throwIfNotFound: true).Enable();
-            sensitivity = PlayerPrefs.GetFloat(SensitivityKey, sensitivity);
         }
 
         private void Update()
         {
+            if (cam != null) cam.fieldOfView = Settings.FieldOfView;
+
             // Scenes without the game HUD (e.g. TestRange) manage the cursor here.
             if (Hud.Instance == null) HandleCursorLockWithoutHud();
 
-            if (UIState.AnyMenuOpen || Cursor.lockState != CursorLockMode.Locked) return;
+            if (!UIState.CursorNeeded && Cursor.lockState == CursorLockMode.Locked)
+            {
+                HandleSensitivityKeys();
 
-            HandleSensitivityKeys();
+                // Mouse delta is already "pixels moved this frame", so no Time.deltaTime here.
+                Vector2 delta = lookAction.ReadValue<Vector2>() * Settings.MouseSensitivity;
+                transform.Rotate(0f, delta.x, 0f, Space.Self);
+                pitch += Settings.InvertY ? delta.y : -delta.y;
+            }
 
-            // Mouse delta is already "pixels moved this frame", so no Time.deltaTime here.
-            Vector2 delta = lookAction.ReadValue<Vector2>() * sensitivity;
-            transform.Rotate(0f, delta.x, 0f, Space.Self);
-            pitch += invertY ? delta.y : -delta.y;
+            shake = Mathf.MoveTowards(shake, 0f, Time.deltaTime * 3f);
             ApplyPitch();
         }
 
@@ -78,30 +72,39 @@ namespace HazardPay.Player
             ApplyPitch();
         }
 
-        public void ResetPitch()
+        /// <summary>Screen shake for big hits (0 to 1). Can be turned off in Settings.</summary>
+        public void Shake(float amount)
         {
-            pitch = 0f;
+            if (Settings.ScreenShake) shake = Mathf.Max(shake, Mathf.Clamp01(amount));
+        }
+
+        public void ResetPitch() => SetPitch(0f);
+
+        /// <summary>Look up (negative) or down (positive), in degrees.</summary>
+        public void SetPitch(float degrees)
+        {
+            pitch = degrees;
             ApplyPitch();
         }
 
         private void ApplyPitch()
         {
             pitch = Mathf.Clamp(pitch, -maxLookAngle, maxLookAngle);
-            cameraPivot.localRotation = Quaternion.Euler(pitch, 0f, 0f);
+            float s = shake * shake * 4f;
+            var jitter = new Vector3(Random.Range(-s, s), Random.Range(-s, s), Random.Range(-s, s) * 0.5f);
+            cameraPivot.localRotation = Quaternion.Euler(pitch + jitter.x, jitter.y, jitter.z);
         }
 
-        private void HandleSensitivityKeys()
+        private static void HandleSensitivityKeys()
         {
             Keyboard keyboard = Keyboard.current;
             if (keyboard == null) return;
 
-            float before = sensitivity;
-            if (keyboard.leftBracketKey.wasPressedThisFrame) sensitivity = Mathf.Max(0.01f, sensitivity * 0.9f);
-            if (keyboard.rightBracketKey.wasPressedThisFrame) sensitivity *= 1.1f;
-            if (Mathf.Approximately(before, sensitivity)) return;
-
-            PlayerPrefs.SetFloat(SensitivityKey, sensitivity);
-            Hud.Toast($"Mouse sensitivity: {sensitivity:0.000}", 1.5f);
+            float before = Settings.MouseSensitivity;
+            if (keyboard.leftBracketKey.wasPressedThisFrame) Settings.MouseSensitivity = before * 0.9f;
+            if (keyboard.rightBracketKey.wasPressedThisFrame) Settings.MouseSensitivity = before * 1.1f;
+            if (!Mathf.Approximately(before, Settings.MouseSensitivity))
+                Hud.Toast($"Mouse sensitivity: {Settings.MouseSensitivity:0.000}", 1.5f);
         }
 
         private static void HandleCursorLockWithoutHud()

@@ -1,9 +1,18 @@
-# Playtest: prototype v0.1 (single player, Scrapyard Moon)
+# Playtest: prototype v0.2 "Hunt & Haul" (single player, Scrapyard Moon)
 
 ## How to start
 
 - **Windows build:** `HazardPay/My project/Builds/Windows/HazardPay.exe`
 - **In Unity:** open `Assets/_Project/Scenes/Prototype` and press Play.
+
+## What's new since v0.1
+
+- **Picking things up:** no more pixel-perfect aiming. Whatever you're roughly looking at within reach is targeted, highlighted, and labelled (name · value · weight · size). Red text tells you why you can't take it.
+- **Carcasses:** creatures leave bodies. **Hold E** to harvest straight into your bag (faster with the knife out). Harvesting at night makes noise.
+- **Bag + hotbar:** weapons and medkits on the hotbar (1-4); all loot in the bag. Items take 1 or 4 slots and have weight. **Tab** opens the bag screen. Buy bigger bags at the terminal.
+- **Weight:** the heavier your load, the slower you move. Overloaded: no sprint, lower jumps, loud footsteps creatures hear.
+- **Combat v2:** armour plates (25% damage), weak points that only open (glow) when a creature rears up to attack or is staggered, attacks that hit where you *were* (sidestep them), stagger, a kick (V), packs that circle and take turns with a crested leader, Rustbacks that charge (and stun themselves on walls), Lurkers that pin you, creatures that hear gunshots and retreat to heal, armoured/frenzied variants on later days, and a boss that burrows under you.
+- **Settings** in the pause menu: sensitivity, field of view, volume, invert Y, screen shake, fullscreen, quality.
 
 ## Controls
 
@@ -11,14 +20,15 @@
 | --- | --- |
 | WASD / Mouse | Move / look |
 | Space / C / Shift | Jump / crouch / sprint |
-| Left click | Attack, or use the selected item (medkit) |
+| Left click | Attack, or use the selected medkit |
+| V | Kick (shoves small creatures, frees you from a grab) |
 | R | Reload |
-| E | Pick up / use terminal / summoning site |
-| G | Drop selected item, or what's in your hands |
-| 1-4, mouse wheel | Select backpack slot |
+| E | Interact. **Hold E** to harvest a carcass. **Mash E** when pinned |
+| Tab | Bag screen (click an item, G to drop it) |
+| G | Drop selected hotbar item or what's in your hands. **Hold G**: drop all loot |
+| 1-4, mouse wheel | Hotbar |
 | F | Flashlight (once bought) |
-| [ and ] | Mouse sensitivity down / up (saved) |
-| Esc | Pause menu (or close the terminal) |
+| Esc | Pause menu and Settings |
 
 ## Test keys
 
@@ -32,35 +42,30 @@
 
 ## Checklist
 
-Play one honest run first (no test keys), then use the test keys to reach anything you missed.
-
-- [ ] Start from the briefing, land from the terminal (Navigation tab)
-- [ ] Kill Scuttlers with the knife; try a backstab and the glowing weak point
-- [ ] Pick up loot; fill the backpack; carry a Rustback Shell with both hands
-- [ ] Sell at the terminal; leave something in the cargo hold and sell it from there
-- [ ] Buy the pistol and rounds; shoot, reload, feel the recoil
-- [ ] Buy a flashlight, a medkit, a backpack slot, armour
-- [ ] Stay out at dusk and night: aggressive packs, Pipe Lurkers hiding by the big pipes
-- [ ] Hear the 30-second launch warning; make it back (and once, don't)
-- [ ] Die once (lose your cargo)
-- [ ] Buy a Boss Lure, use it at the summoning site (north) at night, kill the Burrow Mother
-- [ ] Carry the trophy home, sell it, travel to Fungal Swamp (ends the prototype)
-- [ ] Miss a quota on purpose and get ejected
+- [ ] Harvest a few carcasses: is targeting easy now, even looking down at your feet?
+- [ ] Fill the Satchel: feel the slowdown; get overloaded once (watch the load bar)
+- [ ] Open the bag (Tab), drop something, sort; buy the Field Pack
+- [ ] Knife a Scuttler from behind (backstab); hit its chest glow when it rears up
+- [ ] Sidestep a Scuttler lunge; fight a pack (kill the crested leader first)
+- [ ] Shoot a Rustback's front armour (sparks), then make it charge into a scrap pile and hit its belly
+- [ ] Get pinned by a Pipe Lurker at night: mash E, then try kicking (V) instead
+- [ ] Fire the pistol near calm creatures and watch them react to the noise
+- [ ] Beat the Burrow Mother: stay mobile when the ring appears; shoot the three sacs on her back
+- [ ] Try the Settings menu
 
 ## Questions to answer
 
-1. Movement and shooting: how do they feel now?
-2. Was the first day too easy, too hard, or about right? Was the quota fair?
-3. Was night scary? Too dark?
-4. Was carrying and the backpack limit interesting, or just annoying?
-5. Did you always know what to do next?
-6. What was the most fun moment? The most boring?
-7. Any bugs (what you did, what happened)?
+1. Is picking up and harvesting effortless now?
+2. Is the bag a real decision (what to carry, when to head back), or just annoying?
+3. Are creatures harder to kill in an *interesting* way? Which fight was best, which felt unfair?
+4. Can you read when a creature is about to attack, and dodge it?
+5. Is the weight slowdown too strong, too weak, or right?
+6. Anything confusing? Any bugs (what you did, what happened)?
 
-## Known limits of this prototype
+## Known limits
 
-- Single player only. Co-op networking is the next milestone.
-- One planet. Planet 2 ends the prototype.
+- Single player only. Co-op networking is the next milestone (v0.3).
+- One planet; travelling to Planet 2 ends the prototype.
 - Grey-box art, generated placeholder sounds, basic on-screen UI.
 - The pistol is sold on Planet 1 so there's shooting to test (in the full design it arrives on Planet 2).
 - Days are about 8 minutes (the full design is about 15).

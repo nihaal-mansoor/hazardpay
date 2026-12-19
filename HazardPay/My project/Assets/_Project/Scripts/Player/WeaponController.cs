@@ -8,26 +8,31 @@ using UnityEngine.InputSystem;
 namespace HazardPay.Player
 {
     /// <summary>
-    /// Uses whatever is in the selected slot: knife swings, pistol shots (with spread and recoil),
-    /// medkits. Also draws simple first-person models in front of the camera.
+    /// Uses the selected hotbar slot: knife swings, pistol shots (with spread and recoil), medkits.
+    /// V kicks. Hits report their zone (armour, body, weak point) for sounds and hitmarkers.
+    /// Gunshots are loud: creatures within 40 m hear them. The knife is silent.
     /// </summary>
     public class WeaponController : MonoBehaviour
     {
+        private const float KickCooldown = 0.9f;
+        private const float KickStamina = 15f;
+        private const float KickDamage = 8f;
+
         private PlayerRefs refs;
         private InputAction attackAction;
 
         private Transform viewRoot;
-        private GameObject knifeModel, pistolModel, medkitModel, lureModel, itemModel, handsModel;
-        private Renderer itemRenderer, handsRenderer;
+        private GameObject knifeModel, pistolModel, medkitModel, handsModel, footModel;
+        private Renderer handsRenderer;
         private Light muzzleLight;
 
-        private float nextAttackTime;
+        private float nextAttackTime, nextKickTime;
         private float lastShotTime = -10f;
         private int recoilIndex;
         private bool reloading;
         private float reloadEnd;
         private InventoryEntry reloadEntry;
-        private float swingAnim, kickAnim, muzzleTimer;
+        private float swingAnim, kickAnim, footAnim, muzzleTimer;
 
         public bool IsReloading => reloading;
 
@@ -46,9 +51,14 @@ namespace HazardPay.Player
         private void Update()
         {
             AnimateViewModels();
-            if (UIState.AnyMenuOpen || !refs.Health.IsAlive) return;
+            if (UIState.CursorNeeded || !refs.Health.IsAlive) return;
 
             if (reloading && Time.time >= reloadEnd) FinishReload();
+
+            Keyboard kb = Keyboard.current;
+            if (kb != null && kb.vKey.wasPressedThisFrame) Kick();
+
+            if (refs.Movement.Pinned || refs.Interactor.IsBusy) return;
 
             PlayerInventory inv = refs.Inventory;
             if (inv.HandsFull)
@@ -63,7 +73,6 @@ namespace HazardPay.Player
             if (selected.IsWeapon)
             {
                 WeaponData w = selected.Weapon;
-                Keyboard kb = Keyboard.current;
                 if (!w.isMelee && kb != null && kb.rKey.wasPressedThisFrame) StartReload(selected);
 
                 bool trigger = w.automatic ? attackAction.IsPressed() : attackAction.WasPressedThisFrame();
@@ -72,7 +81,6 @@ namespace HazardPay.Player
                     if (w.isMelee) Swing(w);
                     else Fire(selected);
                 }
-
                 if (Time.time - lastShotTime > w.recoilResetSeconds) recoilIndex = 0;
             }
             else if (attackAction.WasPressedThisFrame())
@@ -97,12 +105,12 @@ namespace HazardPay.Player
             Creature creature = hit.collider.GetComponentInParent<Creature>();
             if (creature == null || creature.IsDead) return;
 
-            bool weak = hit.collider.GetComponent<WeakPoint>() != null;
-            bool backstab = Vector3.Angle(creature.transform.forward, cam.forward) < 60f;
-            float damage = w.damage * (weak ? w.weakPointMultiplier : 1f) * (backstab ? w.backstabMultiplier : 1f);
-            bool killed = creature.TakeDamage(damage);
-            Sfx.Play2D(Sfx.Hit, 0.8f);
-            Hud.Hitmarker(killed, weak || backstab);
+            HitResult result = creature.TakeHit(new HitInfo
+            {
+                Damage = w.damage, WeakMultiplier = w.weakPointMultiplier, Collider = hit.collider,
+                Point = hit.point, Direction = cam.forward, Melee = true
+            });
+            Feedback(result);
         }
 
         private void Fire(InventoryEntry entry)
@@ -124,8 +132,9 @@ namespace HazardPay.Player
             muzzleTimer = 0.05f;
             if (muzzleLight != null) muzzleLight.enabled = true;
             Sfx.Play2D(Sfx.Shot, 0.7f);
+            Noise.Make(transform.position, Noise.Gunshot);
 
-            // Counter-Strike-like accuracy: first shot standing still is perfect; moving or jumping spreads.
+            // Counter-Strike-like accuracy: the first shot standing still is perfect; moving or jumping spreads.
             PlayerMovement mv = refs.Movement;
             float moveFactor = Mathf.Clamp01(mv.HorizontalSpeed / 5.5f);
             float spread = w.baseSpread + w.movingSpread * moveFactor + (mv.IsGrounded ? 0f : 6f);
@@ -142,10 +151,12 @@ namespace HazardPay.Player
                 Creature creature = hit.collider.GetComponentInParent<Creature>();
                 if (creature != null && !creature.IsDead)
                 {
-                    bool weak = hit.collider.GetComponent<WeakPoint>() != null;
-                    bool killed = creature.TakeDamage(w.damage * (weak ? w.weakPointMultiplier : 1f));
-                    Sfx.Play2D(Sfx.Hit, 0.8f);
-                    Hud.Hitmarker(killed, weak);
+                    HitResult result = creature.TakeHit(new HitInfo
+                    {
+                        Damage = w.damage, WeakMultiplier = w.weakPointMultiplier, Collider = hit.collider,
+                        Point = hit.point, Direction = direction, Melee = false
+                    });
+                    Feedback(result);
                 }
             }
 
@@ -154,6 +165,50 @@ namespace HazardPay.Player
                 refs.Look.AddRecoil(w.recoilPattern[Mathf.Min(recoilIndex, w.recoilPattern.Length - 1)]);
                 recoilIndex++;
             }
+        }
+
+        private void Kick()
+        {
+            if (Time.time < nextKickTime) return;
+            if (!refs.Movement.TrySpendStamina(KickStamina))
+            {
+                Hud.Toast("Too tired to kick.", 1.2f);
+                return;
+            }
+            nextKickTime = Time.time + KickCooldown;
+            footAnim = 1f;
+            Sfx.Play2D(Sfx.Swing, 0.6f);
+            Noise.Make(transform.position, Noise.Kick);
+
+            // A pinned player always kicks the creature holding them.
+            Creature target = Creature.Grabbing;
+            Transform cam = refs.Camera.transform;
+            if (target == null && Physics.SphereCast(cam.position, 0.5f, cam.forward, out RaycastHit hit, 2.3f,
+                    Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+                target = hit.collider.GetComponentInParent<Creature>();
+
+            if (target == null || target.IsDead) return;
+            Vector3 dir = Vector3.ProjectOnPlane(cam.forward, Vector3.up).normalized;
+            HitResult result = target.Kick(dir, KickDamage);
+            Sfx.Play2D(Sfx.KickHit, 0.9f);
+            refs.Look.Shake(0.15f);
+            Feedback(result, false);
+        }
+
+        private static void Feedback(HitResult result, bool playZoneSound = true)
+        {
+            if (!result.Landed) return;
+            if (playZoneSound)
+            {
+                switch (result.Zone)
+                {
+                    case HitZone.Armor: Sfx.Play2D(Sfx.Armor, 0.8f); break;
+                    case HitZone.Weak: Sfx.Play2D(Sfx.Weak, 0.9f); break;
+                    case HitZone.Immune: Sfx.Play2D(Sfx.Armor, 0.5f); break;
+                    default: Sfx.Play2D(Sfx.Hit, 0.8f); break;
+                }
+            }
+            Hud.Hitmarker(result);
         }
 
         private void StartReload(InventoryEntry entry)
@@ -182,29 +237,16 @@ namespace HazardPay.Player
 
         private void UseItem(InventoryEntry entry)
         {
-            switch (entry.Item.kind)
+            if (entry.Item.kind != ItemKind.Medkit) return;
+            if (refs.Health.Current >= refs.Health.Max)
             {
-                case ItemKind.Medkit:
-                    if (refs.Health.Current >= refs.Health.Max)
-                    {
-                        Hud.Toast("Already at full health.", 2f);
-                        return;
-                    }
-                    refs.Health.Heal(50f);
-                    refs.Inventory.RemoveOneFromSelected();
-                    Sfx.Play2D(Sfx.Pickup);
-                    Hud.Toast("+50 health", 2f);
-                    break;
-                case ItemKind.Lure:
-                    Hud.Toast("Take the lure to the summoning site at the north end of the map, at night.", 3f);
-                    break;
-                case ItemKind.Ammo:
-                    Hud.Toast("Rounds load into the pistol: select the pistol and press R.", 3f);
-                    break;
-                default:
-                    Hud.Toast($"{entry.Item.displayName}: sell it at the ship's terminal for {entry.Value} cr.", 3f);
-                    break;
+                Hud.Toast("Already at full health.", 2f);
+                return;
             }
+            refs.Health.Heal(50f);
+            refs.Inventory.RemoveOneFromSelected();
+            Sfx.Play2D(Sfx.Pickup);
+            Hud.Toast("+50 health", 2f);
         }
 
         // ---------- HUD text ----------
@@ -242,12 +284,6 @@ namespace HazardPay.Player
             knifeModel.SetActive(s != null && s.Weapon == Content.Knife);
             pistolModel.SetActive(s != null && s.Weapon == Content.Pistol);
             medkitModel.SetActive(s != null && !s.IsWeapon && s.Item.kind == ItemKind.Medkit);
-            lureModel.SetActive(s != null && !s.IsWeapon && s.Item.kind == ItemKind.Lure);
-
-            bool otherItem = s != null && !s.IsWeapon && (s.Item.kind == ItemKind.Loot || s.Item.kind == ItemKind.Ammo);
-            itemModel.SetActive(otherItem);
-            if (otherItem) itemRenderer.sharedMaterial = WorldPalette.Instance.Get(s.Item.colour, s.Item.glows);
-
             handsModel.SetActive(inv.HandsFull);
             if (inv.HandsFull) handsRenderer.sharedMaterial = WorldPalette.Instance.Get(inv.Hands.Item.colour, inv.Hands.Item.glows);
         }
@@ -257,15 +293,11 @@ namespace HazardPay.Player
             viewRoot = new GameObject("ViewModels").transform;
             viewRoot.SetParent(refs.Camera.transform, false);
 
-            knifeModel = new GameObject("Knife");
-            knifeModel.transform.SetParent(viewRoot, false);
-            knifeModel.transform.localPosition = new Vector3(0.3f, -0.3f, 0.5f);
+            knifeModel = Group("Knife", new Vector3(0.3f, -0.3f, 0.5f));
             Part(knifeModel.transform, new Vector3(0f, 0f, 0.12f), new Vector3(0.03f, 0.05f, 0.3f), new Color(0.8f, 0.82f, 0.85f));
             Part(knifeModel.transform, new Vector3(0f, -0.01f, -0.08f), new Vector3(0.05f, 0.06f, 0.12f), new Color(0.15f, 0.12f, 0.1f));
 
-            pistolModel = new GameObject("Pistol");
-            pistolModel.transform.SetParent(viewRoot, false);
-            pistolModel.transform.localPosition = new Vector3(0.25f, -0.25f, 0.5f);
+            pistolModel = Group("Pistol", new Vector3(0.25f, -0.25f, 0.5f));
             Part(pistolModel.transform, new Vector3(0f, 0f, 0.05f), new Vector3(0.07f, 0.09f, 0.3f), new Color(0.2f, 0.21f, 0.23f));
             Part(pistolModel.transform, new Vector3(0f, -0.09f, -0.05f), new Vector3(0.06f, 0.14f, 0.08f), new Color(0.12f, 0.1f, 0.09f), new Vector3(15f, 0f, 0f));
             var muzzle = new GameObject("Muzzle");
@@ -278,23 +310,25 @@ namespace HazardPay.Player
             muzzleLight.color = new Color(1f, 0.8f, 0.4f);
             muzzleLight.enabled = false;
 
-            medkitModel = new GameObject("Medkit");
-            medkitModel.transform.SetParent(viewRoot, false);
-            medkitModel.transform.localPosition = new Vector3(0.25f, -0.28f, 0.5f);
+            medkitModel = Group("Medkit", new Vector3(0.25f, -0.28f, 0.5f));
             Part(medkitModel.transform, Vector3.zero, new Vector3(0.22f, 0.15f, 0.12f), new Color(0.95f, 0.95f, 0.95f));
             Part(medkitModel.transform, new Vector3(0f, 0f, -0.065f), new Vector3(0.12f, 0.04f, 0.01f), new Color(0.9f, 0.1f, 0.1f));
             Part(medkitModel.transform, new Vector3(0f, 0f, -0.065f), new Vector3(0.04f, 0.12f, 0.01f), new Color(0.9f, 0.1f, 0.1f));
-            lureModel = SingleModel("Lure", new Vector3(0.25f, -0.28f, 0.5f), new Vector3(0.14f, 0.2f, 0.14f), new Color(1f, 0.15f, 0.1f), true);
-            itemModel = SingleModel("Item", new Vector3(0.25f, -0.28f, 0.5f), new Vector3(0.2f, 0.14f, 0.2f), Color.white);
-            itemRenderer = itemModel.GetComponent<Renderer>();
-            handsModel = SingleModel("Hands", new Vector3(0f, -0.55f, 0.85f), new Vector3(0.75f, 0.45f, 0.55f), Color.white);
+
+            handsModel = Part(viewRoot, new Vector3(0f, -0.55f, 0.85f), new Vector3(0.75f, 0.45f, 0.55f), Color.white);
+            handsModel.name = "Hands";
             handsRenderer = handsModel.GetComponent<Renderer>();
+
+            footModel = Part(viewRoot, new Vector3(0.1f, -1.1f, 0.4f), new Vector3(0.16f, 0.12f, 0.4f), new Color(0.25f, 0.22f, 0.2f));
+            footModel.name = "Boot";
+            footModel.SetActive(false);
         }
 
-        private GameObject SingleModel(string name, Vector3 localPos, Vector3 size, Color colour, bool glow = false)
+        private GameObject Group(string name, Vector3 localPos)
         {
-            GameObject go = Part(viewRoot, localPos, size, colour, default, glow);
-            go.name = name;
+            var go = new GameObject(name);
+            go.transform.SetParent(viewRoot, false);
+            go.transform.localPosition = localPos;
             return go;
         }
 
@@ -319,6 +353,7 @@ namespace HazardPay.Player
             float dt = Time.deltaTime;
             swingAnim = Mathf.MoveTowards(swingAnim, 0f, dt * 4f);
             kickAnim = Mathf.MoveTowards(kickAnim, 0f, dt * 10f);
+            footAnim = Mathf.MoveTowards(footAnim, 0f, dt * 4f);
 
             if (muzzleTimer > 0f)
             {
@@ -330,11 +365,15 @@ namespace HazardPay.Player
             knifeModel.transform.localRotation = Quaternion.Euler(swing * 50f, -swing * 40f, 0f);
             pistolModel.transform.localRotation = Quaternion.Euler(-kickAnim * 12f, 0f, 0f);
 
-            // Gentle bob while walking.
+            // The boot swings up into view when kicking.
+            footModel.SetActive(footAnim > 0f);
+            float k = Mathf.Sin(footAnim * Mathf.PI);
+            footModel.transform.localPosition = new Vector3(0.1f, -1.1f + k * 0.75f, 0.4f + k * 0.35f);
+
             PlayerMovement mv = refs.Movement;
-            float bobAmount = mv.IsGrounded ? Mathf.Clamp01(mv.HorizontalSpeed / 6f) : 0f;
+            float bob = mv.IsGrounded ? Mathf.Clamp01(mv.HorizontalSpeed / 6f) : 0f;
             float t = Time.time * 9f;
-            viewRoot.localPosition = new Vector3(Mathf.Cos(t * 0.5f) * 0.01f, Mathf.Sin(t) * 0.012f, -kickAnim * 0.05f) * bobAmount
+            viewRoot.localPosition = new Vector3(Mathf.Cos(t * 0.5f) * 0.01f, Mathf.Sin(t) * 0.012f, 0f) * bob
                                      + new Vector3(0f, 0f, -kickAnim * 0.04f);
         }
 

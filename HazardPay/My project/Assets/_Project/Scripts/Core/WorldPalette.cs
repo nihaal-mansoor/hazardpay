@@ -32,7 +32,7 @@ namespace HazardPay.Core
         }
 
         private static WorldPalette instance;
-        private readonly Dictionary<(Color, bool), Material> cache = new Dictionary<(Color, bool), Material>();
+        private readonly Dictionary<(Color, float), Material> cache = new Dictionary<(Color, float), Material>();
 
         public static WorldPalette Instance
         {
@@ -45,9 +45,22 @@ namespace HazardPay.Core
 
         private void Awake() => instance = this;
 
-        public Material Get(Color colour, bool emissive = false)
+        /// <summary>A glowing, brighter version of a material, used to highlight what you're looking at.</summary>
+        public Material Highlight(Material original)
         {
-            if (cache.TryGetValue((colour, emissive), out Material cached) && cached != null) return cached;
+            Color c = original.HasProperty("_BaseColor") ? original.GetColor("_BaseColor") : Color.white;
+            c = Color.Lerp(c, new Color(1f, 0.85f, 0.5f), 0.25f); // a warm tint, keeps the object's own colour
+            c.a = 1f;
+            return Get(c, true, 0.55f);
+        }
+
+        public Material Get(Color colour, bool emissive = false) => Get(colour, emissive, 2.2f);
+
+        /// <summary>A material in this colour. glowStrength is only used when emissive (0 = no glow).</summary>
+        public Material Get(Color colour, bool emissive, float glowStrength)
+        {
+            float key = emissive ? glowStrength : 0f;
+            if (cache.TryGetValue((colour, key), out Material cached) && cached != null) return cached;
 
             Material source = emissive && glow != null ? glow : baseLit;
             Material m = source != null ? new Material(source) : new Material(Shader.Find("Universal Render Pipeline/Lit"));
@@ -56,7 +69,9 @@ namespace HazardPay.Core
             if (emissive)
             {
                 m.EnableKeyword("_EMISSION");
-                m.SetColor("_EmissionColor", colour * 2.2f);
+                Color emission = colour * glowStrength;
+                emission.a = 1f;
+                m.SetColor("_EmissionColor", emission);
             }
             else
             {
@@ -64,7 +79,7 @@ namespace HazardPay.Core
                 m.SetColor("_EmissionColor", Color.black);
             }
 
-            cache[(colour, emissive)] = m;
+            cache[(colour, key)] = m;
             return m;
         }
     }
