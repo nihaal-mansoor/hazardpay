@@ -17,5 +17,12 @@ namespace HazardPay.Core
         public const float Harvesting = 12f;
 
         public static void Make(Vector3 position, float radius) => Made?.Invoke(position, radius);
+
+        /// <summary>The smell of an open carcass while you harvest it: Scuttlers (scavengers) come running.</summary>
+        public static event Action<Vector3> Scent;
+
+        public const float ScentRadius = 30f;
+
+        public static void CarcassOpened(Vector3 position) => Scent?.Invoke(position);
     }
 }

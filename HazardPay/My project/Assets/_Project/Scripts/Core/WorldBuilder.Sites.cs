@@ -35,7 +35,7 @@ namespace HazardPay.Core
             // The open ground between the sites: a few roamers by day, a hunting pack at night.
             SiteInfo field = Sites.Add("Open ground", "", Vector3.zero, 0f);
             field.Hidden = true;
-            field.Day = new[] { new Resident(Content.Scuttler, 2) };
+            field.Day = new[] { new Resident(Content.Scuttler, 2), new Resident(Content.Siphon, 1) };
             field.Night = new[] { new Resident(Content.Scuttler, 3, pack: true, aggressive: true) };
         }
 
@@ -101,8 +101,9 @@ namespace HazardPay.Core
             foreach (Vector3 p in new[] { Vector3.zero, new Vector3(-4.5f, 0f, 9.5f), new Vector3(4.5f, 0f, -4.75f), new Vector3(-4.5f, 0f, -4.75f), new Vector3(4.5f, 0f, 4.75f) })
                 site.SpawnPoints.Add(c + p);
 
-            site.Day = new[] { new Resident(Content.Scuttler, 3, pack: true), new Resident(Content.Scuttler, 2) };
+            site.Day = new[] { new Resident(Content.Scuttler, 3, pack: true), new Resident(Content.Scuttler, 2), new Resident(Content.Siphon, 1) };
             site.Night = new[] { new Resident(Content.Scuttler, 3, pack: true, aggressive: true), new Resident(Content.Scuttler, 2, aggressive: true) };
+            site.Salvage = new[] { (Content.CopperCoil, 2, 3), (Content.GaugeCluster, 0, 1) };
         }
 
         /// <summary>A Scuttler nest: a dark patch with a clutch of eggs and shed carapace (visual only, walk-through).</summary>
@@ -170,6 +171,7 @@ namespace HazardPay.Core
             Beacon(ex, new Vector3(0f, 7.2f, 4.4f), new Color(1f, 0.4f, 0.1f), 30f, 1.1f, 0.5f);
 
             site.Day = new[] { new Resident(Content.Rustback, 3) };
+            site.Salvage = new[] { (Content.GaugeCluster, 1, 2), (Content.BatteryPack, 0, 1) };
             site.Night = new[] { new Resident(Content.Rustback, 2), new Resident(Content.Scuttler, 2, aggressive: true) };
         }
 
@@ -217,6 +219,7 @@ namespace HazardPay.Core
             Beacon(tower, new Vector3(-2.1f, 29.2f, 0.8f), RedGlow, 35f, 2.4f, 0.6f);
 
             site.Day = new[] { new Resident(Content.Scuttler, 2) };
+            site.Salvage = new[] { (Content.CopperCoil, 1, 2), (Content.BatteryPack, 0, 1) };
             site.Night = new[]
             {
                 new Resident(Content.PipeLurker, 4, ambush: true),
@@ -264,8 +267,9 @@ namespace HazardPay.Core
             foreach (Vector3 p in new[] { new Vector3(9f, 0f, 3f), new Vector3(-9f, 0f, -2f), new Vector3(2f, 0f, 10f), new Vector3(0f, 0f, -11f) })
                 site.SpawnPoints.Add(c + turn * p);
 
-            site.Day = new[] { new Resident(Content.Scuttler, 2) };
+            site.Day = new[] { new Resident(Content.Scuttler, 2), new Resident(Content.Siphon, 1) };
             site.Night = new[] { new Resident(Content.Scuttler, 3, pack: true, aggressive: true) };
+            site.Salvage = new[] { (Content.BlackBox, 1, 1), (Content.BatteryPack, 1, 2) };
         }
 
         // =====================================================================
@@ -316,10 +320,12 @@ namespace HazardPay.Core
                 site.AmbushPoints.Add(c + p);
 
             site.Day = new[] { new Resident(Content.Rustback, 1), new Resident(Content.Scuttler, 3, pack: true) };
+            site.Salvage = new[] { (Content.TallowBrick, 2, 3), (Content.BatteryPack, 0, 1) };
             site.Night = new[]
             {
                 new Resident(Content.Scuttler, 3, pack: true, aggressive: true),
-                new Resident(Content.PipeLurker, 2, ambush: true)
+                new Resident(Content.PipeLurker, 2, ambush: true),
+                new Resident(Content.Siphon, 1)
             };
         }
 

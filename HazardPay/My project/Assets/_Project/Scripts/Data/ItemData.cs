@@ -10,6 +10,17 @@ namespace HazardPay.Data
         Lure
     }
 
+    /// <summary>How an item looks lying on the ground (built in code by WorldItem).</summary>
+    public enum ItemShape
+    {
+        Box,
+        Dome,      // carapaces, shells
+        Blob,      // glands, pouches, trophies
+        Cylinder,  // batteries, canisters
+        Coil,      // copper coils
+        Brick      // tallow bricks, black boxes
+    }
+
     /// <summary>
     /// Anything a player can pick up, carry and sell: creature loot, trophies, consumables.
     /// Create one via: Assets > Create > Hazard Pay > Item.
@@ -51,6 +62,7 @@ namespace HazardPay.Data
         [Header("Look (grey-box)")]
         public Color colour = Color.white;
         public bool glows;
+        public ItemShape shape = ItemShape.Box;
 
         /// <summary>Only loot with a value can be sold to the Company.</summary>
         public bool IsSellable => kind == ItemKind.Loot && sellValue > 0;

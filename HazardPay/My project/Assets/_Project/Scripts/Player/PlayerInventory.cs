@@ -303,6 +303,24 @@ namespace HazardPay.Player
             return true;
         }
 
+        /// <summary>A Siphon snatches one unit of your most valuable loot from the bag.</summary>
+        public bool StealOne(out ItemData item, out int value)
+        {
+            item = null;
+            value = 0;
+            InventoryEntry best = null;
+            foreach (InventoryEntry e in bag)
+                if (e.Item != null && e.Item.IsSellable && (best == null || e.Value / Mathf.Max(1, e.Count) > best.Value / Mathf.Max(1, best.Count)))
+                    best = e;
+            if (best == null) return false;
+            item = best.Item;
+            value = best.Value / Mathf.Max(1, best.Count);
+            TakeFrom(best, 1);
+            if (best.Count <= 0) bag.Remove(best);
+            Changed();
+            return true;
+        }
+
         private static int TakeFrom(InventoryEntry e, int wanted)
         {
             int take = Mathf.Min(wanted, e.Count);

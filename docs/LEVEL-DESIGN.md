@@ -88,3 +88,10 @@ One random condition per day changes the risk: **Dust storm** (short sight lines
 - The random scatter is down to 16 cover heaps between sites; the path from the ship to the crater stays clear.
 - StuckScan after: 0 level snags (a render vat pipe gap was found and closed).
 - Test commands: `SiteList`, `GoToSite <name>`.
+
+## 7. Step 2 built: creature rules, the Siphon, salvage (2026-12-19)
+- **Scuttler (scavenger):** cutting open a carcass gives off a scent every second (30 m): Scuttlers come to it and are ready to fight for it. Idle ones drift to fresh carcasses nearby.
+- **Rustback (territorial):** by day it ignores you until you come within 9 m; then it rears up and paws (2.2 s warning). Back off past 12 m and it calms down; stay within 8.5 m and it charges. Gunfire within 18 m sets it off at once.
+- **Pipe Lurker (listens):** it wakes to footsteps: 2.2 m crouching, 3 m standing still, 7 m walking, 12 m sprinting. Gunshots within about 24 m wake it too.
+- **Siphon (thief):** see docs/art/CREATURES.md.
+- **Salvage:** each landing, the sites get fresh salvage on the ground: Copper Coils and Gauge Clusters (Container Yard), Gauge Clusters and Battery Packs (Rust Quarry), the Flight Recorder (90 scrip) and Battery Packs (the Wreck), Copper Coils (Pipe Field), Tallow Bricks (Rendering Plant). Loot now has shapes (shells, blobs, canisters, coils, banded bricks).

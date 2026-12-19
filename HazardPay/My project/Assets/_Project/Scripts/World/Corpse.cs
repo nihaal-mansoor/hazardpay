@@ -70,6 +70,20 @@ namespace HazardPay.World
 
         public override string TaskName => "Harvest";
 
+        /// <summary>A Siphon takes the loot out of the carcass (leaving nothing to harvest). False if there's nothing (or it's the boss).</summary>
+        public bool Steal(out ItemData item, out int stolenCount, out int stolenValue)
+        {
+            item = loot;
+            stolenCount = count;
+            stolenValue = value;
+            if (loot == null || isBoss || loot.twoHanded) return false;
+            loot = null;
+            Destroy(gameObject, 0.1f);
+            return true;
+        }
+
+        public bool HasLoot => loot != null && !isBoss;
+
         public override bool Interact(PlayerRefs player)
         {
             if (loot == null) return false;

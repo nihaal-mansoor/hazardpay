@@ -64,6 +64,13 @@ namespace HazardPay.Creatures
                     look.Limb = new Color(0.35f, 0.33f, 0.28f);
                     look.Eye = new Color(0.55f, 1f, 0.45f);
                     break;
+                case CreatureRole.Thief:
+                    look.Main = new Color(0.44f, 0.38f, 0.48f);   // dusty violet-grey
+                    look.Second = new Color(0.72f, 0.67f, 0.6f);  // pale belly
+                    look.Dark = new Color(0.16f, 0.13f, 0.17f);
+                    look.Limb = new Color(0.22f, 0.19f, 0.23f);
+                    look.Eye = new Color(0.6f, 0.85f, 1f);
+                    break;
                 case CreatureRole.Boss:
                     look.Main = new Color(0.45f, 0.17f, 0.1f);
                     look.Second = new Color(0.36f, 0.13f, 0.09f);
@@ -110,6 +117,7 @@ namespace HazardPay.Creatures
                 case CreatureRole.Tank: Rustback(model, root, body, size, look); break;
                 case CreatureRole.Ambusher: Lurker(model, root, body, size, look); break;
                 case CreatureRole.Boss: BurrowMother(model, root, body, size, look); break;
+                case CreatureRole.Thief: Siphon(model, root, body, size, look); break;
                 default: Scuttler(model, root, body, size, look); break;
             }
             rig.Finish();
@@ -307,6 +315,54 @@ namespace HazardPay.Creatures
 
             Weak(model, V(0f, 0.02f, 0.72f), 0.28f * k, Cyan);
             rig.SwayAmount = 12f;
+        }
+
+        // =====================================================================
+        // Siphon: a lanky thief with big ears and a throat pouch (glows gold when it's carrying your loot)
+        // =====================================================================
+        private static void Siphon(CreatureModel model, Transform root, Transform body, Vector3 size, CreatureLook look)
+        {
+            k = size.z / 0.9f;
+            CreatureRig rig = model.Rig;
+
+            Shell(body, LowPoly.Blob(8, 4), V(0f, 0.05f, 0f), V(0.36f, 0.3f, 0.62f), look.Main);
+            P(body, LowPoly.Blob(7, 3), V(0f, -0.05f, 0.03f), V(0.28f, 0.17f, 0.5f), look.Second);
+            Mesh fin = LowPoly.Limb(4, 0f);
+            for (int i = 0; i < 3; i++) // a crest of bristles along the back
+                P(body, fin, V(0f, 0.17f, 0.12f - i * 0.14f), V(0.04f, 0.14f - i * 0.02f, 0.08f), look.Dark, new Vector3(-30f, 0f, 0f));
+
+            Transform head = Pivot(body, "Head", V(0f, 0.12f, 0.36f));
+            Shell(head, LowPoly.Blob(7, 4), V(0f, 0f, 0.06f), V(0.22f, 0.19f, 0.24f), look.Main);
+            P(head, LowPoly.Limb(5, 0.25f), V(0f, -0.03f, 0.14f), V(0.11f, 0.24f, 0.09f), look.Dark, new Vector3(95f, 0f, 0f)); // long snout
+            for (int s = -1; s <= 1; s += 2)
+                P(head, fin, V(s * 0.08f, 0.08f, 0.0f), V(0.07f, 0.24f, 0.03f), look.Main * 0.9f, new Vector3(-25f, 0f, s * -28f)); // big ears
+            Eyes(head, V(0.07f, 0.04f, 0.13f), 0.045f * k, look);
+            rig.Head = head;
+
+            // Four long, thin legs; diagonal pairs.
+            for (int s = -1; s <= 1; s += 2)
+            for (int f = -1; f <= 1; f += 2)
+            {
+                Transform hip = Pivot(body, "Hip", V(s * 0.14f, -0.04f, f * 0.2f));
+                rig.AddLeg(hip, 0.3f * k, 0.36f * k, 0.045f * k, look.Limb, V(s * 0.27f, 0f, f * 0.34f),
+                    new Vector3(s * 0.3f, 1f, f * 0.5f), (s * f) > 0 ? 0 : 1, false);
+            }
+
+            // A bushy tail that follows.
+            foreach (float w in new[] { 0.14f, 0.11f, 0.07f })
+            {
+                Transform seg = Pivot(root, "Tail", Vector3.zero);
+                Shell(seg, LowPoly.Blob(6, 3), Vector3.zero, V(w, w, 0.2f), look.Main * 0.85f);
+                rig.Chain.Add(seg);
+            }
+            rig.ChainSpacing = 0.17f * k;
+
+            // The throat pouch: where stolen loot goes. It's the weak point, lit while it's full.
+            Weak(model, V(0f, -0.07f, 0.32f), 0.2f * k, new Color(1f, 0.78f, 0.25f));
+            rig.StepHeight = 0.1f * k;
+            rig.StepDuration = 0.08f;
+            rig.StepThreshold = 0.15f * k;
+            rig.SwayAmount = 14f;
         }
 
         // =====================================================================

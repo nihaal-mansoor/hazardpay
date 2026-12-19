@@ -13,11 +13,13 @@ namespace HazardPay.Core
 
         public static ItemData Carapace, GildedCarapace, RustbackShell, GildedShell, LurkerGland, GildedGland;
         public static ItemData BossTrophy, PistolRounds, Medkit, BossLure;
+        /// <summary>Salvage: loot that isn't a carcass, lying around the sites (and stolen back from Siphons).</summary>
+        public static ItemData CopperCoil, BatteryPack, GaugeCluster, BlackBox, TallowBrick, SiphonPouch;
         public static WeaponData Knife, Pistol, Smg, Sniper, Rifle;
 
         /// <summary>The weapon ladder, one per planet. Only the first two are usable so far; the rest show in the store as previews.</summary>
         public static WeaponData[] Ladder;
-        public static CreatureData Scuttler, Rustback, PipeLurker, BurrowMother;
+        public static CreatureData Scuttler, Rustback, PipeLurker, BurrowMother, Siphon;
 
         /// <summary>Bags: index 0 is the starting bag.</summary>
         public static readonly BagTier[] Bags =
@@ -65,6 +67,22 @@ namespace HazardPay.Core
             // Too big for any bag: carried in both hands (a two-person carry once co-op exists).
             BossTrophy = Item("Burrow Mother Trophy", 250, 12f, 4, 1, ItemKind.Loot, new Color(0.85f, 0.25f, 0.15f), true);
             BossTrophy.twoHanded = true;
+
+            Carapace.shape = GildedCarapace.shape = ItemShape.Dome;
+            RustbackShell.shape = GildedShell.shape = ItemShape.Dome;
+            LurkerGland.shape = GildedGland.shape = BossTrophy.shape = BossLure.shape = ItemShape.Blob;
+
+            //                          name               value  kg    size stack kind           colour
+            CopperCoil = Item("Copper Coil", 18, 1.5f, 1, 3, ItemKind.Loot, new Color(0.78f, 0.45f, 0.25f));
+            BatteryPack = Item("Battery Pack", 35, 3f, 2, 1, ItemKind.Loot, new Color(0.25f, 0.55f, 0.5f));
+            GaugeCluster = Item("Gauge Cluster", 26, 1f, 1, 2, ItemKind.Loot, new Color(0.5f, 0.5f, 0.52f));
+            BlackBox = Item("Flight Recorder", 90, 4f, 2, 1, ItemKind.Loot, new Color(0.95f, 0.45f, 0.1f), true);
+            TallowBrick = Item("Tallow Brick", 30, 2f, 1, 2, ItemKind.Loot, new Color(0.86f, 0.8f, 0.58f));
+            SiphonPouch = Item("Siphon Pouch", 22, 0.5f, 1, 3, ItemKind.Loot, new Color(0.62f, 0.5f, 0.62f));
+            CopperCoil.shape = ItemShape.Coil;
+            BatteryPack.shape = ItemShape.Cylinder;
+            BlackBox.shape = TallowBrick.shape = ItemShape.Brick;
+            SiphonPouch.shape = ItemShape.Blob;
 
             Knife = ScriptableObject.CreateInstance<WeaponData>();
             Knife.displayName = "Severance";
@@ -142,6 +160,14 @@ namespace HazardPay.Core
             BurrowMother.tellDuration = 0.9f;
             BurrowMother.rareVariantChance = 0f;
             BurrowMother.nightSpeedMultiplier = 1f;
+
+            // The Siphon: a fast, harmless-looking thief. It snatches loot and runs; kill it and it drops everything.
+            Siphon = Creature("Siphon", CreatureRole.Thief, 30f, 0f, 7.2f, new Color(0.42f, 0.36f, 0.46f),
+                new Vector3(0.6f, 0.45f, 0.9f), SiphonPouch, null, 10);
+            Siphon.staggerDamage = 15f;
+            Siphon.rareVariantChance = 0f;
+            Siphon.nightSpeedMultiplier = 1f;
+            Siphon.attackTell = "Sniffs at your bag, then darts in and snatches something";
         }
 
         private static WeaponData Preview(string name, string type, string blurb, int planet, int price, float damage,

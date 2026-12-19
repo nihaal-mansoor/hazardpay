@@ -41,6 +41,8 @@ namespace HazardPay.Core
         public readonly List<Vector3> AmbushPoints = new List<Vector3>();
         public Resident[] Day = new Resident[0];
         public Resident[] Night = new Resident[0];
+        /// <summary>Salvage lying around the site, rolled fresh each landing: (item, min, max).</summary>
+        public (ItemData Item, int Min, int Max)[] Salvage = new (ItemData, int, int)[0];
         /// <summary>The open land between sites: never announced, residents roam anywhere.</summary>
         public bool Hidden;
         /// <summary>When the site may next refill one creature (set by the spawner).</summary>

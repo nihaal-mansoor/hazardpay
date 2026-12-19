@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using HazardPay.Core;
 using HazardPay.Data;
+using HazardPay.World;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -48,7 +49,26 @@ namespace HazardPay.Creatures
                 foreach (Resident r in site.Night) slots.Add(new Slot { Site = site, Resident = r, Night = true });
             }
             FillAll();
+            SpawnSalvage();
             nextTick = Time.time + 2f;
+        }
+
+        /// <summary>Fresh salvage at each site every landing (what's left outside is cleared when the ship launches).</summary>
+        private void SpawnSalvage()
+        {
+            foreach (SiteInfo site in Sites.All)
+            foreach ((ItemData item, int min, int max) in site.Salvage)
+            {
+                int n = Random.Range(min, max + 1);
+                for (int i = 0; i < n; i++)
+                {
+                    Vector3 p = site.SpawnPoints.Count > 0
+                        ? site.SpawnPoints[Random.Range(0, site.SpawnPoints.Count)] + Flat(Random.insideUnitCircle * 3.5f)
+                        : site.Centre + Flat(Random.insideUnitCircle * site.Radius * 0.7f);
+                    if (!NavMesh.SamplePosition(p, out NavMeshHit hit, 4f, NavMesh.AllAreas)) continue;
+                    WorldItem.Spawn(item, 1, item.sellValue, hit.position + Vector3.up * 0.4f);
+                }
+            }
         }
 
         public void EndDay()

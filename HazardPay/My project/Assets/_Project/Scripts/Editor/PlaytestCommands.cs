@@ -405,6 +405,7 @@ namespace HazardPay.EditorTools
                 "rustback" => (Content.Rustback, 6f),
                 "lurker" => (Content.PipeLurker, 3.8f),
                 "boss" => (Content.BurrowMother, 12f),
+                "siphon" => (Content.Siphon, 3f),
                 _ => (Content.Scuttler, 3f),
             };
             bool Has(string s) => System.Array.IndexOf(parts, s) > 0;
@@ -468,6 +469,14 @@ namespace HazardPay.EditorTools
             TeleportTo($"{at.x.ToString(CultureInfo.InvariantCulture)},{at.y.ToString(CultureInfo.InvariantCulture)},{at.z.ToString(CultureInfo.InvariantCulture)}");
             LookAt($"{s.Centre.x.ToString(CultureInfo.InvariantCulture)},2,{s.Centre.z.ToString(CultureInfo.InvariantCulture)}");
             return $"at {s.Name}";
+        }
+
+        /// <summary>Puts loot in the bag (for testing the Siphon): "carapace", "coil", "blackbox".</summary>
+        public static string GiveLoot(string what)
+        {
+            var item = what switch { "coil" => Content.CopperCoil, "blackbox" => Content.BlackBox, _ => Content.Carapace };
+            GM.Player.Inventory.TryAddToBag(item, 1, item.sellValue, out string reason);
+            return reason ?? Status();
         }
 
         /// <summary>Selects a hotbar slot (1-4), like pressing the number key.</summary>

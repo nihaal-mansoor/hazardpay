@@ -74,3 +74,11 @@
 - **Outside:** a boxy hull with a raised roof spine and chamfered edges, a cockpit brow with four window panes over the door, stub wings with red and green running lights, two engine pods at the back with dull orange nozzles, hydraulic landing legs with foot pads, an orange company band, the name painted on both sides, a Tallow & Sons logo plate and a CAUTION plate by the door.
 - **Inside:** wall ribs and ceiling beams, two warm ceiling lights, a dark centre walkway with grate seams, the stations (Quota Board screen, Requisitions console with keyboard and screen, Intake Chute hopper, Launch Lever, Nav Table hologram, Shift Clock), a painted CARGO HOLD stencil, a cargo net, fold-up jump seats, crew lockers, a company poster, the notice board as a pinned sheet.
 - Collision is unchanged from the prototype box, so the no-stuck rules and station positions still hold.
+
+## Siphon (thief) — added in step 2
+*"It doesn't want to fight you. It wants your bag."*
+- **Shape:** lanky and long-legged, a slim violet-grey body with a pale belly, a crest of bristles, a long snout, big ears, a bushy tail, and a **throat pouch**.
+- **Rule:** goes for loot: your bag if you're carrying any, an open carcass, or anything dropped. It snatches one thing and runs for its burrow (about 40 m away). Kill it and it drops everything; let it get away and the loot is gone. Without loot to take, it keeps its distance.
+- **Weak point:** the pouch, which glows gold while it's full.
+- 30 health (one knife hit and a bit, or two pistol shots), fast (7.2 m/s, just under your sprint), harmless.
+- **Lives at:** the Container Yard and the Wreck by day, the Rendering Plant at night, and one roams the open ground.

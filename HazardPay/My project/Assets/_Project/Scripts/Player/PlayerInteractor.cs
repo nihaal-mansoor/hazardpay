@@ -23,6 +23,7 @@ namespace HazardPay.Player
         private readonly Dictionary<Interactable, float> scores = new Dictionary<Interactable, float>();
         private PlayerRefs refs;
         private bool waitForRelease;
+        private float nextScent;
         private float nextHarvestSound;
 
         public Interactable Target { get; private set; }
@@ -68,6 +69,12 @@ namespace HazardPay.Player
             {
                 if (HoldProgress == 0f && GameManager.Instance != null && GameManager.Instance.DayCycle.IsNight)
                     Noise.Make(transform.position, Noise.Harvesting);
+                // Cutting open a carcass carries on the wind: scavengers come for it (day and night).
+                if (Target is Corpse && Time.time >= nextScent)
+                {
+                    nextScent = Time.time + 1f;
+                    Noise.CarcassOpened(Target.transform.position);
+                }
 
                 HoldProgress += Time.deltaTime / Info.HoldSeconds;
                 if (Time.time >= nextHarvestSound)

@@ -12,7 +12,8 @@ namespace HazardPay.Data
         Swarm,
         Caller,
         Giant,
-        Boss
+        Boss,
+        Thief      // steals loot and runs (the Siphon)
     }
 
     /// <summary>

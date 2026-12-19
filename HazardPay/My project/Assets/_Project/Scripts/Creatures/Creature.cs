@@ -254,12 +254,14 @@ namespace HazardPay.Creatures
         {
             Alive.Add(this);
             Noise.Made += OnNoise;
+            Noise.Scent += OnScent;
         }
 
         private void OnDisable()
         {
             Alive.Remove(this);
             Noise.Made -= OnNoise;
+            Noise.Scent -= OnScent;
             if (Grabbing == this) ReleaseGrab(false);
             Pack?.ReleaseToken(this);
             if (warningRing != null) Destroy(warningRing);
@@ -296,6 +298,11 @@ namespace HazardPay.Creatures
             }
 
             if (IsBoss) BossTick(playerOk);
+            if (Data.role == CreatureRole.Thief)
+            {
+                ThiefTick(Data.moveSpeed * speedMul, playerOk, distance);
+                return;
+            }
 
             float baseSpeed = Data.moveSpeed * speedMul * (night ? Data.nightSpeedMultiplier : 1f);
             if (!IsBoss && Health < MaxHealth * 0.35f) baseSpeed *= 0.75f; // limping
@@ -323,6 +330,180 @@ namespace HazardPay.Creatures
         }
 
         private float MaxHealth => Data.maxHealth * (Variant == CreatureVariant.Armored ? 1.4f : 1f);
+
+        // =====================================================================
+        // Signature rules (docs/LEVEL-DESIGN.md, 3.3)
+        // =====================================================================
+
+        private float warnStart = -1f;
+
+        /// <summary>Scuttler rule: the smell of a carcass being cut open brings scavengers, ready to fight for it.</summary>
+        private void OnScent(Vector3 position)
+        {
+            if (IsDead || Data.role != CreatureRole.Fodder || GM == null || GM.State != RunState.Landed) return;
+            if (state != State.Wander && state != State.Investigate && state != State.Flee) return;
+            if (FlatDistance(position) > Noise.ScentRadius) return;
+            lastKnown = position;
+            angryUntil = Time.time + 20f;
+            SetState(State.Investigate, 15f);
+        }
+
+        /// <summary>
+        /// Rustback rule: territorial grazer. By day it ignores you at a distance; come close and it rears up and
+        /// paws the ground (a warning). Back off and it calms down; stay and it charges. True while warning.
+        /// </summary>
+        private bool TerritorialWarning(bool playerOk, bool night)
+        {
+            if (Data.role != CreatureRole.Tank || night || Time.time < angryUntil)
+            {
+                warnStart = -1f;
+                return false;
+            }
+            float distance = playerOk ? FlatDistance(player.transform.position) : 999f;
+            if (warnStart < 0f)
+            {
+                if (distance > 9f || !HasLineOfSight()) return false;
+                warnStart = Time.time;
+                Sfx.PlayAt(Sfx.Roar, transform.position, 0.7f);
+            }
+
+            if (agent.enabled && agent.isOnNavMesh)
+            {
+                agent.isStopped = true;
+                agent.ResetPath();
+            }
+            if (playerOk) Face(player.transform.position - transform.position);
+
+            if (distance > 12f)
+            {
+                warnStart = -1f; // you backed off
+                if (agent.enabled && agent.isOnNavMesh) agent.isStopped = false;
+                return false;
+            }
+            if (Time.time - warnStart > 2.2f && distance < 8.5f)
+            {
+                warnStart = -1f;
+                angryUntil = Time.time + 20f;
+                aware = true;
+                lastSensed = Time.time;
+                lastKnown = player.transform.position;
+                if (agent.enabled && agent.isOnNavMesh) agent.isStopped = false;
+                SetState(State.Chase);
+            }
+            return true;
+        }
+
+        // ---------- Siphon: the thief ----------
+
+        private readonly List<(ItemData item, int count, int value)> stolen = new List<(ItemData, int, int)>();
+        private bool stoleFromPlayer, thiefFleeing;
+        private float thiefGiveUpAt, nextThiefLook;
+        private Vector3 escapeTo;
+        private Component stealTarget;
+
+        /// <summary>
+        /// Siphon rule: it goes for loot (your bag if you're carrying any, open carcasses, dropped items), snatches one
+        /// thing and runs for its burrow. Kill it and it drops everything; let it get away and the loot is gone.
+        /// </summary>
+        private void ThiefTick(float speed, bool playerOk, float distance)
+        {
+            bool carrying = stolen.Count > 0;
+            foreach (WeakPoint wp in weakPoints) wp.SetExposed(carrying);
+
+            if (carrying || thiefFleeing)
+            {
+                agent.speed = speed;
+                MoveTo(escapeTo);
+                if (Time.time > thiefGiveUpAt || FlatDistance(escapeTo) < 2.5f)
+                {
+                    if (carrying) Escape();
+                    else thiefFleeing = false;
+                }
+                return;
+            }
+
+            if (Time.time >= nextThiefLook)
+            {
+                nextThiefLook = Time.time + 0.5f;
+                stealTarget = null;
+                bool playerHasLoot = playerOk && distance < 22f && player.Inventory.SellableValue > 0 && !player.Inventory.HandsFull;
+                if (playerHasLoot) stealTarget = player;
+                else
+                {
+                    float best = 22f;
+                    foreach (Corpse c in Corpse.All)
+                        if (c != null && c.HasLoot && FlatDistance(c.transform.position) < best) { best = FlatDistance(c.transform.position); stealTarget = c; }
+                    foreach (WorldItem w in WorldItem.All)
+                        if (w != null && w.Item.IsSellable && !w.Item.twoHanded && !GM.Ship.Contains(w.transform.position) && FlatDistance(w.transform.position) < best)
+                        { best = FlatDistance(w.transform.position); stealTarget = w; }
+                }
+                // Without loot to take, it keeps its distance from you.
+                if (stealTarget == null && playerOk && distance < 5f) RunFrom(player.transform.position, 3f);
+            }
+
+            if (stealTarget == null)
+            {
+                agent.speed = speed * 0.45f;
+                if (Time.time >= nextWander || (!agent.pathPending && agent.remainingDistance < 0.5f)) PickWander();
+                return;
+            }
+
+            agent.speed = speed;
+            Vector3 at = stealTarget.transform.position;
+            MoveTo(at);
+            if (FlatDistance(at) > (stealTarget == player ? 1.4f : 1.3f)) return;
+
+            if (stealTarget is PlayerRefs p && p.Inventory.StealOne(out ItemData item, out int value))
+            {
+                stolen.Add((item, 1, value));
+                stoleFromPlayer = true;
+                p.Look.Shake(0.25f);
+                Hud.Toast($"A Siphon snatched your <color=#FFC640>{item.displayName}</color>! Kill it to get it back.", 4f);
+            }
+            else if (stealTarget is Corpse corpse && corpse.Steal(out ItemData loot, out int count, out int lootValue))
+                stolen.Add((loot, count, lootValue));
+            else if (stealTarget is WorldItem w && w != null)
+            {
+                stolen.Add((w.Item, w.Count, w.Value));
+                Destroy(w.gameObject);
+            }
+            else return;
+
+            Sfx.PlayAt(Sfx.Pickup, transform.position, 1f);
+            Sfx.PlayAt(Sfx.Hiss, transform.position, 0.6f);
+            RunFrom(playerOk ? player.transform.position : transform.position - transform.forward, 22f);
+        }
+
+        /// <summary>Heads for a spot ~40 m away from a threat (its burrow), for up to <paramref name="seconds"/>.</summary>
+        private void RunFrom(Vector3 threat, float seconds)
+        {
+            Vector3 away = transform.position - threat;
+            away.y = 0f;
+            if (away.sqrMagnitude < 0.01f) away = transform.forward;
+            Vector3 target = transform.position + away.normalized * 40f;
+            if (NavMesh.SamplePosition(target, out NavMeshHit hit, 12f, NavMesh.AllAreas)) target = hit.position;
+            escapeTo = target;
+            thiefGiveUpAt = Time.time + seconds;
+            thiefFleeing = true;
+            nextPath = 0f;
+        }
+
+        /// <summary>It made it to its burrow: whatever it stole is gone.</summary>
+        private void Escape()
+        {
+            if (stoleFromPlayer) Hud.Toast("The Siphon got away with your loot.", 3f);
+            stolen.Clear();
+            Destroy(gameObject);
+        }
+
+        private void DropStolen()
+        {
+            if (stolen.Count == 0) return;
+            foreach ((ItemData item, int count, int value) in stolen)
+                WorldItem.Spawn(item, count, value, transform.position + Vector3.up * 0.6f + Random.insideUnitSphere * 0.3f);
+            if (stoleFromPlayer) Hud.Toast("Got it back: the Siphon dropped what it stole.", 3f);
+            stolen.Clear();
+        }
 
         // =====================================================================
         // Senses
@@ -370,8 +551,24 @@ namespace HazardPay.Creatures
 
         private void OnNoise(Vector3 position, float radius)
         {
-            if (IsDead || state == State.Ambush || state == State.Burrowed || GM == null || GM.State != RunState.Landed) return;
+            if (IsDead || state == State.Burrowed || GM == null || GM.State != RunState.Landed) return;
             if (FlatDistance(position) > radius) return;
+            if (state == State.Ambush)
+            {
+                // Pipe Lurker rule: it listens. Loud noise nearby wakes it up.
+                if (FlatDistance(position) > radius * 0.6f) return;
+                Sfx.PlayAt(Sfx.Hiss, transform.position, 1f);
+                aware = true;
+                lastKnown = position;
+                SetState(State.Chase);
+                return;
+            }
+            if (Data.role == CreatureRole.Tank && radius >= Noise.Gunshot && FlatDistance(position) < 18f)
+            {
+                // Rustback rule: territorial. Gunfire near its heap sets it off.
+                angryUntil = Time.time + 20f;
+                warnStart = -1f;
+            }
 
             lastKnown = position;
             bool night = GM.DayCycle.IsNight;
@@ -395,6 +592,7 @@ namespace HazardPay.Creatures
         private void WanderTick(float speed, bool playerOk, bool night)
         {
             agent.speed = speed * 0.5f;
+            if (TerritorialWarning(playerOk, night)) return;
             if (playerOk && aware && WantsToFight(night))
             {
                 SetState(State.Chase);
@@ -556,7 +754,11 @@ namespace HazardPay.Creatures
 
         private void AmbushTick(bool playerOk, float distance)
         {
-            if (!playerOk || distance > 7f || !HasLineOfSight()) return;
+            // Pipe Lurker rule: it listens for footsteps. Crouch-walking past keeps it asleep; sprinting wakes it from afar.
+            if (!playerOk) return;
+            var mv = player.Movement;
+            float hearing = mv.IsCrouching ? 2.2f : mv.IsSprinting ? 12f : mv.HorizontalSpeed > 0.5f ? 7f : 3f;
+            if (distance > hearing) return;
             Sfx.PlayAt(Sfx.Hiss, transform.position, 1f);
             if (distance <= 4.5f) StartTell(AttackType.Grab, Data.tellDuration);
             else SetState(State.Chase);
@@ -964,6 +1166,13 @@ namespace HazardPay.Creatures
         private void ReactToHit()
         {
             bool night = GM.DayCycle.IsNight;
+            if (Data.role == CreatureRole.Thief && player != null)
+            {
+                RunFrom(player.transform.position, stolen.Count > 0 ? 22f : 5f);
+                return;
+            }
+            warnStart = -1f;
+            if (Data.role == CreatureRole.Tank) angryUntil = Time.time + 20f;
             switch (Data.role)
             {
                 case CreatureRole.Fodder:
@@ -1000,6 +1209,7 @@ namespace HazardPay.Creatures
         {
             IsDead = true;
             if (Grabbing == this) ReleaseGrab(false);
+            DropStolen();
             if (warningRing != null) Destroy(warningRing);
 
             bool night = GM.DayCycle.IsNight;
@@ -1093,6 +1303,14 @@ namespace HazardPay.Creatures
         private void PickWander()
         {
             nextWander = Time.time + Random.Range(3f, 7f);
+            // Scuttler rule: scavengers. Idle ones drift to fresh carcasses nearby.
+            if (Data.role == CreatureRole.Fodder && Random.value < 0.35f)
+                foreach (Corpse c in Corpse.All)
+                    if (c != null && c.HasLoot && FlatDistance(c.transform.position) < 20f)
+                    {
+                        SetDestinationNear(c.transform.position + Random.insideUnitSphere * 1.5f, 3f);
+                        return;
+                    }
             if (leash > 0f)
             {
                 // Site residents wander around their home site, and drift back if they've strayed.
@@ -1158,7 +1376,7 @@ namespace HazardPay.Creatures
                 State.Stagger => RigPose.Stagger,
                 State.Grab => RigPose.Grab,
                 State.Ambush or State.Burrowed => RigPose.Hidden,
-                _ => rig.Speed > 0.3f ? RigPose.Move : RigPose.Idle
+                _ => warnStart >= 0f ? RigPose.Tell : rig.Speed > 0.3f ? RigPose.Move : RigPose.Idle
             };
             flinch = Mathf.MoveTowards(flinch, 0f, dt * 6f);
 
@@ -1179,6 +1397,11 @@ namespace HazardPay.Creatures
                     break;
             }
             if (!IsBoss && Health < MaxHealth * 0.35f && state != State.Stagger) roll += Mathf.Sin(Time.time * 8f) * 6f; // limp
+            if (warnStart >= 0f)
+            {
+                pitch = -14f;                                   // head up, pawing: back off
+                roll = Mathf.Sin(Time.time * 30f) * 3f;
+            }
 
             body.localRotation = Quaternion.RotateTowards(body.localRotation, Quaternion.Euler(pitch, 0f, roll), 300f * dt);
 
