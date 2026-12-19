@@ -261,7 +261,7 @@ namespace HazardPay.World
             Block(r, new Vector3(-1.68f, 2.2f, 0.3f), new Vector3(0.05f, 3.0f, 0.05f), DarkSteel);
             Block(r, new Vector3(-1.68f, 2.2f, -0.3f), new Vector3(0.05f, 3.0f, 0.05f), DarkSteel);
             Solid(r, new Vector3(0f, 2.15f, 0f), new Vector3(3.2f, 4.3f, 3.2f));
-            Solid(r, new Vector3(2.5f, 1.6f, 0f), new Vector3(0.5f, 3.2f, 0.5f));
+            Solid(r, new Vector3(2.2f, 1.6f, 0f), new Vector3(1.2f, 3.2f, 0.5f)); // flush with the tank: no gap to wedge into
             return r;
         }
 

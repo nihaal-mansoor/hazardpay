@@ -30,6 +30,6 @@ Material:
     - _NormalThreshold: 0.6
     - _Thickness: 1.5
     m_Colors:
-    - _OutlineColor: {r: 0.19436492, g: 0.23194988, b: 0.32792482, a: 1}
+    - _OutlineColor: {r: 0.19806728, g: 0.23723896, b: 0.33585846, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

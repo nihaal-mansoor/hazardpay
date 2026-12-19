@@ -27,6 +27,12 @@ namespace HazardPay.UI
         private static readonly List<FeedLine> feed = new List<FeedLine>();
 
         private float hitUntil, damageFlashUntil, fadeUntil, fadeLength = 1f;
+
+        // Arrival banner: the site's name fades in when you walk into it.
+        private SiteInfo currentSite;
+        private string bannerTitle, bannerLine;
+        private float bannerStart = -99f, nextSiteCheck;
+        private const float BannerLength = 3.6f;
         private HitResult lastHit;
 
         /// <summary>The settings screen is open (from the main menu or the pause menu).</summary>
@@ -106,6 +112,49 @@ namespace HazardPay.UI
             Cursor.visible = !lockCursor;
 
             feed.RemoveAll(t => Time.unscaledTime > t.Until);
+            TrackSite(gm);
+        }
+
+        private void TrackSite(GameManager gm)
+        {
+            if (Time.unscaledTime < nextSiteCheck) return;
+            nextSiteCheck = Time.unscaledTime + 0.4f;
+            if (gm.State != RunState.Landed || gm.Player == null)
+            {
+                currentSite = null;
+                return;
+            }
+            SiteInfo here = Sites.At(gm.Player.transform.position);
+            if (here == currentSite) return;
+            currentSite = here;
+            if (here == null) return;
+            bannerTitle = here.Name.ToUpper();
+            bannerLine = here.Blurb;
+            bannerStart = Time.unscaledTime;
+        }
+
+        /// <summary>The site name, big, upper middle of the screen; fades in and out.</summary>
+        private void DrawBanner()
+        {
+            float t = Time.unscaledTime - bannerStart;
+            if (t < 0f || t > BannerLength || string.IsNullOrEmpty(bannerTitle)) return;
+            float a = Mathf.Clamp01(t / 0.5f) * Mathf.Clamp01((BannerLength - t) / 1f);
+            float w = UiKit.Width, y = 250f;
+            float lineW = 520f * Mathf.Clamp01(t / 0.8f);
+            UiKit.Rect(new Rect(w / 2f - lineW / 2f, y + 78f, lineW, 2f), new Color(1f, 1f, 1f, 0.6f * a));
+            UiKit.Shadow(new Rect(0f, y, w, 76f), bannerTitle, BannerStyle, new Color(1f, 1f, 1f, a));
+            UiKit.Shadow(new Rect(0f, y + 88f, w, 30f), bannerLine, UiKit.Center, new Color(0.85f, 0.88f, 0.92f, a));
+        }
+
+        private static GUIStyle bannerStyle;
+        private static GUIStyle BannerStyle
+        {
+            get
+            {
+                if (bannerStyle == null || bannerStyle.font != UiKit.Big.font)
+                    bannerStyle = new GUIStyle(UiKit.Big) { fontSize = 54, alignment = TextAnchor.MiddleCenter };
+                return bannerStyle;
+            }
         }
 
         public void TogglePause()
@@ -155,6 +204,7 @@ namespace HazardPay.UI
                 UiKit.Shadow(new Rect(0, h / 2f - 10f, w, 40f), "Your cargo is lost. The ship is launching without you.", UiKit.Center, Color.white);
             }
             if (!UIState.TerminalOpen) DrawFeed();
+            if (!UIState.AnyMenuOpen) DrawBanner();
             if (UIState.Paused) Menus.DrawPause(gm, this);
         }
 

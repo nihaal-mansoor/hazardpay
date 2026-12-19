@@ -11,7 +11,7 @@ namespace HazardPay.Core
     /// the ship, the summoning pad, the creature navigation mesh and the player.
     /// Built from code so the whole level can be changed without editor work.
     /// </summary>
-    public static class WorldBuilder
+    public static partial class WorldBuilder
     {
         public static readonly Vector3 ShipCenter = new Vector3(0f, 0f, -50f);
         public static readonly Vector3 PadCenter = new Vector3(0f, 0f, 62f);
@@ -38,6 +38,8 @@ namespace HazardPay.Core
             BuildSun(gm);
             BuildTerrain();
             var rng = new System.Random(1234); // Same layout every time.
+            BuildSites(gm, rng);              // named places first (docs/LEVEL-DESIGN.md); filler avoids them
+            Physics.SyncTransforms();
             BuildScrap(rng, gm);
             BuildLandmarks();
             gm.Pad = BuildSummoningPad();
@@ -116,8 +118,11 @@ namespace HazardPay.Core
         {
             if (Mathf.Abs(x - ShipCenter.x) < 13f + margin && Mathf.Abs(z - ShipCenter.z) < 15f + margin) return true;
             if (new Vector2(x - PadCenter.x, z - PadCenter.z).magnitude < 12f + margin) return true;
-            if (new Vector2(x - 45f, z - 25f).magnitude < 9f + margin) return true; // tower
-            if (new Vector2(x + 45f, z - 30f).magnitude < 16f + margin) return true; // skeleton
+            // The named sites (and the ribcage landmark) are designed spaces: filler stays out of them.
+            foreach (SiteInfo s in Sites.All)
+                if (!s.Hidden && new Vector2(x - s.Centre.x, z - s.Centre.z).magnitude < s.Radius + 2f + margin) return true;
+            // Keep the path from the ship to the crater (sodium lamps along x = 6.5) clear.
+            if (Mathf.Abs(x - 4f) < 5f + margin && z > ShipCenter.z && z < PadCenter.z) return true;
             return false;
         }
 
@@ -169,11 +174,11 @@ namespace HazardPay.Core
             }
 
             int placed = 0;
-            for (int attempt = 0; attempt < 1500 && placed < 60; attempt++)
+            for (int attempt = 0; attempt < 1500 && placed < 16; attempt++) // a few heaps of cover between the sites
             {
                 float x = R(rng, -MapHalfSize + 7f, MapHalfSize - 7f);
                 float z = R(rng, -MapHalfSize + 7f, MapHalfSize - 7f);
-                if (NearReservedArea(x, z, 2f) || Crowded(x, z, 12f)) continue;
+                if (NearReservedArea(x, z, 2f) || Crowded(x, z, 16f)) continue;
                 taken.Add(new Vector2(x, z));
 
                 Transform pile = Group("Pile_" + placed, scrap);
@@ -183,38 +188,6 @@ namespace HazardPay.Core
                 placed++;
             }
 
-            // Big pipes: Pipe Lurkers hide at their ends at night.
-            Transform pipes = Group("Pipes");
-            int pipeCount = 0;
-            for (int attempt = 0; attempt < 600 && pipeCount < 12; attempt++)
-            {
-                float x = R(rng, -MapHalfSize + 12f, MapHalfSize - 12f);
-                float z = R(rng, -MapHalfSize + 12f, MapHalfSize - 25f);
-                if (NearReservedArea(x, z, 4f) || Crowded(x, z, 13f)) continue;
-                taken.Add(new Vector2(x, z));
-
-                GameObject pipe = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-                pipe.name = "Pipe_" + pipeCount;
-                pipe.transform.SetParent(pipes, false);
-                float yaw = R(rng, 0f, 180f);
-                pipe.transform.localPosition = new Vector3(x, 1.1f, z);
-                pipe.transform.localRotation = Quaternion.Euler(0f, yaw, 90f);
-                pipe.transform.localScale = new Vector3(2.2f, 5f, 2.2f);
-                pipe.GetComponent<Renderer>().sharedMaterial = pal.Get(DarkSteel);
-
-                // A round pipe lying on the ground leaves a wedge under its curve that traps the player.
-                // Use flat-sided collision instead (removed immediately so the navmesh never sees the old one).
-                Object.DestroyImmediate(pipe.GetComponent<Collider>());
-                var flat = pipe.AddComponent<BoxCollider>();
-                flat.size = new Vector3(1f, 2f, 1f);
-
-                Vector3 axis = pipe.transform.up;
-                Vector3 side = Vector3.Cross(axis, Vector3.up).normalized;
-                gm.Spawner.LurkerSpots.Add(new Vector3(x, 0f, z) + axis * 6.5f);
-                gm.Spawner.LurkerSpots.Add(new Vector3(x, 0f, z) - axis * 6.5f);
-                gm.Spawner.LurkerSpots.Add(new Vector3(x, 0f, z) + side * 2.2f);
-                pipeCount++;
-            }
         }
 
         /// <summary>
@@ -293,30 +266,6 @@ namespace HazardPay.Core
         {
             Transform set = Group("DrossSet");
             void Sync() => Physics.SyncTransforms();
-
-            // The previous crew: a crashed contractor ship with two of its crew who didn't make the launch.
-            if (FindSpot(new Vector3(-55f, 0f, -30f), new Vector3(6.5f, 2.5f, 7.5f), 2f, out Vector3 wreckAt))
-            {
-                Transform wreck = PropKit.ShipWreck(set, wreckAt, 35f);
-                CrewModel.Build(wreck, new Vector3(4.85f, 0f, -2.5f), 90f, CrewModel.Pose.Sitting, null, 1);
-                CrewModel.Build(wreck, new Vector3(7.5f, 0f, 5.5f), 200f, CrewModel.Pose.FaceDown, null, 2);
-                PropKit.Bones(wreck, new Vector3(8f, 0f, -1f), rng, 4);
-                PropKit.SupplyPod(set, wreckAt + Quaternion.Euler(0f, 35f, 0f) * new Vector3(9f, 0f, -6f), 20f, true);
-                PropKit.HazardSign(set, wreckAt + Quaternion.Euler(0f, 35f, 0f) * new Vector3(-7f, 0f, 9f), 150f);
-                Sync();
-            }
-
-            // A rendering station: vats, a fuel tank, cable drums, a floodlight and barriers.
-            if (FindSpot(new Vector3(52f, 0f, -45f), new Vector3(7f, 2.2f, 6f), 2.5f, out Vector3 vatsAt))
-            {
-                Transform station = PropKit.Root(set, "RenderStation", vatsAt, 20f);
-                PropKit.RenderVat(station, new Vector3(-2.5f, 0f, 0f), 0f);
-                PropKit.RenderVat(station, new Vector3(3f, 0f, 1f), 140f);
-                PropKit.FuelTank(station, new Vector3(0f, 0f, -5f), 90f);
-                PropKit.CableSpool(station, new Vector3(5.5f, 0f, -4.5f), 30f);
-                PropKit.FloodlightTower(station, new Vector3(-6f, 0f, 4f), 120f);
-                Sync();
-            }
 
             // Skulls and bones: the food chain, and landmarks you can navigate by.
             Vector3[] skulls = { new Vector3(20f, 0f, 55f), new Vector3(-62f, 0f, 60f), new Vector3(62f, 0f, 62f) };
@@ -447,37 +396,12 @@ namespace HazardPay.Core
 
         private static void BuildLandmarks()
         {
-            // Crashed tower: visible from most of the map, helps navigation.
-            Transform tower = Group("CrashedTower");
-            tower.localPosition = new Vector3(45f, 0f, 25f);
-            // A slight lean only: a steeply tilted box leaves an overhang at its foot that traps the player.
-            Box(tower, "Tower", new Vector3(0f, 13.5f, 0f), new Vector3(5f, 28f, 5f), Steel, new Vector3(0f, 20f, 8f));
-            Box(tower, "TowerTop", new Vector3(-1.8f, 27.6f, 0.7f), new Vector3(7f, 2f, 7f), DarkSteel, new Vector3(0f, 20f, 18f));
-            PointLight(tower, new Vector3(-2.1f, 29.2f, 0.8f), RedGlow, 30f, 3f);
-            Box(tower, "Beacon", new Vector3(-2.1f, 29f, 0.8f), new Vector3(0.6f, 0.6f, 0.6f), RedGlow, default, true);
-
-            // Giant skeleton.
-            Transform skeleton = Group("Skeleton");
-            skeleton.localPosition = new Vector3(-45f, 0f, 30f);
-            skeleton.localRotation = Quaternion.Euler(0f, 15f, 0f);
-            // Spine and skull sit flat on the ground (no gap underneath to wedge into).
-            Box(skeleton, "Spine", new Vector3(0f, 0.7f, 0f), new Vector3(1.4f, 1.4f, 26f), Bone);
-            Box(skeleton, "Skull", new Vector3(0f, 1.5f, 15f), new Vector3(3.5f, 3f, 4.5f), Bone);
-            // Ribs arc outwards from above the spine and never come below head height,
-            // so you can walk under and beside them without bumping or getting wedged.
-            for (int i = 0; i < 8; i++)
-            {
-                float z = -10f + i * 3f;
-                Box(skeleton, "Rib_L" + i, new Vector3(-2.85f, 5.06f, z), new Vector3(0.5f, 7f, 0.5f), Bone, new Vector3(0f, 0f, 38f));
-                Box(skeleton, "Rib_R" + i, new Vector3(2.85f, 5.06f, z), new Vector3(0.5f, 7f, 0.5f), Bone, new Vector3(0f, 0f, -38f));
-            }
-
             // Signpost outside the ship pointing north to the summoning site.
             Transform post = Group("Signpost");
             post.localPosition = ShipCenter + new Vector3(4f, 0f, 14f);
             Box(post, "Post", new Vector3(0f, 1.2f, 0f), new Vector3(0.2f, 2.4f, 0.2f), DarkSteel);
             Box(post, "Board", new Vector3(0f, 2.2f, 0f), new Vector3(2.6f, 0.7f, 0.1f), Warning);
-            Sign(post, "SUMMONING SITE\nNORTH ^", new Vector3(0f, 2.2f, -0.07f), Vector3.zero, 0.05f, Color.black);
+            Sign(post, "BURROW CRATER\nNORTH ^", new Vector3(0f, 2.2f, -0.07f), Vector3.zero, 0.05f, Color.black);
         }
 
         private static SummoningPad BuildSummoningPad()
@@ -512,7 +436,7 @@ namespace HazardPay.Core
             altarGroup.localPosition = new Vector3(0f, 0f, -4f);
             Box(altarGroup, "AltarBlock", new Vector3(0f, 0.8f, 0f), new Vector3(1.4f, 1.4f, 1.4f), Rust);
             Box(altarGroup, "AltarGlow", new Vector3(0f, 1.55f, 0f), new Vector3(0.8f, 0.1f, 0.8f), RedGlow, default, true);
-            Sign(altarGroup, "SUMMONING SITE", new Vector3(0f, 2.6f, 0f), Vector3.zero, 0.06f, new Color(1f, 0.4f, 0.3f));
+            Sign(altarGroup, "BURROW CRATER", new Vector3(0f, 2.6f, 0f), Vector3.zero, 0.06f, new Color(1f, 0.4f, 0.3f));
 
             var spawn = new GameObject("BossSpawn").transform;
             spawn.SetParent(root, false);

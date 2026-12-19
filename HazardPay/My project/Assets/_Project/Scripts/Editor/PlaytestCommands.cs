@@ -447,6 +447,29 @@ namespace HazardPay.EditorTools
             return "ok";
         }
 
+        /// <summary>Every site, its distance from the ship and how many creatures live there right now.</summary>
+        public static string SiteList()
+        {
+            var sb = new StringBuilder();
+            foreach (SiteInfo s in Sites.All)
+                sb.AppendLine($"{s.Name,-20} {(s.Hidden ? "(field)" : $"{Vector3.Distance(s.Centre, WorldBuilder.ShipCenter),5:0} m")}  alive={GM.Spawner.AliveAt(s)}");
+            sb.AppendLine($"total alive={Creature.Alive.Count}");
+            return sb.ToString();
+        }
+
+        /// <summary>Teleports to the edge of a site (by name, e.g. "yard", "quarry", "pipe", "wreck", "plant", "rib", "crater"), facing in.</summary>
+        public static string GoToSite(string name)
+        {
+            SiteInfo s = Sites.All.FirstOrDefault(x => !x.Hidden && x.Name.ToLower().Contains(name.ToLower()));
+            if (s == null) return "error: no site " + name;
+            Vector3 fromShip = (WorldBuilder.ShipCenter - s.Centre);
+            fromShip.y = 0f;
+            Vector3 at = s.Centre + fromShip.normalized * (s.Radius + 4f) + Vector3.up * 0.1f;
+            TeleportTo($"{at.x.ToString(CultureInfo.InvariantCulture)},{at.y.ToString(CultureInfo.InvariantCulture)},{at.z.ToString(CultureInfo.InvariantCulture)}");
+            LookAt($"{s.Centre.x.ToString(CultureInfo.InvariantCulture)},2,{s.Centre.z.ToString(CultureInfo.InvariantCulture)}");
+            return $"at {s.Name}";
+        }
+
         /// <summary>Selects a hotbar slot (1-4), like pressing the number key.</summary>
         public static string SelectSlot(string slot)
         {

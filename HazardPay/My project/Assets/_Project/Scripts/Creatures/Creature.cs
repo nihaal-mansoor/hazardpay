@@ -1093,9 +1093,25 @@ namespace HazardPay.Creatures
         private void PickWander()
         {
             nextWander = Time.time + Random.Range(3f, 7f);
+            if (leash > 0f)
+            {
+                // Site residents wander around their home site, and drift back if they've strayed.
+                Vector2 o = Random.insideUnitCircle * leash * 0.75f;
+                SetDestinationNear(home + new Vector3(o.x, 0f, o.y), 4f);
+                return;
+            }
             Vector2 offset = Random.insideUnitCircle * 15f;
             Vector3 centre = Data.role == CreatureRole.Ambusher ? home : transform.position;
             SetDestinationNear(centre + new Vector3(offset.x, 0f, offset.y), 4f);
+        }
+
+        private float leash;
+
+        /// <summary>Makes this creature a resident of a site: it wanders within the radius around the centre.</summary>
+        public void SetHome(Vector3 centre, float radius)
+        {
+            home = centre;
+            leash = radius;
         }
 
         private void Face(Vector3 direction)

@@ -50,7 +50,7 @@ A derelict Tallow & Sons plant, entered through one big door. Inside: dark corri
 | **NEW: Siphon** | **Thief:** small and fast, it snatches loot (from carcasses, your dropped items, even the cargo hold) and runs for its burrow. | Chase it down; kill it and it drops everything it stole. |
 | **Burrow Mother** | **Tremors:** clues (tracks, tremors, egg shells) at the sites point to where the lure works best. | Follow the clues, prepare, summon. |
 
-### 3.4 A reason to go somewhere every day: contracts
+### 3.4 ~~Contracts~~ (rejected by the user, 2026-12-19: no daily contracts)
 The Quota Board posts **2-3 contracts** each morning, e.g. "Bring back 2 Rustback shells (+60 scrip)", "A Gilded Scuttler was seen in the Container Yard", "Recover the black box from the Wreck". They point you at sites and give the day a goal (DRG's main objective plus an optional one).
 
 ### 3.5 A director instead of a fixed spawn list
@@ -60,12 +60,31 @@ Creatures live at their sites and refill over time, so there's always something 
 One random condition per day changes the risk: **Dust storm** (short sight lines, more ambushes), **Eclipse** (night all day, hazard pay all day), **Calm** (fewer creatures, lower pay). Shown on the Quota Board before you land.
 
 ## 4. Order of work (suggested)
-1. **Sites layout** + landmarks + compressed distances + creatures that live at sites and refill. This alone fixes the walking.
+1. **Sites layout** + landmarks + compressed distances + creatures that live at sites and refill. **Done 2026-12-19** (see section 6).
 2. **Creature rules** (scavenger, territorial, listening) + the **Siphon** + salvage loot.
-3. **Contracts** on the Quota Board.
+3. ~~Contracts~~ (rejected).
 4. **The Rendering Plant** interior from room tiles.
 5. **Director** pacing and **day conditions**.
 
 ## 5. Done in this pass
 - **Knife:** a real blade profile (spine, curved belly, tip), a slash with wind-up, strike and follow-through that alternates direction, the hit lands mid-swing, and a short hit stop with a camera kick.
 - **Night from the ship:** the **Shift Clock** by the door. Hold E to wait aboard until the night shift (skips to 20:00, HAZARD PAY on). The cost is the daylight hours you didn't hunt.
+
+## 6. Step 1 built: Dross sites (2026-12-19)
+| Site | Distance from ship | Landmark / night beacon | Day residents | Night residents |
+| --- | --- | --- | --- | --- |
+| Container Yard | 53 m | Crane, amber | Scuttler pack + 2 | Hunting pack + 2 |
+| Rust Quarry | 52 m | Excavator, orange | 3 Rustbacks (grazing heaps) | 2 Rustbacks + 2 hunting Scuttlers |
+| The Wreck | 51 m | Crashed ship, blue flash | 2 Scuttlers | Hunting pack |
+| The Ribcage | 61 m | Giant skeleton | 2 Scuttlers | - |
+| Pipe Field | 92 m | Leaning tower, red | 2 Scuttlers | 4 Lurkers in the pipes + hunting pack |
+| Rendering Plant 3 | 99 m | Chimneys, white strobes | Rustback + Scuttler pack | Hunting pack + 2 Lurkers |
+| Burrow Crater | 112 m | Standing stones | - (boss, summoned) | - |
+| Open ground | - | - | 2 roamers | Hunting pack |
+
+- About 20 creatures by day, about 27 at night (cap 30). A cleared site refills one unit every 25 s by day, 14 s at night, never within 20 m of you.
+- At nightfall the calm day residents leave (unless they're near you) and the night residents move in.
+- Residents wander inside their site. Walking into a site shows its name and one line.
+- The random scatter is down to 16 cover heaps between sites; the path from the ship to the crater stays clear.
+- StuckScan after: 0 level snags (a render vat pipe gap was found and closed).
+- Test commands: `SiteList`, `GoToSite <name>`.

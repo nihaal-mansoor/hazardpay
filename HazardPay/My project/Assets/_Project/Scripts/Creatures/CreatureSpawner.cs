@@ -8,14 +8,28 @@ using UnityEngine.AI;
 namespace HazardPay.Creatures
 {
     /// <summary>
-    /// Keeps the planet populated. Calm Scuttlers near the ship by day, tougher Rustbacks further out,
-    /// aggressive packs (with a crested leader) and Pipe Lurkers at night. Armoured and frenzied variants
-    /// become more common as the days go on.
+    /// Keeps the planet populated, site by site (docs/LEVEL-DESIGN.md, 3.1). Every site has day and night
+    /// residents; the spawner keeps each one topped up, so there's always something to hunt where you'd expect it.
+    /// A cleared site stays quiet for a while before it refills. Creatures stay near home unless they're hunting you.
+    /// Armoured and frenzied variants become more common as the days go on.
     /// </summary>
     public class CreatureSpawner : MonoBehaviour
     {
-        public readonly List<Vector3> LurkerSpots = new List<Vector3>();
-        private float nextSpawn;
+        private class Slot
+        {
+            public SiteInfo Site;
+            public Resident Resident;
+            public bool Night;
+            public readonly List<Creature> Members = new List<Creature>();
+        }
+
+        private readonly List<Slot> slots = new List<Slot>();
+        private bool night;
+        private float nextTick;
+
+        private const int MaxAlive = 30;
+        private const float DayRefill = 25f, NightRefill = 14f;
+        private const float MinPlayerDistance = 20f;
 
         private static GameManager GM => GameManager.Instance;
 
@@ -25,18 +39,44 @@ namespace HazardPay.Creatures
         public void BeginDay()
         {
             DespawnAll();
-            for (int i = 0; i < 5; i++) SpawnAt(Content.Scuttler, RandomPoint(22f));
-            SpawnPack(false);
-            for (int i = 0; i < 3; i++) SpawnAt(Content.Rustback, RandomPoint(50f));
-            nextSpawn = Time.time + 6f;
+            night = false;
+            slots.Clear();
+            foreach (SiteInfo site in Sites.All)
+            {
+                site.NextRefill = 0f;
+                foreach (Resident r in site.Day) slots.Add(new Slot { Site = site, Resident = r });
+                foreach (Resident r in site.Night) slots.Add(new Slot { Site = site, Resident = r, Night = true });
+            }
+            FillAll();
+            nextTick = Time.time + 2f;
         }
 
-        public void EndDay() => DespawnAll();
+        public void EndDay()
+        {
+            DespawnAll();
+            slots.Clear();
+        }
 
+        /// <summary>
+        /// The shift change: calm day residents slip away (unless they're close to you, so nothing pops out of
+        /// existence in front of you), and the night residents move in.
+        /// </summary>
         public void OnNightStarted()
         {
-            for (int i = 0; i < 5; i++) SpawnLurker();
-            SpawnPack(true);
+            night = true;
+            Vector3 player = GM.Player != null ? GM.Player.transform.position : Vector3.zero;
+            foreach (Slot s in slots)
+            {
+                if (s.Night) continue;
+                Prune(s);
+                foreach (Creature c in s.Members.ToArray())
+                {
+                    if (Vector3.Distance(c.transform.position, player) < 35f) continue;
+                    s.Members.Remove(c);
+                    Destroy(c.gameObject);
+                }
+            }
+            FillAll();
         }
 
         private void DespawnAll()
@@ -45,66 +85,108 @@ namespace HazardPay.Creatures
                 if (c != null) Destroy(c.gameObject);
         }
 
-        private void Update()
+        private void FillAll()
         {
-            if (GM == null || GM.State != RunState.Landed || Time.time < nextSpawn) return;
-            bool night = GM.DayCycle.IsNight;
-            nextSpawn = Time.time + (night ? 5f : 8f);
-
-            int alive = Creature.Alive.Count(c => c != null && !c.IsBoss);
-            if (alive >= (night ? 18 : 12)) return;
-
-            float roll = Random.value;
-            if (night)
+            foreach (Slot s in slots)
             {
-                if (roll < 0.5f) SpawnPack(true);
-                else if (roll < 0.75f) SpawnAt(Content.Rustback, RandomPoint(45f));
-                else SpawnLurker();
-            }
-            else
-            {
-                if (roll < 0.55f) SpawnAt(Content.Scuttler, RandomPoint(22f));
-                else if (roll < 0.75f) SpawnPack(false);
-                else SpawnAt(Content.Rustback, RandomPoint(50f));
+                if (s.Night != night) continue;
+                Prune(s);
+                int guard = 0;
+                while (s.Members.Count < s.Resident.Count && guard++ < 6 &&
+                       Creature.Alive.Count(c => c != null && !c.IsBoss) < MaxAlive && SpawnInto(s)) { }
             }
         }
+
+        private void Update()
+        {
+            if (GM == null || GM.State != RunState.Landed || Time.time < nextTick) return;
+            nextTick = Time.time + 1f;
+            if (Creature.Alive.Count(c => c != null && !c.IsBoss) >= MaxAlive) return;
+
+            foreach (Slot s in slots)
+            {
+                if (s.Night != night) continue;
+                Prune(s);
+                if (s.Members.Count >= s.Resident.Count || Time.time < s.Site.NextRefill) continue;
+                if (SpawnInto(s)) s.Site.NextRefill = Time.time + (night ? NightRefill : DayRefill);
+            }
+        }
+
+        private static void Prune(Slot s) => s.Members.RemoveAll(c => c == null || c.IsDead);
+
+        /// <summary>Spawns one unit (a single, or a whole pack) for a slot. False if no good spot was free.</summary>
+        private bool SpawnInto(Slot s)
+        {
+            Resident r = s.Resident;
+            Vector3? at = r.Ambush ? AmbushPoint(s.Site) : SpawnPoint(s.Site);
+            if (at == null) return false;
+
+            if (r.Pack)
+            {
+                var pack = new CreaturePack();
+                for (int i = 0; i < 3; i++)
+                {
+                    Vector2 o = Random.insideUnitCircle * 3f;
+                    Creature c = SpawnAt(r.Data, at.Value + new Vector3(o.x, 0f, o.y), r.Aggressive, leader: i == 0);
+                    if (c == null) continue;
+                    c.Pack = pack;
+                    pack.Members.Add(c);
+                    if (pack.Leader == null) pack.Leader = c;
+                    Settle(c, s);
+                }
+                return pack.Members.Count > 0;
+            }
+
+            Creature one = SpawnAt(r.Data, at.Value, r.Aggressive, ambush: r.Ambush);
+            if (one == null) return false;
+            Settle(one, s);
+            return true;
+        }
+
+        private static void Settle(Creature c, Slot s)
+        {
+            s.Members.Add(c);
+            if (!s.Site.Hidden && !s.Resident.Ambush) c.SetHome(s.Site.Centre, s.Site.Radius);
+        }
+
+        private Vector3? SpawnPoint(SiteInfo site)
+        {
+            for (int attempt = 0; attempt < 12; attempt++)
+            {
+                Vector3 p;
+                if (site.Hidden) p = RandomOpenPoint();
+                else if (site.SpawnPoints.Count > 0 && attempt < 8)
+                    p = site.SpawnPoints[Random.Range(0, site.SpawnPoints.Count)] + Flat(Random.insideUnitCircle * 2f);
+                else p = site.Centre + Flat(Random.insideUnitCircle * site.Radius * 0.8f);
+
+                if (GM.Player != null && Vector3.Distance(p, GM.Player.transform.position) < MinPlayerDistance) continue;
+                if (!NavMesh.SamplePosition(p, out NavMeshHit hit, 4f, NavMesh.AllAreas)) continue;
+                if (GM.Ship.Contains(hit.position)) continue;
+                return hit.position;
+            }
+            return null;
+        }
+
+        private static Vector3? AmbushPoint(SiteInfo site)
+        {
+            if (site.AmbushPoints.Count == 0) return null;
+            for (int attempt = 0; attempt < 10; attempt++)
+            {
+                Vector3 spot = site.AmbushPoints[Random.Range(0, site.AmbushPoints.Count)];
+                if (GM.Player != null && Vector3.Distance(spot, GM.Player.transform.position) < 15f) continue;
+                if (Creature.Alive.Any(c => c != null && Vector3.Distance(c.transform.position, spot) < 4f)) continue;
+                return spot;
+            }
+            return null;
+        }
+
+        private static Vector3 Flat(Vector2 v) => new Vector3(v.x, 0f, v.y);
 
         private CreatureVariant RollVariant()
         {
             float chance = Mathf.Min(0.4f, 0.07f * (DayIndex - 1));
             if (Random.value >= chance) return CreatureVariant.Normal;
             return Random.value < 0.5f ? CreatureVariant.Armored : CreatureVariant.Frenzied;
-        }
-
-        /// <summary>3 Scuttlers with a leader. Night packs hunt you; day packs only fight if provoked.</summary>
-        private void SpawnPack(bool aggressive)
-        {
-            Vector3? centre = RandomPoint(30f);
-            if (centre == null) return;
-
-            var pack = new CreaturePack();
-            for (int i = 0; i < 3; i++)
-            {
-                Vector2 o = Random.insideUnitCircle * 3f;
-                Creature c = SpawnAt(Content.Scuttler, centre.Value + new Vector3(o.x, 0f, o.y), aggressive, leader: i == 0);
-                if (c == null) continue;
-                c.Pack = pack;
-                pack.Members.Add(c);
-                if (i == 0) pack.Leader = c;
-            }
-        }
-
-        private void SpawnLurker()
-        {
-            if (LurkerSpots.Count == 0) return;
-            for (int attempt = 0; attempt < 10; attempt++)
-            {
-                Vector3 spot = LurkerSpots[Random.Range(0, LurkerSpots.Count)];
-                if (GM.Player != null && Vector3.Distance(spot, GM.Player.transform.position) < 15f) continue;
-                if (Creature.Alive.Any(c => c != null && c.Data == Content.PipeLurker && Vector3.Distance(c.transform.position, spot) < 4f)) continue;
-                SpawnAt(Content.PipeLurker, spot, ambush: true);
-                return;
-            }
         }
 
         /// <summary>Spawns a creature in a ring around a point (boss minions, test key).</summary>
@@ -135,20 +217,21 @@ namespace HazardPay.Creatures
             return Creature.Build(data, hit.position, isRare, aggressive, ambush, v, GM.Player, leader);
         }
 
-        /// <summary>A random point on the map, at least minFromShip metres from the ship and away from the player.</summary>
-        private Vector3? RandomPoint(float minFromShip)
+        /// <summary>A random open point between the sites, away from the ship and the player.</summary>
+        private static Vector3 RandomOpenPoint()
         {
-            float half = WorldBuilder.MapHalfSize - 4f;
-            for (int attempt = 0; attempt < 40; attempt++)
+            float half = WorldBuilder.MapHalfSize - 6f;
+            for (int attempt = 0; attempt < 30; attempt++)
             {
                 var p = new Vector3(Random.Range(-half, half), 0f, Random.Range(-half, half));
-                if (Vector3.Distance(p, WorldBuilder.ShipCenter) < minFromShip) continue;
-                if (GM.Player != null && Vector3.Distance(p, GM.Player.transform.position) < 18f) continue;
-                if (!NavMesh.SamplePosition(p, out NavMeshHit hit, 3f, NavMesh.AllAreas)) continue;
-                if (GM.Ship.Contains(hit.position)) continue;
-                return hit.position;
+                if (Vector3.Distance(p, WorldBuilder.ShipCenter) < 30f) continue;
+                if (Sites.At(p) != null) continue;
+                return p;
             }
-            return null;
+            return new Vector3(0f, 0f, 0f);
         }
+
+        /// <summary>For tests and the HUD: how many creatures live at a site right now.</summary>
+        public int AliveAt(SiteInfo site) => slots.Where(s => s.Site == site).Sum(s => s.Members.Count(c => c != null && !c.IsDead));
     }
 }
