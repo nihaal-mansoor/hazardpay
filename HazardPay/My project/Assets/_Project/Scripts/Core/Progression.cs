@@ -1,0 +1,47 @@
+using HazardPay.Data;
+using UnityEngine;
+
+namespace HazardPay.Core
+{
+    /// <summary>
+    /// Persistent XP from kills. Survives between runs (stored on this PC with PlayerPrefs).
+    /// </summary>
+    public static class Progression
+    {
+        private const string XpKey = "HazardPay.TotalXP";
+
+        public static int TotalXp => PlayerPrefs.GetInt(XpKey, 0);
+
+        public static void AddXp(int amount) => PlayerPrefs.SetInt(XpKey, TotalXp + Mathf.Max(0, amount));
+
+        public static void Save() => PlayerPrefs.Save();
+
+        public static int Level(GameBalance balance)
+        {
+            GetLevel(balance, out int level, out _, out _);
+            return level;
+        }
+
+        public static void GetLevel(GameBalance balance, out int level, out int xpIntoLevel, out int xpForNext)
+        {
+            level = 1;
+            int xp = TotalXp;
+            while (xp >= balance.XpToNextLevel(level) && level < 99)
+            {
+                xp -= balance.XpToNextLevel(level);
+                level++;
+            }
+            xpIntoLevel = xp;
+            xpForNext = balance.XpToNextLevel(level);
+        }
+
+        public static string Rank(int level)
+        {
+            if (level >= 12) return "Company Asset";
+            if (level >= 8) return "Hazard Specialist";
+            if (level >= 5) return "Senior Hunter";
+            if (level >= 3) return "Field Hunter";
+            return "Temp Contractor";
+        }
+    }
+}

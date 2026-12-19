@@ -1,0 +1,63 @@
+# Project notes for Claude
+
+All of Claude's notes for this project live in this file (inside the project folder), not in Claude's user-level memory. Keep it that way: record new decisions and preferences here, never in `~/.claude` memory files.
+
+## Project: Hazard Pay
+Co-op (1-4 players) light-horror FPS in Unity 6 URP. "How to Fish in space": the crew works for the Company, starts on a ship with 0 credits and a knife, hunts creatures on planets and hauls loot back to meet a rising quota. Full design: `docs/GDD.md`. Setup and learning plan: `docs/SETUP.md`.
+
+## The user
+- Experienced web application developer, new to game development and Unity.
+- Explain Unity concepts with web analogies, and give exact, step-by-step Unity Editor instructions (menu paths, Inspector fields) for anything done in the editor.
+- Wants special attention to design (game design, art direction, UX).
+
+## Working agreement
+- Never create Artifacts, Claude Docs or anything stored in the user's claude.ai account. Docs go in `docs/` as markdown. (Unity's own cloud is fine.)
+- Claude writes C# scripts and data definitions; the user does editor work (scenes, prefabs, wiring references) and playtests.
+- Only commit when the user asks.
+
+## Layout
+- `HazardPay/My project/` - the Unity project (Unity 6000.5.9f1, URP template), linked to Unity Cloud and Unity Version Control by Unity Hub.
+- `HazardPay/My project-2026-12-19-13-36-25/` - Unity Version Control workspace folder created by Unity Hub. Leave it alone.
+- Game code lives under `HazardPay/My project/Assets/_Project/` (Scripts, Data, Prefabs, Scenes, Art, Audio). Template content outside `_Project` can be deleted later.
+- Code namespaces start with `HazardPay.` (e.g. `HazardPay.Data`).
+- Unity Editor log: `%LOCALAPPDATA%\Unity\Editor\Editor.log` (check for `error CS` after script changes).
+
+## Driving Unity (ClaudeBridge)
+The user has given full permission for Claude to drive the Unity Editor. `Assets/_Project/Scripts/Editor/ClaudeBridge.cs` auto-imports/compiles changed files without Unity focus and runs commands. Send them with:
+`& "d:\02 Personal Projects\Game\tools\unity.ps1" <command>` (prints the result plus new Console lines)
+- `ping`, `status`, `refresh`, `save`, `play`, `stop`, `hierarchy`
+- `menu <Menu/Path>`, `open <Assets/...unity>`
+- `exec <Namespace.Type.Method> [string arg]` (static editor methods; avoid ones that open dialogs)
+- `screenshot [main|overview|scene] [name.png]` -> saved in `HazardPay/My project/ClaudeBridge/screenshots/`, view with Read
+- Console + compile errors mirror: `HazardPay/My project/ClaudeBridge/console.log`; live state: `ClaudeBridge/status.json`
+- Commands queue while Unity compiles. After editing scripts, just send the next command; it runs after the reload.
+- If the bridge itself is broken (compile error in an editor script), Unity needs focus once: `(New-Object -ComObject WScript.Shell).AppActivate(<Unity PID>)`.
+- Test scene: `Assets/_Project/Scenes/TestRange.unity`, rebuilt by `exec HazardPay.EditorTools.TestRangeBuilder.BuildFromBridge force`.
+- Compile check without the editor: Unity's Roslyn at `C:\Program Files\Unity\Hub\Editor\6000.5.9f1\Editor\Data\DotNetSdk` (no system .NET SDK installed).
+
+## Locked design decisions (2026-12-19)
+- Ship hub with terminal (sell, shop, planet select). Travel costs credits; Planet 1 free. The ship lands with the crew.
+- 5 planets, each sells a new weapon: knife, pistol, SMG, sniper, assault rifle. A boss (summoned with a bought lure, at night) unlocks the next planet's coordinates.
+- Quota per 3-day cycle, rising about 1.9x; missing it ejects the crew and ends the run (roguelite).
+- Day/night cycle; night is harder but worth more; the ship launches at the end of night, and anyone left behind dies and loses carried loot.
+- Inventory: slots + weight; two-handed heavy items (can't shoot while carrying); boss trophies need two carriers.
+- Persistent XP from kills (shared with nearby teammates) is the meta progression; credits reset each run.
+- Differentiate from Lethal Company: hunting and gunplay, the weapon/planet ladder, bosses, own art and tone.
+
+## Technical decisions
+- Networking: Netcode for GameObjects, Steam P2P via Facepunch.Steamworks transport. Build networked from day one.
+- Host owns game state (credits, quota, timer, creature AI/health, loot). Clients request via RPC. Hit detection client-side for feel.
+- All tunable stats in ScriptableObjects (`ItemData`, `WeaponData`, `CreatureData`, `PlanetData`, `GameBalance`).
+- Unity Input System (new), NavMesh for creature movement.
+
+## Current phase
+Single-player playable prototype of the core loop is built (2026-12-19): `Assets/_Project/Scenes/Prototype.unity`, Windows build in `HazardPay/My project/Builds/Windows/`. Playtest checklist: `docs/PLAYTEST.md`. User playtested v0.1: likes it; wants easier pickup, a bag for all loot with weight slowing movement, and tougher creature combat. The full plan, roadmap and v0.2 build order are in `docs/PLAN.md` (follow it). Next: v0.2 "Hunt & Haul", then co-op (v0.3).
+
+Prototype code map (`Assets/_Project/Scripts/`):
+- `Core/` GameManager (run flow, quota, days), DayCycle (time + lighting), WorldBuilder (generates the level, ship, player at runtime), Content (all item/weapon/creature data in code), Progression (XP), Sfx (generated sounds), UIState, WorldPalette (materials)
+- `Player/` movement, look, health, inventory, interactor, weapons, flashlight, PlayerRefs
+- `Creatures/` Creature (AI + factory), CreatureSpawner, WeakPoint
+- `World/` WorldItem, Ship, Terminal, SummoningPad, Interactable
+- `UI/` Hud, TerminalUI, UiKit (IMGUI)
+- `Editor/` ClaudeBridge, PrototypeBuilder (scene + Windows build), PlaytestCommands (bridge test commands), TestRangeBuilder
+- Movement feel chosen: accel 14, friction 12, stopSpeed 3.5; mouse sensitivity 0.15 default (saved per user with [ ]).
