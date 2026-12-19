@@ -85,3 +85,7 @@ Collect images into `docs/art/moodboard/`. What to look for:
 4. Every asset is logged in `docs/ASSET-LICENSES.md`.
 
 **Blender is not installed yet.** It's free, needs no account, and is the next requirement.
+
+## 10. Surfaces and text (2026-12-19)
+- **Surface detail:** every material has a surface type (`Surface` in `Core/TextureKit.cs`): Metal (riveted panels, scratches, rust streaks), Painted (chipped paint), Grime, Ground, Rock, Wood, Organic (creature hide), Bone, Fabric, Clean. The textures are generated in code and laid on by the toon shader with triplanar projection (no UVs needed); creatures use object space so their hide moves with them. Props declare their surface with `using var s = PropKit.Use(Surface.Metal);`.
+- **Text in the world is always part of an object:** printed on a plate with a frame and bolts (`SignPlate`), painted on a surface (`Paint`: hull lettering, floor stencils, facades) or shown on a screen (`ScreenText`). It's lit like everything else (it gets darker at night and fades in fog). Nothing floats in the air, and labels are one or two words: the interaction card already explains what E does.

@@ -84,6 +84,7 @@ namespace HazardPay.Core
 
             // The crane: the yard's landmark, with an amber beacon.
             Transform crane = PropKit.Root(root, "Crane", new Vector3(-15.5f, 0f, 13f));
+            using var painted = PropKit.Use(Surface.Painted);
             Color yellow = PropKit.HazardYellow * 0.8f;
             Box(crane, "Mast", new Vector3(0f, 10f, 0f), new Vector3(1.4f, 20f, 1.4f), yellow);
             for (int i = 0; i < 10; i++) PropKit.Block(crane, new Vector3(0f, 1f + i * 2f, 0f), new Vector3(1.46f, 0.15f, 1.46f), PropKit.DarkSteel);
@@ -156,6 +157,7 @@ namespace HazardPay.Core
 
             // The dead excavator in the middle: the quarry's landmark, with an orange beacon on the boom.
             Transform ex = PropKit.Root(root, "Excavator", Vector3.zero);
+            using var painted = PropKit.Use(Surface.Painted);
             Color yellow = PropKit.HazardYellow * 0.85f;
             Box(ex, "Tracks", new Vector3(0f, 0.7f, 0f), new Vector3(3.4f, 1.4f, 4.4f), PropKit.Rubber);
             Box(ex, "Body", new Vector3(0f, 2.3f, -0.3f), new Vector3(2.8f, 1.8f, 3f), yellow);
@@ -179,6 +181,7 @@ namespace HazardPay.Core
             Vector3 c = PipesCentre;
             SiteInfo site = Sites.Add("Pipe Field", "Something lives in the pipes", c, 18f);
             Transform root = SiteRoot("PipeField", c);
+            using var metal = PropKit.Use(Surface.Metal);
 
             // Three rows, 10 m apart (7.8 m corridors), two pipes per row with a 3-4 m gap to slip through.
             Vector3[] pipes =
@@ -230,7 +233,7 @@ namespace HazardPay.Core
             pipe.transform.localPosition = local + new Vector3(0f, 1.1f, 0f);
             pipe.transform.localRotation = Quaternion.Euler(0f, 0f, 90f);
             pipe.transform.localScale = new Vector3(2.2f, 5f, 2.2f);
-            pipe.GetComponent<Renderer>().sharedMaterial = pal.Get(DarkSteel);
+            pipe.GetComponent<Renderer>().sharedMaterial = pal.Get(DarkSteel, Surface.Metal);
             Object.DestroyImmediate(pipe.GetComponent<Collider>());
             pipe.AddComponent<BoxCollider>().size = new Vector3(1f, 2f, 1f);
             // Flanges at both ends.
@@ -273,6 +276,7 @@ namespace HazardPay.Core
             Vector3 c = PlantCentre;
             SiteInfo site = Sites.Add("Rendering Plant 3", "Tallow & Sons property. Keep out.", c, 18f);
             Transform root = SiteRoot("RenderingPlant", c);
+            using var metal = PropKit.Use(Surface.Metal);
             Color companyOrange = PropKit.CompanyOrange;
 
             Box(root, "Hall", new Vector3(0f, 5f, 5f), new Vector3(22f, 10f, 14f), Steel * 0.85f);
@@ -288,9 +292,9 @@ namespace HazardPay.Core
                 PropKit.Block(root, new Vector3(-3.2f, 0.45f + i * 0.9f, -2.08f), new Vector3(0.35f, 0.9f, 0.06f), stripe);
                 PropKit.Block(root, new Vector3(3.2f, 0.45f + i * 0.9f, -2.08f), new Vector3(0.35f, 0.9f, 0.06f), i % 2 == 0 ? PropKit.Oil : PropKit.HazardYellow);
             }
-            Sign(root, "RENDERING PLANT 3", new Vector3(0f, 6.6f, -2.12f), Vector3.zero, 0.09f, Color.white);
-            Sign(root, Names.CorpUpper, new Vector3(0f, 8f, -2.2f), Vector3.zero, 0.06f, new Color(0.1f, 0.05f, 0.02f));
-            Sign(root, "SEALED", new Vector3(0f, 3f, -2.14f), Vector3.zero, 0.07f, new Color(1f, 0.35f, 0.25f));
+            Paint(root, "RENDERING PLANT 3", new Vector3(0f, 6.6f, -2.03f), Vector3.zero, 9f, 1.0f, Color.white * 0.85f);
+            Paint(root, Names.CorpUpper, new Vector3(0f, 8f, -2.13f), Vector3.zero, 8f, 0.5f, new Color(0.1f, 0.05f, 0.02f));
+            SignPlate(root, "SEALED BY ORDER OF\n" + Names.CorpUpper, new Vector3(0f, 3.2f, -2.16f), Vector3.zero, 2.2f, 0.7f, new Color(0.85f, 0.82f, 0.75f), new Color(0.7f, 0.12f, 0.08f));
 
             // Chimneys with white strobes: the tallest landmark on Dross.
             PropKit.Piece(root, LowPoly.Prism(10), new Vector3(6f, 20f, 9f), new Vector3(2.4f, 20f, 2.4f), DarkSteel);
@@ -327,6 +331,7 @@ namespace HazardPay.Core
             Vector3 c = RibcageCentre;
             SiteInfo site = Sites.Add("The Ribcage", "Something big died here", c, 14f);
             Transform skeleton = Group("Skeleton");
+            using var bone = PropKit.Use(Surface.Bone);
             skeleton.localPosition = c;
             skeleton.localRotation = Quaternion.Euler(0f, 15f, 0f);
             // Spine and skull sit flat on the ground (no gap underneath to wedge into).

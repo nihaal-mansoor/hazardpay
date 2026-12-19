@@ -27,6 +27,28 @@ namespace HazardPay.World
 
         private static WorldPalette Pal => WorldPalette.Instance;
 
+        // ---------- Surfaces: what the next pieces are made of (metal, wood, rock...) ----------
+
+        private static Surface current = Surface.Grime;
+        public static Surface CurrentSurface => current;
+
+        public readonly struct SurfaceScope : System.IDisposable
+        {
+            private readonly Surface previous;
+            public SurfaceScope(Surface previous) => this.previous = previous;
+            public void Dispose() => current = previous;
+        }
+
+        /// <summary>Everything built until the scope ends uses this surface: <c>using var s = PropKit.Use(Surface.Metal);</c></summary>
+        public static SurfaceScope Use(Surface surface)
+        {
+            var scope = new SurfaceScope(current);
+            current = surface;
+            return scope;
+        }
+
+        public static Material Mat(Color colour, bool glow) => glow ? Pal.Get(colour, true) : Pal.Get(colour, current);
+
         // ---------- Building blocks ----------
 
         public static Transform Root(Transform parent, string name, Vector3 localPos, float yaw = 0f)
@@ -48,7 +70,7 @@ namespace HazardPay.World
             go.transform.localRotation = Quaternion.Euler(euler);
             go.transform.localScale = scale;
             go.AddComponent<MeshFilter>().sharedMesh = mesh;
-            go.AddComponent<MeshRenderer>().sharedMaterial = Pal.Get(colour, glow);
+            go.AddComponent<MeshRenderer>().sharedMaterial = Mat(colour, glow);
             return go;
         }
 
@@ -63,7 +85,7 @@ namespace HazardPay.World
             go.transform.localPosition = localPos;
             go.transform.localRotation = Quaternion.Euler(euler);
             go.transform.localScale = size;
-            go.GetComponent<Renderer>().sharedMaterial = Pal.Get(colour, glow);
+            go.GetComponent<Renderer>().sharedMaterial = Mat(colour, glow);
             return go;
         }
 
@@ -80,6 +102,7 @@ namespace HazardPay.World
         public static Transform Barrel(Transform parent, Vector3 pos, Color colour, bool hazardBand, bool solid = true)
         {
             Transform r = Root(parent, "Barrel", pos);
+            using var surface = Use(Surface.Painted);
             Mesh prism = LowPoly.Prism(8);
             Piece(r, prism, new Vector3(0f, 0.55f, 0f), new Vector3(0.7f, 1.1f, 0.7f), colour);
             Piece(r, prism, new Vector3(0f, 0.3f, 0f), new Vector3(0.74f, 0.06f, 0.74f), colour * 0.7f);
@@ -106,6 +129,7 @@ namespace HazardPay.World
         public static Transform Crate(Transform parent, Vector3 pos, float yaw, float size, Color colour)
         {
             Transform r = Root(parent, "Crate", pos, yaw);
+            using var surface = Use(Surface.Wood);
             float h = Mathf.Max(1.1f, size);
             Block(r, new Vector3(0f, h / 2f, 0f), new Vector3(size, h, size), colour);
             // Dark edge frame.
@@ -122,6 +146,7 @@ namespace HazardPay.World
         public static Transform ShippingContainer(Transform parent, Vector3 pos, float yaw, Color colour, float yOffset = 0f)
         {
             Transform r = Root(parent, "Container", pos + Vector3.up * yOffset, yaw);
+            using var surface = Use(Surface.Metal);
             var size = new Vector3(2.4f, 2.6f, 6f);
             Block(r, new Vector3(0f, size.y / 2f, 0f), size, colour);
             Color rib = colour * 0.7f;
@@ -142,6 +167,7 @@ namespace HazardPay.World
         public static Transform TireStack(Transform parent, Vector3 pos, float yaw)
         {
             Transform r = Root(parent, "Tires", pos, yaw);
+            using var surface = Use(Surface.Grime);
             Mesh prism = LowPoly.Prism(10);
             for (int i = 0; i < 4; i++)
             {
@@ -156,6 +182,7 @@ namespace HazardPay.World
         public static Transform GirderStack(Transform parent, Vector3 pos, float yaw, float length = 6f)
         {
             Transform r = Root(parent, "Girders", pos, yaw);
+            using var surface = Use(Surface.Metal);
             for (int layer = 0; layer < 3; layer++)
             for (int i = 0; i < 3 - layer; i++)
             {
@@ -173,6 +200,7 @@ namespace HazardPay.World
         public static Transform WreckedTruck(Transform parent, Vector3 pos, float yaw, Color paint)
         {
             Transform r = Root(parent, "Wreck", pos, yaw);
+            using var surface = Use(Surface.Painted);
             Mesh wheel = LowPoly.Prism(10);
             Block(r, new Vector3(0f, 0.75f, 0f), new Vector3(2.2f, 0.7f, 5f), paint);                    // chassis
             Block(r, new Vector3(0f, 1.55f, 1.4f), new Vector3(2.0f, 1.2f, 1.8f), paint * 0.9f);          // cab
@@ -191,6 +219,7 @@ namespace HazardPay.World
         public static Transform LampPost(Transform parent, Vector3 pos, float yaw)
         {
             Transform r = Root(parent, "Lamp", pos, yaw);
+            using var surface = Use(Surface.Metal);
             Mesh pole = LowPoly.Prism(6);
             Piece(r, pole, new Vector3(0f, 2.25f, 0f), new Vector3(0.18f, 4.5f, 0.18f), DarkSteel);
             Block(r, new Vector3(0f, 4.45f, 0.5f), new Vector3(0.12f, 0.12f, 1.1f), DarkSteel);
@@ -212,6 +241,7 @@ namespace HazardPay.World
         public static Transform Boulder(Transform parent, Vector3 pos, Vector3 size, int seed, bool solid = true)
         {
             Transform r = Root(parent, "Boulder", pos, seed * 37f % 360f);
+            using var surface = Use(Surface.Rock);
             Piece(r, LowPoly.Rock(seed), new Vector3(0f, size.y / 2f, 0f), size, RockColour * (0.85f + (seed % 5) * 0.06f));
             if (solid) Solid(r, new Vector3(0f, size.y / 2f, 0f), new Vector3(size.x * 0.8f, size.y, size.z * 0.8f));
             return r;
@@ -223,6 +253,7 @@ namespace HazardPay.World
         public static Transform SupplyPod(Transform parent, Vector3 pos, float yaw, bool open = false)
         {
             Transform r = Root(parent, "SupplyPod", pos, yaw);
+            using var surface = Use(Surface.Painted);
             Mesh body = LowPoly.Prism(8);
             Piece(r, body, new Vector3(0f, 1.05f, 0f), new Vector3(1.35f, 1.7f, 1.35f), new Color(0.82f, 0.8f, 0.74f));
             Piece(r, LowPoly.Dome(8, 2), new Vector3(0f, 1.9f, 0f), new Vector3(1.35f, 0.7f, 1.35f), CompanyOrange);
@@ -248,6 +279,7 @@ namespace HazardPay.World
         public static Transform RenderVat(Transform parent, Vector3 pos, float yaw)
         {
             Transform r = Root(parent, "RenderVat", pos, yaw);
+            using var surface = Use(Surface.Metal);
             Mesh tank = LowPoly.Prism(12);
             Piece(r, tank, new Vector3(0f, 2.2f, 0f), new Vector3(3.2f, 3.2f, 3.2f), Steel * 0.9f);
             Piece(r, LowPoly.Dome(12, 2), new Vector3(0f, 3.8f, 0f), new Vector3(3.2f, 1.1f, 3.2f), Steel * 0.8f);
@@ -269,6 +301,7 @@ namespace HazardPay.World
         public static Transform Skull(Transform parent, Vector3 pos, float yaw, float scale = 1f)
         {
             Transform r = Root(parent, "Skull", pos, yaw);
+            using var surface = Use(Surface.Bone);
             float s = scale;
             Piece(r, LowPoly.Blob(9, 5, 0.08f, 11), new Vector3(0f, 0.9f, 0f) * s, new Vector3(2.2f, 1.8f, 2.6f) * s, Bone);
             Piece(r, LowPoly.Blob(7, 4), new Vector3(0f, 0.5f, 1.4f) * s, new Vector3(1.6f, 0.9f, 1.4f) * s, Bone * 0.95f);    // snout
@@ -286,6 +319,7 @@ namespace HazardPay.World
         /// <summary>Scattered small bones (visual only: too low to block anything).</summary>
         public static void Bones(Transform parent, Vector3 pos, System.Random rng, int count = 6)
         {
+            using var surface = Use(Surface.Bone);
             Mesh bone = LowPoly.Limb(5, 0.7f);
             for (int i = 0; i < count; i++)
             {
@@ -299,6 +333,7 @@ namespace HazardPay.World
         public static Transform FloodlightTower(Transform parent, Vector3 pos, float yaw)
         {
             Transform r = Root(parent, "Floodlight", pos, yaw);
+            using var surface = Use(Surface.Metal);
             Mesh pole = LowPoly.Prism(4);
             foreach (float x in new[] { -0.3f, 0.3f })
             foreach (float z in new[] { -0.3f, 0.3f })
@@ -330,6 +365,7 @@ namespace HazardPay.World
         public static Transform HazardSign(Transform parent, Vector3 pos, float yaw)
         {
             Transform r = Root(parent, "HazardSign", pos, yaw);
+            using var surface = Use(Surface.Painted);
             Piece(r, LowPoly.Prism(6), new Vector3(0f, 1.2f, 0f), new Vector3(0.12f, 2.4f, 0.12f), DarkSteel);
             Block(r, new Vector3(0f, 2.3f, 0.07f), new Vector3(1.3f, 0.9f, 0.05f), HazardYellow);
             Block(r, new Vector3(0f, 2.3f, 0.1f), new Vector3(0.5f, 0.5f, 0.02f), Oil, new Vector3(0f, 0f, 45f)); // warning diamond
@@ -343,6 +379,7 @@ namespace HazardPay.World
         public static Transform Barrier(Transform parent, Vector3 pos, float yaw)
         {
             Transform r = Root(parent, "Barrier", pos, yaw);
+            using var surface = Use(Surface.Grime);
             Block(r, new Vector3(0f, 0.55f, 0f), new Vector3(2.2f, 1.1f, 0.6f), new Color(0.62f, 0.6f, 0.56f));
             Block(r, new Vector3(0f, 0.2f, 0f), new Vector3(2.22f, 0.4f, 0.75f), new Color(0.55f, 0.53f, 0.5f));
             for (int i = 0; i < 4; i++)
@@ -355,6 +392,7 @@ namespace HazardPay.World
         public static Transform CableSpool(Transform parent, Vector3 pos, float yaw)
         {
             Transform r = Root(parent, "CableSpool", pos, yaw);
+            using var surface = Use(Surface.Wood);
             Mesh disc = LowPoly.Prism(10);
             Piece(r, disc, new Vector3(-0.42f, 0.7f, 0f), new Vector3(1.4f, 0.1f, 1.4f), Wood, new Vector3(0f, 0f, 90f));
             Piece(r, disc, new Vector3(0.42f, 0.7f, 0f), new Vector3(1.4f, 0.1f, 1.4f), Wood, new Vector3(0f, 0f, 90f));
@@ -367,6 +405,7 @@ namespace HazardPay.World
         public static Transform FuelTank(Transform parent, Vector3 pos, float yaw)
         {
             Transform r = Root(parent, "FuelTank", pos, yaw);
+            using var surface = Use(Surface.Painted);
             Mesh tank = LowPoly.Prism(10);
             Piece(r, tank, new Vector3(0f, 0.95f, 0f), new Vector3(1.6f, 4f, 1.6f), FadedTeal, new Vector3(90f, 0f, 0f));
             Piece(r, tank, new Vector3(0f, 0.95f, 0f), new Vector3(1.64f, 0.4f, 1.64f), HazardYellow, new Vector3(90f, 0f, 0f));
@@ -384,6 +423,7 @@ namespace HazardPay.World
         public static Transform ShipWreck(Transform parent, Vector3 pos, float yaw)
         {
             Transform r = Root(parent, "ShipWreck", pos, yaw);
+            using var surface = Use(Surface.Metal);
             Color hull = new Color(0.46f, 0.47f, 0.5f);
             Block(r, new Vector3(0f, 1.9f, 0f), new Vector3(9f, 3.6f, 12f), hull, new Vector3(-6f, 0f, 4f));
             Block(r, new Vector3(0f, 3.85f, -0.3f), new Vector3(9.2f, 0.3f, 12.2f), hull * 0.8f, new Vector3(-6f, 0f, 4f));      // roof
@@ -404,6 +444,7 @@ namespace HazardPay.World
         /// <summary>A flat decal-like patch on the ground (oil stain, dust). No collision.</summary>
         public static void GroundPatch(Transform parent, Vector3 pos, float size, Color colour, float yaw)
         {
+            using var surface = Use(Surface.Ground);
             Piece(parent, LowPoly.Prism(7), pos + Vector3.up * 0.01f, new Vector3(size, 0.02f, size * 0.7f), colour, new Vector3(0f, yaw, 0f));
         }
     }

@@ -11,6 +11,10 @@ Shader "HazardPay/Toon"
         _RimStrength ("Rim light", Range(0, 1)) = 0.25
         [HDR] _EmissionColor ("Emission", Color) = (0, 0, 0, 1)
         _Smoothness ("(unused, kept for Lit compatibility)", Range(0, 1)) = 0.15
+        [NoScaleOffset] _DetailMap ("Surface detail (0.5 grey = neutral)", 2D) = "grey" {}
+        _DetailScale ("Detail tiles per metre", Float) = 0.4
+        _DetailStrength ("Detail strength", Range(0, 1)) = 0
+        _ObjectSpace ("Project in object space (moving things)", Float) = 0
     }
 
     SubShader
@@ -27,7 +31,31 @@ Shader "HazardPay/Toon"
             half _MidLevel;
             half _RimStrength;
             half _Smoothness;
+            float _DetailScale;
+            half _DetailStrength;
+            float _ObjectSpace;
         CBUFFER_END
+        TEXTURE2D(_DetailMap);
+        SAMPLER(sampler_DetailMap);
+
+        // Triplanar surface detail: no UVs needed (the low-poly meshes have none). Each face picks the projection
+        // that faces it, so flat-shaded faces get clean, undistorted texture. A second, larger sample breaks up tiling.
+        half3 SurfaceDetail(float3 positionWS, float3 normalWS, float3 positionOS, float3 normalOS)
+        {
+            float3 p = lerp(positionWS, positionOS, _ObjectSpace) * _DetailScale;
+            float3 n = abs(normalize(lerp(normalWS, normalOS, _ObjectSpace)));
+            n = pow(n, 4.0);
+            n /= (n.x + n.y + n.z + 1e-5);
+            half3 a = SAMPLE_TEXTURE2D(_DetailMap, sampler_DetailMap, p.zy).rgb * n.x
+                    + SAMPLE_TEXTURE2D(_DetailMap, sampler_DetailMap, p.xz).rgb * n.y
+                    + SAMPLE_TEXTURE2D(_DetailMap, sampler_DetailMap, p.xy).rgb * n.z;
+            float3 q = p * 0.27 + 0.31;
+            half3 b = SAMPLE_TEXTURE2D(_DetailMap, sampler_DetailMap, q.zy).rgb * n.x
+                    + SAMPLE_TEXTURE2D(_DetailMap, sampler_DetailMap, q.xz).rgb * n.y
+                    + SAMPLE_TEXTURE2D(_DetailMap, sampler_DetailMap, q.xy).rgb * n.z;
+            half3 d = lerp(a, b, 0.35h) * 2.0h;
+            return lerp(half3(1, 1, 1), d, _DetailStrength);
+        }
         ENDHLSL
 
         Pass
@@ -62,6 +90,8 @@ Shader "HazardPay/Toon"
                 float3 positionWS : TEXCOORD0;
                 float3 normalWS : TEXCOORD1;
                 float fogCoord : TEXCOORD2;
+                float3 positionOS : TEXCOORD3;
+                float3 normalOS : TEXCOORD4;
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
 
@@ -75,6 +105,8 @@ Shader "HazardPay/Toon"
                 o.positionWS = pos.positionWS;
                 o.normalWS = TransformObjectToWorldNormal(v.normalOS);
                 o.fogCoord = ComputeFogFactor(pos.positionCS.z);
+                o.positionOS = v.positionOS.xyz;
+                o.normalOS = v.normalOS;
                 return o;
             }
 
@@ -113,7 +145,8 @@ Shader "HazardPay/Toon"
                 half3 ambient = SampleSH(n);
                 half rim = pow(1.0h - saturate(dot(n, viewDir)), 4.0h) * _RimStrength;
 
-                half3 colour = _BaseColor.rgb * (lighting + ambient) + rim * (mainLight.color + ambient) * _BaseColor.rgb;
+                half3 albedo = _BaseColor.rgb * SurfaceDetail(i.positionWS, n, i.positionOS, i.normalOS);
+                half3 colour = albedo * (lighting + ambient) + rim * (mainLight.color + ambient) * albedo;
                 #if defined(_EMISSION)
                 colour += _EmissionColor.rgb;
                 #endif

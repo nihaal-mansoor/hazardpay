@@ -28,6 +28,7 @@ namespace HazardPay.World
         /// <summary>Builds a contractor with its feet at <paramref name="position"/>.</summary>
         public static CrewModel Build(Transform parent, Vector3 position, float yaw, Pose pose, Color? suit = null, int seed = 0)
         {
+            using var fabric = PropKit.Use(Surface.Fabric);
             Color s = suit ?? Suit;
             var root = new GameObject("Contractor").transform;
             root.SetParent(parent, false);

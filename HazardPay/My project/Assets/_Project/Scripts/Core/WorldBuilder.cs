@@ -69,7 +69,7 @@ namespace HazardPay.Core
             go.transform.localPosition = localPos;
             go.transform.localRotation = Quaternion.Euler(euler);
             go.transform.localScale = size;
-            go.GetComponent<Renderer>().sharedMaterial = pal.Get(colour, glow);
+            go.GetComponent<Renderer>().sharedMaterial = glow ? pal.Get(colour, true) : pal.Get(colour, PropKit.CurrentSurface);
             return go;
         }
 
@@ -144,8 +144,10 @@ namespace HazardPay.Core
         {
             Transform t = Group("Terrain");
             float size = MapHalfSize * 2f + 4f;
+            using (PropKit.Use(Surface.Ground))
             Box(t, "Ground", new Vector3(0f, -0.5f, 0f), new Vector3(size, 1f, size), Ground);
             float edge = MapHalfSize + 2f;
+            using var rock = PropKit.Use(Surface.Rock);
             Box(t, "Cliff_N", new Vector3(0f, 6f, edge), new Vector3(size + 8f, 12f, 4f), Cliff);
             Box(t, "Cliff_S", new Vector3(0f, 6f, -edge), new Vector3(size + 8f, 12f, 4f), Cliff);
             Box(t, "Cliff_E", new Vector3(edge, 6f, 0f), new Vector3(4f, 12f, size + 8f), Cliff);
@@ -400,8 +402,7 @@ namespace HazardPay.Core
             Transform post = Group("Signpost");
             post.localPosition = ShipCenter + new Vector3(4f, 0f, 14f);
             Box(post, "Post", new Vector3(0f, 1.2f, 0f), new Vector3(0.2f, 2.4f, 0.2f), DarkSteel);
-            Box(post, "Board", new Vector3(0f, 2.2f, 0f), new Vector3(2.6f, 0.7f, 0.1f), Warning);
-            Sign(post, "BURROW CRATER\nNORTH ^", new Vector3(0f, 2.2f, -0.07f), Vector3.zero, 0.05f, Color.black);
+            SignPlate(post, "BURROW CRATER  >>  NORTH", new Vector3(0f, 2.2f, -0.12f), Vector3.zero, 2.6f, 0.5f, Warning, Ink);
         }
 
         private static SummoningPad BuildSummoningPad()
@@ -436,7 +437,6 @@ namespace HazardPay.Core
             altarGroup.localPosition = new Vector3(0f, 0f, -4f);
             Box(altarGroup, "AltarBlock", new Vector3(0f, 0.8f, 0f), new Vector3(1.4f, 1.4f, 1.4f), Rust);
             Box(altarGroup, "AltarGlow", new Vector3(0f, 1.55f, 0f), new Vector3(0.8f, 0.1f, 0.8f), RedGlow, default, true);
-            Sign(altarGroup, "BURROW CRATER", new Vector3(0f, 2.6f, 0f), Vector3.zero, 0.06f, new Color(1f, 0.4f, 0.3f));
 
             var spawn = new GameObject("BossSpawn").transform;
             spawn.SetParent(root, false);
@@ -445,200 +445,6 @@ namespace HazardPay.Core
             var pad = altarGroup.gameObject.AddComponent<SummoningPad>();
             pad.BossSpawnPoint = spawn;
             return pad;
-        }
-
-        private static Ship BuildShip()
-        {
-            Transform root = Group("Ship");
-            root.localPosition = ShipCenter;
-
-            Color hull = new Color(0.5f, 0.52f, 0.56f);
-            Color floor = new Color(0.2f, 0.21f, 0.23f);
-
-            Box(root, "Floor", new Vector3(0f, 0.02f, 0f), new Vector3(12.8f, 0.04f, 16.8f), floor);
-            Box(root, "Wall_Back", new Vector3(0f, 2f, -8.2f), new Vector3(12.8f, 4f, 0.4f), hull);
-            Box(root, "Wall_Left", new Vector3(-6.2f, 2f, 0f), new Vector3(0.4f, 4f, 16.8f), hull);
-            Box(root, "Wall_Right", new Vector3(6.2f, 2f, 0f), new Vector3(0.4f, 4f, 16.8f), hull);
-            Box(root, "Wall_Front_L", new Vector3(-3.95f, 2f, 8.2f), new Vector3(4.9f, 4f, 0.4f), hull);
-            Box(root, "Wall_Front_R", new Vector3(3.95f, 2f, 8.2f), new Vector3(4.9f, 4f, 0.4f), hull);
-            Box(root, "Lintel", new Vector3(0f, 3.5f, 8.2f), new Vector3(3f, 1f, 0.4f), hull);
-            Box(root, "Roof", new Vector3(0f, 4.1f, 0f), new Vector3(12.8f, 0.2f, 16.8f), hull);
-            GameObject door = Box(root, "Door", new Vector3(0f, 1.5f, 8.2f), new Vector3(3f, 3f, 0.3f), Warning);
-            Box(root, "DoorLight_L", new Vector3(-1.9f, 3.3f, 8.45f), new Vector3(0.25f, 0.25f, 0.1f), RedGlow, default, true);
-            Box(root, "DoorLight_R", new Vector3(1.9f, 3.3f, 8.45f), new Vector3(0.25f, 0.25f, 0.1f), RedGlow, default, true);
-
-            // Landing struts.
-            foreach (var p in new[] { new Vector3(-6.6f, 0f, -8.6f), new Vector3(6.6f, 0f, -8.6f), new Vector3(-6.6f, 0f, 8.6f), new Vector3(6.6f, 0f, 8.6f) })
-                Box(root, "Strut", p + new Vector3(0f, 1f, 0f), new Vector3(0.6f, 2f, 0.6f), DarkSteel);
-
-            // ---- Stations: every routine job is one E (see docs/LOOK-AND-FEEL.md, section 1) ----
-            Color companyOrange = new Color(0.95f, 0.45f, 0.1f);
-            Color screenGreen = new Color(0.3f, 1f, 0.5f);
-
-            // Quota board (back wall): quota, days, scrip, what to do next. Zero inputs.
-            Box(root, "MonitorPanel", new Vector3(0f, 3.0f, -7.97f), new Vector3(4.8f, 1.5f, 0.05f), new Color(0.03f, 0.06f, 0.04f));
-            TextMesh monitorText = Sign(root, "", new Vector3(0f, 3.0f, -7.93f), new Vector3(0f, 180f, 0f), 0.028f, screenGreen);
-            root.gameObject.AddComponent<ContractMonitor>().Screen = monitorText;
-
-            // Terminal = the store (Requisitions): E opens it, one click (or number key) buys.
-            Transform station = Group("TerminalStation", root);
-            station.localPosition = new Vector3(0f, 0f, -7.3f);
-            Box(station, "Desk", new Vector3(0f, 0.55f, 0f), new Vector3(2.4f, 1.1f, 0.9f), DarkSteel);
-            Box(station, "Screen", new Vector3(0f, 1.55f, -0.3f), new Vector3(1.7f, 1f, 0.08f), new Color(0.1f, 0.9f, 0.4f), default, true);
-            station.gameObject.AddComponent<Terminal>();
-            Sign(root, Names.StoreUpper, new Vector3(0f, 2.15f, -7.75f), new Vector3(0f, 180f, 0f), 0.025f, companyOrange);
-
-            // Deposit chute (back left, next to the cargo hold): E sells everything.
-            Transform chute = Group("DepositChute", root);
-            chute.localPosition = new Vector3(-4.3f, 0f, -7.1f);
-            Box(chute, "Body", new Vector3(0f, 0.7f, 0f), new Vector3(2f, 1.4f, 1.1f), companyOrange);
-            Box(chute, "Slot", new Vector3(0f, 1.15f, 0.56f), new Vector3(1.4f, 0.18f, 0.04f), new Color(1f, 0.8f, 0.2f), default, true);
-            chute.gameObject.AddComponent<DepositChute>();
-            Sign(chute, "INTAKE CHUTE\nE: SELL ALL", new Vector3(0f, 1.95f, 0.5f), new Vector3(0f, 180f, 0f), 0.03f, Color.white);
-
-            // Launch lever (front right, by the door): hold E to land or launch.
-            Transform lever = Group("LaunchLever", root);
-            lever.localPosition = new Vector3(3.6f, 0f, 6.4f);
-            Box(lever, "Pedestal", new Vector3(0f, 0.5f, 0f), new Vector3(0.7f, 1f, 0.7f), DarkSteel);
-            var pivot = new GameObject("HandlePivot").transform;
-            pivot.SetParent(lever, false);
-            pivot.localPosition = new Vector3(0f, 1.0f, 0f);
-            GameObject handle = Box(pivot, "Handle", new Vector3(0f, 0.35f, 0f), new Vector3(0.12f, 0.7f, 0.12f), new Color(0.3f, 1f, 0.4f), default, true);
-            var leverComponent = lever.gameObject.AddComponent<LaunchLever>();
-            leverComponent.Handle = pivot;
-            leverComponent.HandleRenderer = handle.GetComponent<Renderer>();
-            Sign(lever, "LAUNCH LEVER\nHOLD E", new Vector3(0f, 2.05f, -0.4f), Vector3.zero, 0.025f, Color.white);
-
-            // Shift Clock (right wall, by the door): hold E to wait aboard until the night shift.
-            Transform clock = Group("ShiftClock", root);
-            clock.localPosition = new Vector3(5.92f, 0f, 4.2f);
-            Box(clock, "Panel", new Vector3(0f, 1.75f, 0f), new Vector3(0.12f, 1.0f, 1.3f), new Color(0.12f, 0.13f, 0.15f));
-            Box(clock, "Bezel", new Vector3(-0.02f, 2.32f, 0f), new Vector3(0.1f, 0.14f, 1.3f), companyOrange);
-            Box(clock, "NightLamp", new Vector3(-0.07f, 1.32f, 0f), new Vector3(0.04f, 0.1f, 0.9f), new Color(0.3f, 0.45f, 1f), default, true);
-            var shiftClock = clock.gameObject.AddComponent<ShiftClock>();
-            shiftClock.Face = Sign(clock, "--:--", new Vector3(-0.08f, 1.78f, 0f), new Vector3(0f, 90f, 0f), 0.05f, new Color(1f, 0.75f, 0.3f));
-            Sign(clock, "SHIFT CLOCK", new Vector3(-0.08f, 2.32f, 0f), new Vector3(0f, 90f, 0f), 0.018f, new Color(0.1f, 0.06f, 0.03f));
-            Sign(clock, "HOLD E: WAIT FOR NIGHT", new Vector3(-0.08f, 1.47f, 0f), new Vector3(0f, 90f, 0f), 0.014f, Color.white);
-
-            // Star map (front left): hold E to travel once a new planet is unlocked.
-            Transform map = Group("StarMap", root);
-            map.localPosition = new Vector3(-3.6f, 0f, 6.4f);
-            Box(map, "Table", new Vector3(0f, 0.45f, 0f), new Vector3(1.6f, 0.9f, 1.2f), DarkSteel);
-            GameObject planet = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-            planet.name = "Hologram";
-            planet.transform.SetParent(map, false);
-            planet.transform.localPosition = new Vector3(0f, 1.4f, 0f);
-            planet.transform.localScale = Vector3.one * 0.6f;
-            planet.GetComponent<Renderer>().sharedMaterial = pal.Get(new Color(0.3f, 0.8f, 1f), true);
-            map.gameObject.AddComponent<StarMap>().Hologram = planet.transform;
-            Sign(map, "NAV TABLE", new Vector3(0f, 2.1f, -0.4f), Vector3.zero, 0.025f, Color.white);
-
-            // Cargo hold marking.
-            Box(root, "CargoFrame", new Vector3(-3.9f, 0.045f, -2.5f), new Vector3(3.4f, 0.02f, 7f), Warning);
-            Box(root, "CargoInner", new Vector3(-3.9f, 0.05f, -2.5f), new Vector3(3f, 0.02f, 6.6f), floor);
-            Sign(root, "CARGO HOLD\nitems left here are safe", new Vector3(-5.95f, 2.4f, -2.5f), new Vector3(0f, -90f, 0f), 0.035f, Warning);
-            Sign(root, Names.CorpUpper + " VALUES YOUR SACRIFICE", new Vector3(-5.95f, 3.4f, 3f), new Vector3(0f, -90f, 0f), 0.03f, Color.white);
-            Sign(root, Names.Ship.ToUpper() + "\nT&S CONTRACT VESSEL 7", new Vector3(0f, 4.9f, 8.45f), new Vector3(0f, 180f, 0f), 0.06f, Color.white);
-
-            BuildNoticeBoard(root, companyOrange);
-
-            DressShip(root, companyOrange);
-
-            PointLight(root, new Vector3(0f, 3.6f, -4f), new Color(1f, 0.85f, 0.65f), 12f, 4f);
-            PointLight(root, new Vector3(0f, 3.6f, 3.5f), new Color(1f, 0.85f, 0.65f), 12f, 3.5f);
-            PointLight(root, new Vector3(0f, 3.3f, 9.5f), new Color(1f, 0.8f, 0.5f), 10f, 1.5f); // Porch light.
-
-            var spawn = new GameObject("SpawnPoint").transform;
-            spawn.SetParent(root, false);
-            spawn.localPosition = new Vector3(2.5f, 0.1f, -1f);
-            spawn.localRotation = Quaternion.identity;
-
-            var ship = root.gameObject.AddComponent<Ship>();
-            ship.Door = door.transform;
-            ship.DoorClosedLocal = door.transform.localPosition;
-            ship.DoorOpenLocal = door.transform.localPosition + new Vector3(3.1f, 0f, 0f);
-            ship.Interior = new Bounds(ShipCenter + new Vector3(0f, 2f, 0f), new Vector3(12f, 4.2f, 16f));
-            ship.SpawnPoint = spawn;
-            return ship;
-        }
-
-        /// <summary>
-        /// The notice board on the inside of the front wall, facing you when you spawn: the whole loop in six lines.
-        /// Readable just by looking at it (zero inputs), so the start screen doesn't need instructions.
-        /// </summary>
-        private static void BuildNoticeBoard(Transform root, Color companyOrange)
-        {
-            const float x = -3.95f, y = 3.12f, z = 7.97f;
-            PropKit.Block(root, new Vector3(x, y, z), new Vector3(3.7f, 1.6f, 0.04f), new Color(0.16f, 0.2f, 0.25f));
-            PropKit.Block(root, new Vector3(x, y + 0.67f, z - 0.01f), new Vector3(3.7f, 0.26f, 0.04f), companyOrange);
-            Sign(root, Names.CorpUpper + "  ·  NEW HIRE ORIENTATION", new Vector3(x, y + 0.67f, z - 0.04f), Vector3.zero, 0.02f, new Color(0.1f, 0.06f, 0.03f));
-
-            const string y1 = "<color=#F2EB78>";
-            const string end = "</color>";
-            string body =
-                $"{y1}1  LAND{end}   hold E on the launch lever\n" +
-                $"{y1}2  HUNT{end}   hit the glowing weak points\n" +
-                $"{y1}3  HARVEST{end}   hold E on a carcass\n" +
-                $"{y1}4  SELL{end}   E at the intake chute\n" +
-                $"{y1}5  QUOTA{end}   pay it by day 3, or be ejected\n" +
-                $"{y1}6  LAUNCH{end}   04:00 sharp. We don't wait.";
-            TextMesh text = Sign(root, body, new Vector3(x - 1.7f, y - 0.04f, z - 0.04f), Vector3.zero, 0.021f, Color.white);
-            text.anchor = TextAnchor.MiddleLeft;
-            text.alignment = TextAlignment.Left;
-            text.lineSpacing = 1.05f;
-            Sign(root, "Night shifts earn HAZARD PAY: loot is worth 50% more.", new Vector3(x, y - 0.66f, z - 0.04f), Vector3.zero, 0.0165f,
-                new Color(0.55f, 0.85f, 1f));
-        }
-
-        /// <summary>Decoration for the ship, inside and out. Visual only, except the lockers and crates.</summary>
-        private static void DressShip(Transform root, Color companyOrange)
-        {
-            // Outside: hazard stripes around the door.
-            for (int i = 0; i < 6; i++)
-            {
-                Color c = i % 2 == 0 ? PropKit.HazardYellow : PropKit.Oil;
-                PropKit.Block(root, new Vector3(-1.62f, 0.25f + i * 0.5f, 8.43f), new Vector3(0.22f, 0.5f, 0.04f), c);
-                PropKit.Block(root, new Vector3(1.62f, 0.25f + i * 0.5f, 8.43f), new Vector3(0.22f, 0.5f, 0.04f), i % 2 == 0 ? PropKit.Oil : PropKit.HazardYellow);
-            }
-
-            // Outside: Tallow & Sons logo plates on the front, an orange band along the sides.
-            PropKit.Block(root, new Vector3(-3.95f, 2.2f, 8.43f), new Vector3(2.4f, 2.4f, 0.04f), companyOrange);
-            PropKit.Piece(root, LowPoly.Prism(16), new Vector3(-3.95f, 2.4f, 8.47f), new Vector3(1.5f, 0.03f, 1.5f), Color.white, new Vector3(90f, 0f, 0f));
-            Sign(root, "TALLOW\n& SONS", new Vector3(-3.95f, 2.4f, 8.5f), new Vector3(0f, 180f, 0f), 0.04f, companyOrange * 0.8f);
-            Sign(root, "CAUTION\nCREW MAY BE\nEJECTED", new Vector3(3.95f, 2.2f, 8.45f), new Vector3(0f, 180f, 0f), 0.03f, PropKit.HazardYellow);
-            PropKit.Block(root, new Vector3(-6.43f, 2.9f, 0f), new Vector3(0.04f, 0.4f, 16.8f), companyOrange);
-            PropKit.Block(root, new Vector3(6.43f, 2.9f, 0f), new Vector3(0.04f, 0.4f, 16.8f), companyOrange);
-
-            // Roof: antenna with a dish and a red beacon, and vents.
-            PropKit.Piece(root, LowPoly.Prism(6), new Vector3(4f, 5.7f, -5f), new Vector3(0.14f, 3f, 0.14f), PropKit.DarkSteel);
-            PropKit.Piece(root, LowPoly.Prism(12), new Vector3(4f, 6.5f, -4.6f), new Vector3(1.3f, 0.12f, 1.3f), PropKit.Steel, new Vector3(-55f, 0f, 0f));
-            PropKit.Block(root, new Vector3(4f, 7.25f, -5f), new Vector3(0.2f, 0.2f, 0.2f), new Color(1f, 0.15f, 0.1f), default, true);
-            PropKit.Block(root, new Vector3(-3f, 4.45f, -4f), new Vector3(1.2f, 0.5f, 1.2f), PropKit.DarkSteel);
-            PropKit.Block(root, new Vector3(-3f, 4.45f, 2f), new Vector3(1.2f, 0.5f, 1.2f), PropKit.DarkSteel);
-
-            // Inside: ceiling pipes.
-            Mesh pipe = LowPoly.Prism(8);
-            PropKit.Piece(root, pipe, new Vector3(-4.6f, 3.75f, 0f), new Vector3(0.28f, 16f, 0.28f), PropKit.Steel, new Vector3(90f, 0f, 0f));
-            PropKit.Piece(root, pipe, new Vector3(4.8f, 3.75f, 0f), new Vector3(0.22f, 16f, 0.22f), companyOrange * 0.8f, new Vector3(90f, 0f, 0f));
-            PropKit.Piece(root, pipe, new Vector3(4.4f, 3.8f, 0f), new Vector3(0.14f, 16f, 0.14f), PropKit.DarkSteel, new Vector3(90f, 0f, 0f));
-
-            // Inside: a row of crew lockers on the right wall (one solid block).
-            Transform lockers = PropKit.Root(root, "Lockers", new Vector3(5.72f, 0f, -3f));
-            for (int i = 0; i < 7; i++)
-            {
-                float z = -2.25f + i * 0.75f;
-                PropKit.Block(lockers, new Vector3(0f, 1f, z), new Vector3(0.55f, 2f, 0.72f), i % 3 == 0 ? PropKit.FadedTeal : PropKit.DarkSteel);
-                PropKit.Block(lockers, new Vector3(-0.28f, 1.55f, z), new Vector3(0.02f, 0.12f, 0.4f), PropKit.Oil);   // vents
-                PropKit.Block(lockers, new Vector3(-0.28f, 1.0f, z + 0.25f), new Vector3(0.03f, 0.25f, 0.05f), PropKit.Steel); // handle
-            }
-            PropKit.Solid(lockers, new Vector3(0f, 1f, 0f), new Vector3(0.55f, 2f, 5.25f));
-            Sign(root, "CREW LOCKERS", new Vector3(5.42f, 2.3f, -3f), new Vector3(0f, 90f, 0f), 0.025f, Color.white);
-
-            // Inside: spare crates by the star map; hazard stripes on the floor at the door.
-            PropKit.Crate(root, new Vector3(-5.35f, 0f, 3.2f), 0f, 1.1f, PropKit.Wood);
-            for (int i = 0; i < 6; i++)
-                PropKit.Block(root, new Vector3(-1.25f + i * 0.5f, 0.045f, 7.6f), new Vector3(0.5f, 0.01f, 0.4f),
-                    i % 2 == 0 ? PropKit.HazardYellow : PropKit.Oil);
         }
 
         private static PlayerRefs BuildPlayer(Ship ship)

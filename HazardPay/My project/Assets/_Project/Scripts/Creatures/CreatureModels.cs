@@ -100,6 +100,7 @@ namespace HazardPay.Creatures
 
         public static CreatureModel Build(CreatureData data, Transform root, Transform body, Vector3 size, CreatureLook look)
         {
+            using var hide = PropKit.Use(Surface.Organic);
             var rig = root.gameObject.AddComponent<CreatureRig>();
             rig.Body = body;
             var model = new CreatureModel { Rig = rig };

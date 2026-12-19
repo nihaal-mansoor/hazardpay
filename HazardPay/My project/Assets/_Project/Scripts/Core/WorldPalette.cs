@@ -62,27 +62,46 @@ namespace HazardPay.Core
             Color emission = m.HasProperty("_EmissionColor") ? m.GetColor("_EmissionColor") : Color.black;
             m.shader = target;
             if (emission.maxColorComponent > 0.001f) m.EnableKeyword("_EMISSION");
+            if (surfaces.TryGetValue(m, out Surface s)) ApplySurface(m, s);
         }
 
-        private Material textMaterial;
+        private readonly Dictionary<Material, Surface> surfaces = new Dictionary<Material, Surface>();
 
-        /// <summary>Material for 3D signs, kept in sync with the font's texture.</summary>
-        public Material TextMaterial(Font font)
+        /// <summary>Sets the toon shader's surface detail (texture, scale, strength) for a surface type.</summary>
+        private static void ApplySurface(Material m, Surface s)
+        {
+            if (!m.HasProperty("_DetailMap")) return;
+            TextureKit.Settings set = TextureKit.For(s);
+            m.SetTexture("_DetailMap", TextureKit.Get(s));
+            m.SetFloat("_DetailScale", set.Scale);
+            m.SetFloat("_DetailStrength", set.Strength);
+            m.SetFloat("_ObjectSpace", set.ObjectSpace ? 1f : 0f);
+        }
+
+        private Material textMaterial, screenTextMaterial;
+
+        /// <summary>Material for painted/printed text in the world (lit like everything else), kept in sync with the font's texture.</summary>
+        public Material TextMaterial(Font font) => TextMaterial(font, false);
+
+        /// <summary>Lit text, or glowing text for screens and clock faces.</summary>
+        public Material TextMaterial(Font font, bool screen)
         {
             if (worldText == null) return font.material;
-            if (textMaterial == null)
+            ref Material m = ref screen ? ref screenTextMaterial : ref textMaterial;
+            if (m == null)
             {
-                textMaterial = new Material(worldText) { mainTexture = font.material.mainTexture };
+                m = new Material(worldText) { mainTexture = font.material.mainTexture };
+                m.SetFloat("_Emissive", screen ? 1f : 0f);
+                Material made = m;
                 Font.textureRebuilt += rebuilt =>
                 {
-                    if (rebuilt == font && textMaterial != null) textMaterial.mainTexture = font.material.mainTexture;
+                    if (rebuilt == font && made != null) made.mainTexture = font.material.mainTexture;
                 };
             }
-            return textMaterial;
+            return m;
         }
-
         private static WorldPalette instance;
-        private readonly Dictionary<(Color, float), Material> cache = new Dictionary<(Color, float), Material>();
+        private readonly Dictionary<(Color, float, Surface), Material> cache = new Dictionary<(Color, float, Surface), Material>();
 
         public static WorldPalette Instance
         {
@@ -101,16 +120,21 @@ namespace HazardPay.Core
             Color c = original.HasProperty("_BaseColor") ? original.GetColor("_BaseColor") : Color.white;
             c = Color.Lerp(c, new Color(1f, 0.85f, 0.5f), 0.25f); // a warm tint, keeps the object's own colour
             c.a = 1f;
-            return Get(c, true, 0.55f);
+            return Get(c, true, 0.55f, surfaces.TryGetValue(original, out Surface s) ? s : Surface.Clean);
         }
 
         public Material Get(Color colour, bool emissive = false) => Get(colour, emissive, 2.2f);
 
-        /// <summary>A material in this colour. glowStrength is only used when emissive (0 = no glow).</summary>
-        public Material Get(Color colour, bool emissive, float glowStrength)
+        /// <summary>A matte material in this colour with a surface texture (metal panels, rock, hide...).</summary>
+        public Material Get(Color colour, Surface surface) => Get(colour, false, 0f, surface);
+
+        /// <summary>A material in this colour. glowStrength is only used when emissive (0 = no glow).
+        /// Glowing materials are clean (no surface detail) unless a surface is given.</summary>
+        public Material Get(Color colour, bool emissive, float glowStrength, Surface? surface = null)
         {
             float key = emissive ? glowStrength : 0f;
-            if (cache.TryGetValue((colour, key), out Material cached) && cached != null) return cached;
+            Surface s = surface ?? (emissive ? Surface.Clean : Surface.Grime);
+            if (cache.TryGetValue((colour, key, s), out Material cached) && cached != null) return cached;
 
             Material source = emissive && glow != null ? glow : baseLit;
             Material m = source != null ? new Material(source) : new Material(Shader.Find("Universal Render Pipeline/Lit"));
@@ -129,8 +153,10 @@ namespace HazardPay.Core
                 m.SetColor("_EmissionColor", Color.black);
             }
 
+            surfaces[m] = s;
             ApplyShader(m);
-            cache[(colour, key)] = m;
+            ApplySurface(m, s);
+            cache[(colour, key, s)] = m;
             return m;
         }
     }

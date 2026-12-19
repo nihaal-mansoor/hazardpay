@@ -1037,7 +1037,7 @@ namespace HazardPay.Creatures
                 if (renderers[i] == null) continue;
                 Material m = originalMaterials[i];
                 Color c = m.HasProperty("_BaseColor") ? m.GetColor("_BaseColor") : m.color;
-                renderers[i].sharedMaterial = WorldPalette.Instance.Get(c * (IsRare ? 0.85f : 0.6f), IsRare);
+                renderers[i].sharedMaterial = WorldPalette.Instance.Get(c * (IsRare ? 0.85f : 0.6f), IsRare, 2.2f, Surface.Organic);
             }
 
             string name = (IsRare ? "Gilded " : "") + Data.displayName;

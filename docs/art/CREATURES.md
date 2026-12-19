@@ -68,3 +68,9 @@
 | Floodlight towers | Light pools at night, navigation |
 | Hazard signs and barriers | Corporate warnings in a place nobody follows them |
 | Cable spools, drills, fuel tanks | Industrial clutter |
+
+## The ship: Due Diligence
+*"A Tallow & Sons contract hauler: cheap, sturdy, and older than the contract."*
+- **Outside:** a boxy hull with a raised roof spine and chamfered edges, a cockpit brow with four window panes over the door, stub wings with red and green running lights, two engine pods at the back with dull orange nozzles, hydraulic landing legs with foot pads, an orange company band, the name painted on both sides, a Tallow & Sons logo plate and a CAUTION plate by the door.
+- **Inside:** wall ribs and ceiling beams, two warm ceiling lights, a dark centre walkway with grate seams, the stations (Quota Board screen, Requisitions console with keyboard and screen, Intake Chute hopper, Launch Lever, Nav Table hologram, Shift Clock), a painted CARGO HOLD stencil, a cargo net, fold-up jump seats, crew lockers, a company poster, the notice board as a pinned sheet.
+- Collision is unchanged from the prototype box, so the no-stuck rules and station positions still hold.
