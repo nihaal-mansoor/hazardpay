@@ -192,7 +192,10 @@ namespace HazardPay.EditorTools
         /// </summary>
         public static string StuckScan(string samples)
         {
-            int count = string.IsNullOrEmpty(samples) ? 400 : int.Parse(samples);
+            // "N" scans the planet; "N interior" scans inside Rendering Plant 3.
+            string[] args = (samples ?? "").Split(' ');
+            int count = string.IsNullOrEmpty(args[0]) ? 400 : int.Parse(args[0]);
+            bool interior = args.Length > 1 && args[1] == "interior";
             var p = GM.Player;
             var cc = p.GetComponent<CharacterController>();
             var mv = p.Movement;
@@ -208,8 +211,9 @@ namespace HazardPay.EditorTools
 
             for (int i = 0; i < count; i++)
             {
-                float half = WorldBuilder.MapHalfSize - 6f;
+                float half = interior ? 22f : WorldBuilder.MapHalfSize - 6f;
                 var guess = new Vector3((float)(rng.NextDouble() * 2 - 1) * half, 0f, (float)(rng.NextDouble() * 2 - 1) * half);
+                if (interior) guess += WorldBuilder.InteriorSite.Centre;
                 if (!UnityEngine.AI.NavMesh.SamplePosition(guess, out UnityEngine.AI.NavMeshHit nav, 2f, UnityEngine.AI.NavMesh.AllAreas)) continue;
                 if (GM.Ship.Contains(nav.position)) continue;
                 float angle = (float)(rng.NextDouble() * Mathf.PI * 2);
@@ -293,6 +297,8 @@ namespace HazardPay.EditorTools
                 "starmap" => Object.FindAnyObjectByType<StarMap>(),
                 "terminal" => Object.FindAnyObjectByType<Terminal>(),
                 "clock" => Object.FindAnyObjectByType<ShiftClock>(),
+                "plant" => GameObject.Find("PlantDoor")?.GetComponent<PlantDoor>(),
+                "exit" => GameObject.Find("ExitDoor")?.GetComponent<PlantDoor>(),
                 _ => null
             };
             if (target == null) return "error: no such station: " + which;
@@ -477,6 +483,20 @@ namespace HazardPay.EditorTools
             var item = what switch { "coil" => Content.CopperCoil, "blackbox" => Content.BlackBox, _ => Content.Carapace };
             GM.Player.Inventory.TryAddToBag(item, 1, item.sellValue, out string reason);
             return reason ?? Status();
+        }
+
+        /// <summary>Teleports into the first interior room of a type (Lobby, Storage, Office, VatHall, Conveyor, Pipes, Nest), looking across it.</summary>
+        public static string GoToRoom(string type)
+        {
+            foreach (Transform t in Object.FindObjectsByType<Transform>())
+            {
+                if (!t.name.StartsWith("Room_") || !t.name.EndsWith("_" + type)) continue;
+                Vector3 p = t.position + new Vector3(-4.5f, 0.1f, -4.5f);
+                TeleportTo($"{p.x.ToString(CultureInfo.InvariantCulture)},{p.y.ToString(CultureInfo.InvariantCulture)},{p.z.ToString(CultureInfo.InvariantCulture)}");
+                LookAt($"{(t.position.x + 2f).ToString(CultureInfo.InvariantCulture)},1.2,{(t.position.z + 2f).ToString(CultureInfo.InvariantCulture)}");
+                return "in " + t.name;
+            }
+            return "error: no room " + type;
         }
 
         /// <summary>Selects a hotbar slot (1-4), like pressing the number key.</summary>

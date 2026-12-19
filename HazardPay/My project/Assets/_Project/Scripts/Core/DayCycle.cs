@@ -175,6 +175,18 @@ namespace HazardPay.Core
             float fog = Mathf.Lerp(a.FogDensity, b.FogDensity, k);
             Color fogColour = Color.Lerp(a.FogColour, b.FogColour, k);
 
+            // Indoors (inside Rendering Plant 3, far east of the map): no sun, little ambient, a dark haze.
+            // The rooms' own lamps (and your helmet lamp) do the lighting.
+            GameManager gm = GameManager.Instance;
+            bool indoors = gm != null && gm.Player != null && gm.Player.transform.position.x > WorldBuilder.InteriorOrigin.x - 20f;
+            if (indoors)
+            {
+                intensity = 0f;
+                ambient = Mathf.Min(ambient, 0.07f) + 0.04f;
+                fog = 0.035f;
+                fogColour = new Color(0.05f, 0.05f, 0.045f);
+            }
+
             if (Sun != null)
             {
                 Sun.transform.rotation = Quaternion.Euler(Mathf.Max(pitch, 2f), -40f, 0f);

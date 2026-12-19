@@ -384,6 +384,8 @@ namespace HazardPay.UI
                 return list;
             }
 
+            if (Sites.At(p.transform.position) == WorldBuilder.InteriorSite)
+                list.Add(("Find your way back to the <color=#62B032>EXIT</color> in the lobby", false));
             int carried = p.Inventory.SellableValue;
             if (carried > 0) list.Add(($"Sell your loot at the <color={UiKit.Tag(UiKit.Yellow)}>Intake Chute</color> ({Names.Scrip(carried)})", false));
             else list.Add(("Hunt creatures and harvest them", false));

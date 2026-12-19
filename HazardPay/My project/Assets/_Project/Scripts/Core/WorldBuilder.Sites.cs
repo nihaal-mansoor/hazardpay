@@ -29,6 +29,7 @@ namespace HazardPay.Core
             BuildWreckSite(rng);
             BuildRenderingPlant(rng);
             BuildRibcage(rng);
+            RegisterInteriorSite();
 
             Sites.Add("Burrow Crater", "Bring a Brood Lure, after dark", PadCenter, 13f);
 
@@ -298,7 +299,8 @@ namespace HazardPay.Core
             }
             Paint(root, "RENDERING PLANT 3", new Vector3(0f, 6.6f, -2.03f), Vector3.zero, 9f, 1.0f, Color.white * 0.85f);
             Paint(root, Names.CorpUpper, new Vector3(0f, 8f, -2.13f), Vector3.zero, 8f, 0.5f, new Color(0.1f, 0.05f, 0.02f));
-            SignPlate(root, "SEALED BY ORDER OF\n" + Names.CorpUpper, new Vector3(0f, 3.2f, -2.16f), Vector3.zero, 2.2f, 0.7f, new Color(0.85f, 0.82f, 0.75f), new Color(0.7f, 0.12f, 0.08f));
+            SignPlate(root, "STAFF ENTRANCE\nALL VISITORS ARE STAFF", new Vector3(0f, 4.6f, -2.16f), Vector3.zero, 2.6f, 0.6f, new Color(0.85f, 0.82f, 0.75f), new Color(0.7f, 0.12f, 0.08f));
+            BuildPlantDoor(root);
 
             // Chimneys with white strobes: the tallest landmark on Dross.
             PropKit.Piece(root, LowPoly.Prism(10), new Vector3(6f, 20f, 9f), new Vector3(2.4f, 20f, 2.4f), DarkSteel);

@@ -95,3 +95,11 @@ One random condition per day changes the risk: **Dust storm** (short sight lines
 - **Pipe Lurker (listens):** it wakes to footsteps: 2.2 m crouching, 3 m standing still, 7 m walking, 12 m sprinting. Gunshots within about 24 m wake it too.
 - **Siphon (thief):** see docs/art/CREATURES.md.
 - **Salvage:** each landing, the sites get fresh salvage on the ground: Copper Coils and Gauge Clusters (Container Yard), Gauge Clusters and Battery Packs (Rust Quarry), the Flight Recorder (90 scrip) and Battery Packs (the Wreck), Copper Coils (Pipe Field), Tallow Bricks (Rendering Plant). Loot now has shapes (shells, blobs, canisters, coils, banded bricks).
+
+## 8. Step 3 built: inside Rendering Plant 3 (2026-12-19)
+- **Getting in:** the plant's front door (STAFF ENTRANCE). Tap E to go in; the EXIT door in the lobby takes you back out. If you're still inside at 04:00, the ship leaves without you.
+- **Layout:** a 4 x 4 grid of 12 m rooms, rebuilt every landing as a random maze with a few extra openings. Hazard-striped doorways, with yellow floor lines through them.
+- **Rooms:** Lobby (exit, company welcome sign), Storage (shelves and crates; salvage), Office (desks, lockers, posters), Vat Hall (a rendering vat, a glowing tallow spill; Lurkers lurk), Conveyor (a belt carrying tallow bricks), Pipe room (big pipes along the walls), and the **Nest**: the deepest room, red-lit, Scuttler eggs, and the **Rendering Ledger** (120 scrip).
+- **Dark:** no sun and little ambient light inside. Each room has a lamp (some flicker), so the Helmet Lamp is worth buying.
+- **Residents:** day: a Scuttler pack, a Siphon, a Rustback. Night: 3 Lurkers waiting in vat halls and pipe rooms, a hunting pack and 2 more Scuttlers. Salvage: coils, gauges, batteries, tallow bricks.
+- StuckScan inside (`StuckScan "1500 interior"`): 0 level snags. Test commands: `UseStation plant|exit`, `GoToRoom <type>`.

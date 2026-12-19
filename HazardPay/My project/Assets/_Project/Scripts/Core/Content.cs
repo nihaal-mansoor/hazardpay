@@ -14,7 +14,7 @@ namespace HazardPay.Core
         public static ItemData Carapace, GildedCarapace, RustbackShell, GildedShell, LurkerGland, GildedGland;
         public static ItemData BossTrophy, PistolRounds, Medkit, BossLure;
         /// <summary>Salvage: loot that isn't a carcass, lying around the sites (and stolen back from Siphons).</summary>
-        public static ItemData CopperCoil, BatteryPack, GaugeCluster, BlackBox, TallowBrick, SiphonPouch;
+        public static ItemData CopperCoil, BatteryPack, GaugeCluster, BlackBox, TallowBrick, SiphonPouch, PlantLedger;
         public static WeaponData Knife, Pistol, Smg, Sniper, Rifle;
 
         /// <summary>The weapon ladder, one per planet. Only the first two are usable so far; the rest show in the store as previews.</summary>
@@ -83,6 +83,8 @@ namespace HazardPay.Core
             BatteryPack.shape = ItemShape.Cylinder;
             BlackBox.shape = TallowBrick.shape = ItemShape.Brick;
             SiphonPouch.shape = ItemShape.Blob;
+            PlantLedger = Item("Rendering Ledger", 120, 1f, 1, 1, ItemKind.Loot, new Color(0.6f, 0.16f, 0.1f), true);
+            PlantLedger.shape = ItemShape.Brick;
 
             Knife = ScriptableObject.CreateInstance<WeaponData>();
             Knife.displayName = "Severance";

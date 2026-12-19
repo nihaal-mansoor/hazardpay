@@ -105,6 +105,7 @@ namespace HazardPay.Core
             Player.Health.RestoreFull();
             Ship.SetDoorOpen(true);
             DayCycle.StartDay();
+            WorldBuilder.RebuildInterior((Cycle - 1) * DaysPerCycle + Day); // a new layout inside the plant every landing
             Spawner.BeginDay();
             Hud.Toast($"Landed on {Names.Planet1}. Day {Day} of {DaysPerCycle}.", 5f);
         }
