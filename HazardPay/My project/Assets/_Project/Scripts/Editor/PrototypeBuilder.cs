@@ -68,9 +68,9 @@ namespace HazardPay.EditorTools
             palette.glow = glow;
             palette.worldText = GetOrCreateTextMaterial();
             palette.toonShader = Shader.Find("HazardPay/Toon");
-            palette.hudFont = AssetDatabase.LoadAssetAtPath<Font>("Assets/_Project/UI/Fonts/Rajdhani-SemiBold.ttf");
-            palette.hudFontBold = AssetDatabase.LoadAssetAtPath<Font>("Assets/_Project/UI/Fonts/Rajdhani-Bold.ttf");
-            palette.monoFont = AssetDatabase.LoadAssetAtPath<Font>("Assets/_Project/UI/Fonts/ShareTechMono-Regular.ttf");
+            palette.hudFont = AssetDatabase.LoadAssetAtPath<Font>("Assets/_Project/UI/Fonts/ChakraPetch-Medium.ttf");
+            palette.hudFontSemiBold = AssetDatabase.LoadAssetAtPath<Font>("Assets/_Project/UI/Fonts/ChakraPetch-SemiBold.ttf");
+            palette.hudFontBold = AssetDatabase.LoadAssetAtPath<Font>("Assets/_Project/UI/Fonts/ChakraPetch-Bold.ttf");
             palette.outlineFeatures = EnsureOutlineFeatures();
             game.AddComponent<GameManager>();
             game.AddComponent<Hud>();

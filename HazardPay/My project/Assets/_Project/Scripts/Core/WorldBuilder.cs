@@ -86,7 +86,7 @@ namespace HazardPay.Core
             go.transform.localPosition = localPos;
             go.transform.localRotation = Quaternion.Euler(euler);
             var tm = go.AddComponent<TextMesh>();
-            tm.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            tm.font = pal.hudFontBold != null ? pal.hudFontBold : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             tm.text = text;
             tm.fontSize = 64;
             tm.characterSize = size;
@@ -436,18 +436,18 @@ namespace HazardPay.Core
             Color companyOrange = new Color(0.95f, 0.45f, 0.1f);
             Color screenGreen = new Color(0.3f, 1f, 0.5f);
 
-            // Contract monitor (back wall): quota, days, credits, what to do next. Zero inputs.
+            // Quota board (back wall): quota, days, scrip, what to do next. Zero inputs.
             Box(root, "MonitorPanel", new Vector3(0f, 3.0f, -7.97f), new Vector3(4.8f, 1.5f, 0.05f), new Color(0.03f, 0.06f, 0.04f));
             TextMesh monitorText = Sign(root, "", new Vector3(0f, 3.0f, -7.93f), new Vector3(0f, 180f, 0f), 0.028f, screenGreen);
             root.gameObject.AddComponent<ContractMonitor>().Screen = monitorText;
 
-            // Terminal = the Company store: E opens it, one click (or number key) buys.
+            // Terminal = the store (Requisitions): E opens it, one click (or number key) buys.
             Transform station = Group("TerminalStation", root);
             station.localPosition = new Vector3(0f, 0f, -7.3f);
             Box(station, "Desk", new Vector3(0f, 0.55f, 0f), new Vector3(2.4f, 1.1f, 0.9f), DarkSteel);
             Box(station, "Screen", new Vector3(0f, 1.55f, -0.3f), new Vector3(1.7f, 1f, 0.08f), new Color(0.1f, 0.9f, 0.4f), default, true);
             station.gameObject.AddComponent<Terminal>();
-            Sign(root, "COMPANY STORE", new Vector3(0f, 2.15f, -7.75f), new Vector3(0f, 180f, 0f), 0.025f, companyOrange);
+            Sign(root, Names.StoreUpper, new Vector3(0f, 2.15f, -7.75f), new Vector3(0f, 180f, 0f), 0.025f, companyOrange);
 
             // Deposit chute (back left, next to the cargo hold): E sells everything.
             Transform chute = Group("DepositChute", root);
@@ -455,7 +455,7 @@ namespace HazardPay.Core
             Box(chute, "Body", new Vector3(0f, 0.7f, 0f), new Vector3(2f, 1.4f, 1.1f), companyOrange);
             Box(chute, "Slot", new Vector3(0f, 1.15f, 0.56f), new Vector3(1.4f, 0.18f, 0.04f), new Color(1f, 0.8f, 0.2f), default, true);
             chute.gameObject.AddComponent<DepositChute>();
-            Sign(chute, "DEPOSIT CHUTE\nE: SELL ALL", new Vector3(0f, 1.95f, 0.5f), new Vector3(0f, 180f, 0f), 0.03f, Color.white);
+            Sign(chute, "INTAKE CHUTE\nE: SELL ALL", new Vector3(0f, 1.95f, 0.5f), new Vector3(0f, 180f, 0f), 0.03f, Color.white);
 
             // Launch lever (front right, by the door): hold E to land or launch.
             Transform lever = Group("LaunchLever", root);
@@ -481,14 +481,16 @@ namespace HazardPay.Core
             planet.transform.localScale = Vector3.one * 0.6f;
             planet.GetComponent<Renderer>().sharedMaterial = pal.Get(new Color(0.3f, 0.8f, 1f), true);
             map.gameObject.AddComponent<StarMap>().Hologram = planet.transform;
-            Sign(map, "STAR MAP", new Vector3(0f, 2.1f, -0.4f), Vector3.zero, 0.025f, Color.white);
+            Sign(map, "NAV TABLE", new Vector3(0f, 2.1f, -0.4f), Vector3.zero, 0.025f, Color.white);
 
             // Cargo hold marking.
             Box(root, "CargoFrame", new Vector3(-3.9f, 0.045f, -2.5f), new Vector3(3.4f, 0.02f, 7f), Warning);
             Box(root, "CargoInner", new Vector3(-3.9f, 0.05f, -2.5f), new Vector3(3f, 0.02f, 6.6f), floor);
             Sign(root, "CARGO HOLD\nitems left here are safe", new Vector3(-5.95f, 2.4f, -2.5f), new Vector3(0f, -90f, 0f), 0.035f, Warning);
-            Sign(root, "THE COMPANY VALUES YOUR SACRIFICE", new Vector3(-5.95f, 3.4f, 3f), new Vector3(0f, -90f, 0f), 0.03f, Color.white);
-            Sign(root, "HAZARD PAY\nCONTRACT VESSEL 7", new Vector3(0f, 4.9f, 8.45f), new Vector3(0f, 180f, 0f), 0.06f, Color.white);
+            Sign(root, Names.CorpUpper + " VALUES YOUR SACRIFICE", new Vector3(-5.95f, 3.4f, 3f), new Vector3(0f, -90f, 0f), 0.03f, Color.white);
+            Sign(root, Names.Ship.ToUpper() + "\nT&S CONTRACT VESSEL 7", new Vector3(0f, 4.9f, 8.45f), new Vector3(0f, 180f, 0f), 0.06f, Color.white);
+
+            BuildNoticeBoard(root, companyOrange);
 
             DressShip(root, companyOrange);
 
@@ -510,6 +512,34 @@ namespace HazardPay.Core
             return ship;
         }
 
+        /// <summary>
+        /// The notice board on the inside of the front wall, facing you when you spawn: the whole loop in six lines.
+        /// Readable just by looking at it (zero inputs), so the start screen doesn't need instructions.
+        /// </summary>
+        private static void BuildNoticeBoard(Transform root, Color companyOrange)
+        {
+            const float x = -3.95f, y = 3.12f, z = 7.97f;
+            PropKit.Block(root, new Vector3(x, y, z), new Vector3(3.7f, 1.6f, 0.04f), new Color(0.16f, 0.2f, 0.25f));
+            PropKit.Block(root, new Vector3(x, y + 0.67f, z - 0.01f), new Vector3(3.7f, 0.26f, 0.04f), companyOrange);
+            Sign(root, Names.CorpUpper + "  ·  NEW HIRE ORIENTATION", new Vector3(x, y + 0.67f, z - 0.04f), Vector3.zero, 0.02f, new Color(0.1f, 0.06f, 0.03f));
+
+            const string y1 = "<color=#F2EB78>";
+            const string end = "</color>";
+            string body =
+                $"{y1}1  LAND{end}   hold E on the launch lever\n" +
+                $"{y1}2  HUNT{end}   hit the glowing weak points\n" +
+                $"{y1}3  HARVEST{end}   hold E on a carcass\n" +
+                $"{y1}4  SELL{end}   E at the intake chute\n" +
+                $"{y1}5  QUOTA{end}   pay it by day 3, or be ejected\n" +
+                $"{y1}6  LAUNCH{end}   04:00 sharp. We don't wait.";
+            TextMesh text = Sign(root, body, new Vector3(x - 1.7f, y - 0.04f, z - 0.04f), Vector3.zero, 0.021f, Color.white);
+            text.anchor = TextAnchor.MiddleLeft;
+            text.alignment = TextAlignment.Left;
+            text.lineSpacing = 1.05f;
+            Sign(root, "Night shifts earn HAZARD PAY: loot is worth 50% more.", new Vector3(x, y - 0.66f, z - 0.04f), Vector3.zero, 0.0165f,
+                new Color(0.55f, 0.85f, 1f));
+        }
+
         /// <summary>Decoration for the ship, inside and out. Visual only, except the lockers and crates.</summary>
         private static void DressShip(Transform root, Color companyOrange)
         {
@@ -521,10 +551,10 @@ namespace HazardPay.Core
                 PropKit.Block(root, new Vector3(1.62f, 0.25f + i * 0.5f, 8.43f), new Vector3(0.22f, 0.5f, 0.04f), i % 2 == 0 ? PropKit.Oil : PropKit.HazardYellow);
             }
 
-            // Outside: Company logo plates on the front, an orange band along the sides.
+            // Outside: Tallow & Sons logo plates on the front, an orange band along the sides.
             PropKit.Block(root, new Vector3(-3.95f, 2.2f, 8.43f), new Vector3(2.4f, 2.4f, 0.04f), companyOrange);
             PropKit.Piece(root, LowPoly.Prism(16), new Vector3(-3.95f, 2.4f, 8.47f), new Vector3(1.5f, 0.03f, 1.5f), Color.white, new Vector3(90f, 0f, 0f));
-            Sign(root, "THE\nCOMPANY", new Vector3(-3.95f, 2.4f, 8.5f), new Vector3(0f, 180f, 0f), 0.04f, companyOrange * 0.8f);
+            Sign(root, "TALLOW\n& SONS", new Vector3(-3.95f, 2.4f, 8.5f), new Vector3(0f, 180f, 0f), 0.04f, companyOrange * 0.8f);
             Sign(root, "CAUTION\nCREW MAY BE\nEJECTED", new Vector3(3.95f, 2.2f, 8.45f), new Vector3(0f, 180f, 0f), 0.03f, PropKit.HazardYellow);
             PropKit.Block(root, new Vector3(-6.43f, 2.9f, 0f), new Vector3(0.04f, 0.4f, 16.8f), companyOrange);
             PropKit.Block(root, new Vector3(6.43f, 2.9f, 0f), new Vector3(0.04f, 0.4f, 16.8f), companyOrange);

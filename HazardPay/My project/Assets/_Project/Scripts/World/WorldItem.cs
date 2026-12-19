@@ -93,10 +93,10 @@ namespace HazardPay.World
 
         public override bool Interact(PlayerRefs player) => player.Inventory.TryPickup(this);
 
-        /// <summary>"12 cr · 1.0 kg · 1 slot"</summary>
+        /// <summary>"12 scrip · 1.0 kg · 1 slot"</summary>
         public static string ItemDetails(ItemData item, int count, int value)
         {
-            string worth = item.IsSellable ? $"{value} cr · " : "";
+            string worth = item.IsSellable ? $"{Names.Scrip(value)} · " : "";
             string space = item.twoHanded ? "both hands" : item.size == 1 ? "1 slot" : $"{item.size} slots";
             return $"{worth}{item.weight * count:0.0} kg · {space}";
         }

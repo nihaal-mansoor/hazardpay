@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace HazardPay.World
 {
-    /// <summary>Place a Boss Lure here at night to summon the Burrow Mother.</summary>
+    /// <summary>Place a Brood Lure here at night to summon the Burrow Mother.</summary>
     public class SummoningPad : Interactable
     {
         public Transform BossSpawnPoint;
@@ -15,11 +15,11 @@ namespace HazardPay.World
         public override InteractionInfo Describe(PlayerRefs player)
         {
             GameManager gm = GameManager.Instance;
-            var info = new InteractionInfo { Title = "Summoning site", Action = "Hold E: Place the Boss Lure", Allowed = false, HoldSeconds = 1f };
+            var info = new InteractionInfo { Title = "Standing stones", Action = "Hold E: Place the Brood Lure", Allowed = false, HoldSeconds = 1f };
 
             if (gm.BossDefeated) info.Reason = "The Burrow Mother is dead";
             else if (summoning || gm.ActiveBoss != null) info.Reason = "She's already here. Fight!";
-            else if (player.Inventory.CountItem(Content.BossLure) == 0) info.Reason = "Needs a Boss Lure (buy one at the terminal)";
+            else if (player.Inventory.CountItem(Content.BossLure) == 0) info.Reason = $"Needs a Brood Lure (buy one at {Names.Store})";
             else if (!gm.DayCycle.IsNight) info.Reason = "The lure only works at night";
             else info.Allowed = true;
 

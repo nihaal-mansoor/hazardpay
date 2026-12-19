@@ -390,6 +390,35 @@ namespace HazardPay.EditorTools
             return $"looking at {target} (pitch {pitch:0})";
         }
 
+        /// <summary>Opens a screen for screenshots: bag, pause, settings[:tab], gameover, victory, none.</summary>
+        public static string ShowScreen(string which)
+        {
+            UIState.TerminalOpen = false;
+            UIState.BagOpen = false;
+            var hud = HazardPay.UI.Hud.Instance;
+            hud.ShowSettings = false;
+            if (UIState.Paused) hud.TogglePause();
+            string[] parts = which.Split(':');
+            switch (parts[0])
+            {
+                case "bag": UIState.BagOpen = true; break;
+                case "pause": hud.TogglePause(); break;
+                case "settings":
+                    hud.ShowSettings = true;
+                    if (parts.Length > 1)
+                        typeof(HazardPay.UI.Menus).GetField("tab", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)?
+                            .SetValue(null, System.Enum.ToObject(typeof(HazardPay.UI.Menus).GetNestedType("Tab", System.Reflection.BindingFlags.NonPublic), int.Parse(parts[1])));
+                    break;
+                case "gameover":
+                case "victory":
+                    typeof(GameManager).GetProperty("State").SetValue(GM, parts[0] == "gameover" ? RunState.GameOver : RunState.Victory);
+                    typeof(GameManager).GetProperty("GameOverReason").SetValue(GM, $"Quota missed: {GM.QuotaPaid} / {GM.Quota} scrip paid.");
+                    UIState.OverlayOpen = true;
+                    break;
+            }
+            return "ok: " + which;
+        }
+
         public static string TeleportTo(string xyz)
         {
             var cc = GM.Player.GetComponent<CharacterController>();

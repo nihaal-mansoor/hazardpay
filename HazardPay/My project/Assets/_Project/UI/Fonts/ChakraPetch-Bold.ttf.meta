@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: b9b907243a6515447aac3feae5e13c25
+guid: 9b1032f1675155e43b23f75ca949ec05
 TrueTypeFontImporter:
   externalObjects: {}
   serializedVersion: 4
@@ -9,7 +9,7 @@ TrueTypeFontImporter:
   characterPadding: 1
   includeFontData: 1
   fontNames:
-  - Share Tech Mono
+  - Chakra Petch
   fallbackFontReferences: []
   customCharacters: 
   fontRenderingMode: 0

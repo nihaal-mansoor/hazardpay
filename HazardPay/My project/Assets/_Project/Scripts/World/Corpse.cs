@@ -86,7 +86,7 @@ namespace HazardPay.World
             }
 
             Sfx.Play2D(Sfx.Pickup);
-            Hud.Toast($"+ {loot.displayName}{(count > 1 ? " x" + count : "")}  ({value} cr)", 2f);
+            Hud.Toast($"Harvested <color=#{(loot.glows && loot.sellValue >= 100 ? "FFC640" : "74A9EC")}>{loot.displayName}</color>{(count > 1 ? " x" + count : "")}  <color=#F2EB78>{Names.Scrip(value)}</color>", 3f);
             Destroy(gameObject);
             return true;
         }

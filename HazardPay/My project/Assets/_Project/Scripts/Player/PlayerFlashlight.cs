@@ -39,7 +39,7 @@ namespace HazardPay.Player
             if (!gm.HasFlashlight)
             {
                 Sfx.Play2D(Sfx.Deny);
-                Hud.Toast($"No flashlight. Buy one at the terminal ({Content.FlashlightPrice} cr).", 3f);
+                Hud.Toast($"No helmet lamp. Buy one at {Names.Store} ({Names.Scrip(Content.FlashlightPrice)}).", 3f);
                 return;
             }
 

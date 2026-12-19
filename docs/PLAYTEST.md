@@ -19,10 +19,11 @@
 | Station | Where | What E does |
 | --- | --- | --- |
 | Launch lever | By the door, right | Hold E: land (in orbit) or launch early (on the planet) |
-| Deposit chute | Back wall, left | E: sell everything you carry + everything in the cargo hold |
-| Company store (terminal) | Back wall, centre | E: open. Click an item or press its number to buy. Walk away to close. |
-| Contract monitor | Back wall, top | Nothing to press: quota, day, credits, what to do next |
-| Star map | By the door, left | Hold E: travel to Fungal Swamp (after the boss) |
+| Intake Chute | Back wall, left | E: sell everything you carry + everything in the cargo hold |
+| Requisitions (store terminal) | Back wall, centre | E: open. Click an item or press its number to buy. Walk away to close. |
+| Quota Board | Back wall, top | Nothing to press: quota, day, scrip, what to do next |
+| Nav Table | By the door, left | Hold E: travel to Sallow Mire (after the boss) |
+| Notice Board | Front wall, left of the door | Nothing to press: the whole loop in six lines |
 
 Every task's inputs and time are logged to `%USERPROFILE%\AppData\LocalLow\DefaultCompany\Hazard Pay\PlaytestLogs\`, so after you play I can report how many presses each task really took.
 

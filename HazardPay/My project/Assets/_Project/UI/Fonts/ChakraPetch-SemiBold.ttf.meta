@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: aea529bdd70c4a04cb317082f23d4a8c
+guid: a0734c28a367deb40a3376d12cc82441
 TrueTypeFontImporter:
   externalObjects: {}
   serializedVersion: 4
@@ -9,7 +9,7 @@ TrueTypeFontImporter:
   characterPadding: 1
   includeFontData: 1
   fontNames:
-  - Rajdhani
+  - Chakra Petch
   fallbackFontReferences: []
   customCharacters: 
   fontRenderingMode: 0

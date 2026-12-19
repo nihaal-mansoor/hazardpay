@@ -1,15 +1,16 @@
+using HazardPay.Core;
 using HazardPay.Player;
 using HazardPay.UI;
 
 namespace HazardPay.World
 {
-    /// <summary>The ship's Company terminal: selling, shop, contract and navigation.</summary>
+    /// <summary>The ship's terminal: the store (Requisitions).</summary>
     public class Terminal : Interactable
     {
         public override InteractionInfo Describe(PlayerRefs player) => new InteractionInfo
         {
-            Title = "Company store",
-            Details = "Weapons, ammo, medkits, bags, gear",
+            Title = Names.Store,
+            Details = "Weapons, ammo, patch kits, bags, gear",
             Action = "E: Open the store",
             Allowed = true
         };

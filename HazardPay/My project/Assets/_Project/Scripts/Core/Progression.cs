@@ -37,11 +37,13 @@ namespace HazardPay.Core
 
         public static string Rank(int level)
         {
-            if (level >= 12) return "Company Asset";
-            if (level >= 8) return "Hazard Specialist";
-            if (level >= 5) return "Senior Hunter";
-            if (level >= 3) return "Field Hunter";
-            return "Temp Contractor";
+            // The corporate ladder: the joke is that the titles get grander while the job stays the same.
+            if (level >= 20) return "Regional Asset";
+            if (level >= 12) return "Hazard Partner";
+            if (level >= 8) return "Senior Associate";
+            if (level >= 5) return "Associate";
+            if (level >= 3) return "Contractor";
+            return "Temp";
         }
     }
 }

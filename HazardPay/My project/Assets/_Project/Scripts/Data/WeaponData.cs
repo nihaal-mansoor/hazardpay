@@ -10,6 +10,12 @@ namespace HazardPay.Data
     {
         [Header("Identity")]
         public string displayName = "New Weapon";
+        [Tooltip("What kind of weapon it is, e.g. \"Sidearm\".")]
+        public string typeName = "Weapon";
+        [Tooltip("One short line for the store and the bag.")]
+        public string blurb = "";
+        [Tooltip("Which planet's store first sells it (1 = the first planet).")]
+        [Min(1)] public int planet = 1;
         public Sprite icon;
         public GameObject viewModelPrefab;
 

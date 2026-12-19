@@ -15,10 +15,10 @@ namespace HazardPay.Core
         public Material worldText;
         [Tooltip("HazardPay/Toon shader, used by the toon art styles.")]
         public Shader toonShader;
-        [Header("UI fonts")]
+        [Header("UI fonts (Chakra Petch)")]
         public Font hudFont;
+        public Font hudFontSemiBold;
         public Font hudFontBold;
-        public Font monoFont;
         [Tooltip("The ink-outline full-screen effects on the URP renderers (switched by the art style).")]
         public UnityEngine.Rendering.Universal.ScriptableRendererFeature[] outlineFeatures;
 

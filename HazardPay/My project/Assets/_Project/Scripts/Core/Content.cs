@@ -13,20 +13,23 @@ namespace HazardPay.Core
 
         public static ItemData Carapace, GildedCarapace, RustbackShell, GildedShell, LurkerGland, GildedGland;
         public static ItemData BossTrophy, PistolRounds, Medkit, BossLure;
-        public static WeaponData Knife, Pistol;
+        public static WeaponData Knife, Pistol, Smg, Sniper, Rifle;
+
+        /// <summary>The weapon ladder, one per planet. Only the first two are usable so far; the rest show in the store as previews.</summary>
+        public static WeaponData[] Ladder;
         public static CreatureData Scuttler, Rustback, PipeLurker, BurrowMother;
 
         /// <summary>Bags: index 0 is the starting bag.</summary>
         public static readonly BagTier[] Bags =
         {
-            new BagTier("Company Satchel", 6, 12f, 0),
+            new BagTier("Tallow Satchel", 6, 12f, 0),
             new BagTier("Field Pack", 10, 20f, 120),
             new BagTier("Hauler Frame", 16, 35f, 400),
         };
 
         public const int HotbarSlots = 4;
 
-        // Shop prices (credits)
+        // Store prices (scrip)
         public const int PistolPrice = 150;
         public const int RoundsPrice = 10;
         public const int RoundsPerPack = 12;
@@ -55,16 +58,18 @@ namespace HazardPay.Core
             GildedShell = Item("Gilded Rustback Shell", 450, 5f, 4, 1, ItemKind.Loot, gold, true);
             LurkerGland = Item("Lurker Gland", 35, 0.5f, 1, 3, ItemKind.Loot, new Color(0.3f, 0.8f, 0.4f), true);
             GildedGland = Item("Gilded Lurker Gland", 350, 0.5f, 1, 3, ItemKind.Loot, gold, true);
-            PistolRounds = Item("Pistol Rounds", 0, 0.02f, 1, 48, ItemKind.Ammo, new Color(0.8f, 0.7f, 0.3f));
-            Medkit = Item("Medkit", 0, 0.5f, 1, 3, ItemKind.Medkit, new Color(0.95f, 0.95f, 0.95f));
-            BossLure = Item("Boss Lure", 0, 1f, 1, 1, ItemKind.Lure, new Color(1f, 0.15f, 0.1f), true);
+            PistolRounds = Item(".38 Rounds", 0, 0.02f, 1, 48, ItemKind.Ammo, new Color(0.8f, 0.7f, 0.3f));
+            Medkit = Item("Patch Kit", 0, 0.5f, 1, 3, ItemKind.Medkit, new Color(0.95f, 0.95f, 0.95f));
+            BossLure = Item("Brood Lure", 0, 1f, 1, 1, ItemKind.Lure, new Color(1f, 0.15f, 0.1f), true);
 
             // Too big for any bag: carried in both hands (a two-person carry once co-op exists).
             BossTrophy = Item("Burrow Mother Trophy", 250, 12f, 4, 1, ItemKind.Loot, new Color(0.85f, 0.25f, 0.15f), true);
             BossTrophy.twoHanded = true;
 
             Knife = ScriptableObject.CreateInstance<WeaponData>();
-            Knife.displayName = "Knife";
+            Knife.displayName = "Severance";
+            Knife.typeName = "Flensing knife";
+            Knife.blurb = "Standard issue. Quiet, harvests fast, deadly from behind.";
             Knife.isMelee = true;
             Knife.damage = 25f;
             Knife.weakPointMultiplier = 2f;
@@ -74,7 +79,9 @@ namespace HazardPay.Core
             Knife.weight = 0.5f;
 
             Pistol = ScriptableObject.CreateInstance<WeaponData>();
-            Pistol.displayName = "Pistol";
+            Pistol.displayName = "Notary";
+            Pistol.typeName = ".38 sidearm";
+            Pistol.blurb = "Semi-automatic. Accurate standing still. Loud: creatures hear it.";
             Pistol.price = PistolPrice;
             Pistol.damage = 18f;
             Pistol.weakPointMultiplier = 2.5f;
@@ -92,6 +99,12 @@ namespace HazardPay.Core
             };
             Pistol.recoilResetSeconds = 0.45f;
             Pistol.weight = 1f;
+
+            // Previews of the rest of the ladder (planned stats; sold once their planets exist).
+            Smg = Preview("Overtime", "Submachine gun", "Sprays 30 rounds fast. Burns ammo, weak at range.", 3, 450, 11f, 850f, true, 30, 60f, 1.5f);
+            Sniper = Preview("Auditor", "Marksman rifle", "Five heavy rounds. Finds weak points from very far away.", 4, 900, 90f, 45f, false, 5, 300f, 3f);
+            Rifle = Preview("Liquidator", "Assault rifle", "Strong at every range, once you learn its recoil.", 5, 1600, 24f, 600f, true, 30, 150f, 2f);
+            Ladder = new[] { Knife, Pistol, Smg, Sniper, Rifle };
 
             Scuttler = Creature("Scuttler", CreatureRole.Fodder, 40f, 9f, 3.6f, new Color(0.55f, 0.3f, 0.15f),
                 new Vector3(0.9f, 0.45f, 1.1f), Carapace, GildedCarapace, 12);
@@ -129,6 +142,24 @@ namespace HazardPay.Core
             BurrowMother.tellDuration = 0.9f;
             BurrowMother.rareVariantChance = 0f;
             BurrowMother.nightSpeedMultiplier = 1f;
+        }
+
+        private static WeaponData Preview(string name, string type, string blurb, int planet, int price, float damage,
+            float rate, bool auto, int mag, float range, float weakMultiplier)
+        {
+            var w = ScriptableObject.CreateInstance<WeaponData>();
+            w.displayName = name;
+            w.typeName = type;
+            w.blurb = blurb;
+            w.planet = planet;
+            w.price = price;
+            w.damage = damage;
+            w.fireRate = rate;
+            w.automatic = auto;
+            w.magazineSize = mag;
+            w.range = range;
+            w.weakPointMultiplier = weakMultiplier;
+            return w;
         }
 
         private static ItemData Item(string name, int value, float weight, int size, int stack, ItemKind kind,

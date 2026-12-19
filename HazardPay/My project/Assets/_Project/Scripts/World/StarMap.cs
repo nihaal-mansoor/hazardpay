@@ -16,18 +16,18 @@ namespace HazardPay.World
             GameManager gm = GameManager.Instance;
             var info = new InteractionInfo
             {
-                Title = "Star map",
+                Title = Names.NavTable,
                 Details = gm.BossDefeated
-                    ? $"Fungal Swamp: coordinates received  ·  {Content.Planet2TravelCost} cr"
-                    : "Fungal Swamp: locked. Kill the Burrow Mother to get the coordinates.",
-                Action = $"Hold E: Travel to Fungal Swamp ({Content.Planet2TravelCost} cr)",
+                    ? $"{Names.Planet2}: coordinates received  ·  {Names.Scrip(Content.Planet2TravelCost)}"
+                    : $"{Names.Planet2}: locked. Kill the Burrow Mother to get the coordinates.",
+                Action = $"Hold E: Travel to {Names.Planet2} ({Names.Scrip(Content.Planet2TravelCost)})",
                 HoldSeconds = 1.2f,
                 Allowed = false
             };
 
             if (!gm.BossDefeated) info.Reason = "Locked: kill the Burrow Mother first";
             else if (gm.State != RunState.Orbit) info.Reason = "Launch first: travel only from orbit";
-            else if (gm.Credits < Content.Planet2TravelCost) info.Reason = $"Not enough credits ({gm.Credits} / {Content.Planet2TravelCost})";
+            else if (gm.Credits < Content.Planet2TravelCost) info.Reason = $"Need {Content.Planet2TravelCost - gm.Credits} more {Names.Currency}";
             else info.Allowed = true;
             return info;
         }

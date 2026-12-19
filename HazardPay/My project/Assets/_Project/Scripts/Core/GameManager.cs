@@ -94,7 +94,7 @@ namespace HazardPay.Core
             if (State != RunState.Briefing) return;
             State = RunState.Orbit;
             UIState.OverlayOpen = false;
-            Hud.Toast("In orbit above Scrapyard Moon. Store: terminal at the back. Hold E on the launch lever by the door to land.", 8f);
+            Hud.Toast($"In orbit above {Names.Planet1}. Read the notice board, then hold E on the launch lever to land.", 8f);
         }
 
         public void Land()
@@ -106,7 +106,7 @@ namespace HazardPay.Core
             Ship.SetDoorOpen(true);
             DayCycle.StartDay();
             Spawner.BeginDay();
-            Hud.Toast($"Landed on Scrapyard Moon. Day {Day} of {DaysPerCycle}. The door is open.", 5f);
+            Hud.Toast($"Landed on {Names.Planet1}. Day {Day} of {DaysPerCycle}.", 5f);
         }
 
         /// <summary>Terminal button: leave before the night ends.</summary>
@@ -154,7 +154,7 @@ namespace HazardPay.Core
             Day++;
             State = RunState.Orbit;
             if (Day > DaysPerCycle) CheckQuota();
-            else Hud.Toast($"Day {Day} of {DaysPerCycle}. Quota: {QuotaPaid} / {Quota} credits.", 6f);
+            else Hud.Toast($"Day {Day} of {DaysPerCycle}. Quota {QuotaPaid} / {Quota} {Names.Currency}.", 6f);
         }
 
         private void CheckQuota()
@@ -166,12 +166,12 @@ namespace HazardPay.Core
                 QuotaPaid = 0;
                 Quota = Balance.GetQuota(Cycle, 1);
                 Sfx.Play2D(Sfx.Sell);
-                Hud.Toast($"Quota met. The Company is pleased. New quota: {Quota} credits in {DaysPerCycle} days.", 8f);
+                Hud.Toast($"Quota met. {Names.Corp} is pleased. New quota: {Quota} {Names.Currency} in {DaysPerCycle} days.", 8f);
             }
             else
             {
                 State = RunState.GameOver;
-                GameOverReason = $"Quota missed: you paid {QuotaPaid} of {Quota} credits.";
+                GameOverReason = $"Quota missed: {QuotaPaid} / {Quota} {Names.Currency} paid.";
                 UIState.TerminalOpen = false;
                 UIState.OverlayOpen = true;
                 Sfx.Play2D(Sfx.Siren);
@@ -286,7 +286,7 @@ namespace HazardPay.Core
         {
             BossDefeated = true;
             ActiveBoss = null;
-            Hud.Toast("The Burrow Mother is dead! Coordinates for Fungal Swamp received. Haul her trophy to the ship.", 9f);
+            Hud.Toast($"The Burrow Mother is dead. Coordinates for {Names.Planet2} received. Haul her trophy to the ship.", 9f);
         }
 
         // ---------- Events ----------
@@ -300,7 +300,7 @@ namespace HazardPay.Core
                     break;
                 case DayPhase.Dusk:
                     Sfx.Play2D(Sfx.Siren, 0.6f);
-                    Hud.Toast("Dusk. Night is coming: creatures turn aggressive. Loot will be worth 50% more.", 6f);
+                    Hud.Toast($"Dusk. Creatures turn aggressive. Night shift earns {Names.NightBonus}: loot +50%.", 6f);
                     break;
                 case DayPhase.Night:
                     Spawner.OnNightStarted();
@@ -330,7 +330,7 @@ namespace HazardPay.Core
             if (kb.f6Key.wasPressedThisFrame && State != RunState.Briefing)
             {
                 AddEarnings(100);
-                Hud.Toast("[Test] +100 credits (counts toward the quota).", 2f);
+                Hud.Toast("[Test] +100 scrip (counts toward the quota).", 2f);
             }
             if (kb.f7Key.wasPressedThisFrame)
             {
@@ -345,7 +345,7 @@ namespace HazardPay.Core
             if (kb.f9Key.wasPressedThisFrame && State != RunState.Briefing)
             {
                 bool added = Player.Inventory.TryAddToBag(Content.BossLure, 1, 0, out string reason);
-                Hud.Toast(added ? "[Test] Added a Boss Lure to your bag." : "[Test] " + reason, 2f);
+                Hud.Toast(added ? "[Test] Added a Brood Lure to your bag." : "[Test] " + reason, 2f);
             }
         }
 

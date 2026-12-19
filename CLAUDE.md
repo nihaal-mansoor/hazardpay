@@ -3,7 +3,7 @@
 All of Claude's notes for this project live in this file (inside the project folder), not in Claude's user-level memory. Keep it that way: record new decisions and preferences here, never in `~/.claude` memory files.
 
 ## Project: Hazard Pay
-Co-op (1-4 players) light-horror FPS in Unity 6 URP. "How to Fish in space": the crew works for the Company, starts on a ship with 0 credits and a knife, hunts creatures on planets and hauls loot back to meet a rising quota. Full design: `docs/GDD.md`. Setup and learning plan: `docs/SETUP.md`.
+Co-op (1-4 players) light-horror FPS in Unity 6 URP. "How to Fish in space": the crew works for the employer (Tallow & Sons), starts on a ship with 0 scrip and a knife, hunts creatures on planets and hauls loot back to meet a rising quota. Full design: `docs/GDD.md`. Setup and learning plan: `docs/SETUP.md`.
 
 ## The user
 - Experienced web application developer, new to game development and Unity.
@@ -53,6 +53,7 @@ The user has given full permission for Claude to drive the Unity Editor. `Assets
 ## Current phase
 Single-player playable prototype of the core loop is built (2026-12-19): `Assets/_Project/Scenes/Prototype.unity`, Windows build in `HazardPay/My project/Builds/Windows/`. Playtest checklist: `docs/PLAYTEST.md`. v0.2 "Hunt & Haul" built 2026-12-19 (interaction cone + highlight, carcass harvesting, hotbar + bag with sizes/weight, combat v2, settings). Plan and roadmap: `docs/PLAN.md`. v0.3 step 1 (flow) done 2026-12-19: ship stations (DepositChute, ShopItem rack via `Shop` offers, LaunchLever, StarMap, ContractMonitor), Q quick-heal, InputTracker (logs inputs per task to persistentDataPath/PlaytestLogs). Shop rack removed (user wants one shop: the terminal = one-page Company store). Movement fix: collisions can't add speed (JumpTester verified).
 Step 2 in progress: Toon.shader + InkOutline.shader (URP FullScreenPassRendererFeature "InkOutline" on PC/Mobile renderers), ArtStyle (F10 cycles A toon+outlines / B plain / C toon), draft `docs/art/STYLE-GUIDE.md`. User picked A (cel-shaded) 2026-12-19. Then: LowPoly (procedural flat-shaded meshes) + PropKit props, junk heaps (obey no-stuck rules: upright box colliders, heights <0.35 or >=1.1, shared orientation, flush), scenery, ship dressing, moonlit night, UI theme (fonts in palette; UiKit cards/panels/key chips), `gameshot` bridge command (Game view incl. UI). Always rerun StuckScan + JumpTest after level changes. Blender not installed yet (needed for models; Claude writes bpy scripts; CC0 assets first; no accounts).
+UI and naming pass done 2026-12-19 (user feedback: too much text on the start screen, disliked the old font and UI, "The Company" felt amateur): UI now follows the user's Risk of Rain 2 reference screenshots (slate bevel bars, olive + white-outline selection, navy panels, yellow numbers, big green health bar; palette in STYLE-GUIDE section 7), font Chakra Petch only. Names: employer **Tallow & Sons**, currency **scrip**, ship **Due Diligence**, store **Requisitions**, planets Dross / Sallow Mire / The Comb / Glassreach / Head Office, weapons Severance / Notary / Overtime / Auditor / Liquidator (office-job names), corporate-ladder ranks. All in `docs/NAMES.md` (user hasn't approved them yet); proper names live in `Core/Names.cs`. No instructions on menus: the ship's Notice Board + the HUD objective list teach the loop.
 User chose to do art, sound, UI and flow BEFORE co-op: next is v0.3 "Look, Feel & Flow" (`docs/LOOK-AND-FEEL.md`), then co-op (v0.4). User priorities: minimal clicks (E is the single world-interaction key; tap = quick, hold = commit), track inputs per task, a clear art style, real characters/animation/sound.
 - The Player GameObject is on layer 2 (Ignore Raycast) so camera rays don't hit the player's own capsule. Keep it that way.
 - Playtest automation: `PlaytestCommands` (Status, BeginAndLand, KillAll, CollectLoot, SpawnAhead, Creatures, HitZoneTest, DebugInteract, LookAtNearestCorpse, SummonBoss...). Editor-script changes need Play mode stopped first (stop, refresh, play).
@@ -62,7 +63,8 @@ Prototype code map (`Assets/_Project/Scripts/`):
 - `Player/` movement, look, health, inventory, interactor, weapons, flashlight, PlayerRefs
 - `Creatures/` Creature (AI + factory), CreatureSpawner, WeakPoint
 - `World/` Interactable (Describe/Interact + highlight), WorldItem, Corpse (hold-E harvest), Ship, Terminal, SummoningPad
-- `UI/` Hud (HUD, overlays, settings), BagUI (Tab), TerminalUI, UiKit (IMGUI)
+- `UI/` Hud (HUD, event feed, objectives, Esc/cursor), Menus (main menu, pause, tabbed settings, end-of-run report), BagUI (Tab), TerminalUI (Requisitions store with weapon stat bars), UiKit (IMGUI theme + widgets: Bevel, Button, Panel, Box, Header, BigBar, StatBar, Coin, Diamond, Stripes)
+- `Core/Names.cs` all proper names (brand, currency, ship, stations, planets); PlaytestCommands.ShowScreen opens any menu for `gameshot`
 - `Core/` also: Settings (PlayerPrefs), Noise (creature hearing), Fx (bursts, warning rings)
 - `Creatures/` also: CreaturePack (attack token, leader), HitZone/HitResult/HitInfo, ArmorPlate
 - `Editor/` ClaudeBridge, PrototypeBuilder (scene + Windows build), PlaytestCommands (bridge test commands), TestRangeBuilder

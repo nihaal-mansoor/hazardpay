@@ -3,6 +3,7 @@
 **Title:** Hazard Pay
 **Last updated:** 2026-12-19
 **Status:** pre-production. All numbers are placeholders for tuning.
+**Names:** this document still says "the Company" and "credits". The in-game names are in `docs/NAMES.md`: the Company is **Tallow & Sons**, credits are **scrip**, Scrapyard Moon is **Dross**, Fungal Swamp is **Sallow Mire**.
 
 ---
 

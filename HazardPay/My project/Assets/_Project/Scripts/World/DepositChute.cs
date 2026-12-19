@@ -22,9 +22,9 @@ namespace HazardPay.World
 
             return new InteractionInfo
             {
-                Title = "Company Deposit Chute",
-                Details = total > 0 ? $"Carried {carried} cr + cargo hold {cargo} cr" : "Bring loot here to sell it",
-                Action = $"E: Sell everything (+{total} cr)",
+                Title = Names.Chute,
+                Details = total > 0 ? $"Carried {carried} + cargo hold {cargo} {Names.Currency}" : "Bring loot here to sell it",
+                Action = $"E: Sell everything (+{Names.Scrip(total)})",
                 Allowed = total > 0,
                 Reason = "Nothing to sell yet: harvest carcasses and bring the loot back"
             };
@@ -40,7 +40,7 @@ namespace HazardPay.World
 
             gm.AddEarnings(total);
             Sfx.Play2D(Sfx.Sell);
-            Hud.Toast($"+{total} credits.  Quota {gm.QuotaPaid} / {gm.Quota}", 3f);
+            Hud.Toast($"Sold for <color=#F2EB78>{Names.Scrip(total)}</color>.  Quota {gm.QuotaPaid} / {gm.Quota}", 3f);
             return true;
         }
     }

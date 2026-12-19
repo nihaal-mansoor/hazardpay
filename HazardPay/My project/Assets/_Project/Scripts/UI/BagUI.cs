@@ -61,80 +61,98 @@ namespace HazardPay.UI
             GUI.depth = 1;
 
             float w = UiKit.Width;
-            const float pw = 760f, ph = 860f;
-            float x = w - pw - 40f, y = 120f;
-            UiKit.Panel(new Rect(x, y, pw, ph), "BAG");
+            const float pw = 720f, ph = 730f;
+            float x = w - pw - 40f, y = 150f;
+            var panel = new Rect(x, y, pw, ph);
+            UiKit.Panel(panel);
+            UiKit.Header(new Rect(x + 8f, y + 8f, pw - 16f, 52f), inv.Bag.Name);
 
-            UiKit.Text(new Rect(x + 24f, y + 68f, pw - 48f, 34f), $"<b>{inv.Bag.Name.ToUpper()}</b>", UiKit.Label, UiKit.Gold);
-            UiKit.Text(new Rect(x + 24f, y + 68f, pw - 48f, 34f), $"{inv.UsedSlots}/{inv.Bag.Slots} slots  ·  {inv.SellableValue} cr", UiKit.Right, UiKit.Gold);
+            // Summary: slots used and what it's all worth.
+            float sy = y + 74f;
+            UiKit.Shadow(new Rect(x + 24f, sy, 300f, 30f), $"{inv.UsedSlots} / {inv.Bag.Slots} slots", UiKit.LabelBold,
+                inv.UsedSlots >= inv.Bag.Slots ? UiKit.Amber : Color.white);
+            float vw = UiKit.RightBold.CalcSize(new GUIContent(inv.SellableValue.ToString("N0"))).x;
+            UiKit.Shadow(new Rect(x, sy, pw - 24f, 30f), inv.SellableValue.ToString("N0"), UiKit.RightBold, UiKit.Yellow);
+            UiKit.Coin(new Rect(x + pw - 24f - vw - 30f, sy + 3f, 22f, 22f));
 
             // Slot strip: one cell per slot, coloured by what fills it.
-            float cellGap = 4f;
-            float cell = Mathf.Min(44f, (pw - 48f - (inv.Bag.Slots - 1) * cellGap) / inv.Bag.Slots);
-            float cx = x + 24f, cy = y + 108f;
+            const float cellGap = 4f;
+            float cell = Mathf.Min(40f, (pw - 48f - (inv.Bag.Slots - 1) * cellGap) / inv.Bag.Slots);
+            float cx = x + 24f, cy = sy + 40f;
             int used = 0;
             foreach (InventoryEntry e in inv.BagItems)
             {
                 for (int s = 0; s < e.Size; s++)
                 {
                     var r = new Rect(cx + used * (cell + cellGap), cy, cell, cell);
-                    UiKit.Rect(r, Color.Lerp(e.Item.colour, Color.black, 0.2f));
-                    if (e == selected) UiKit.Border(r, UiKit.Amber, 3f);
+                    UiKit.Rect(r, Color.Lerp(e.Item.colour, Color.black, 0.15f));
+                    UiKit.Border(r, e == selected ? Color.white : new Color(0f, 0f, 0f, 0.4f), e == selected ? 3f : 1f);
                     used++;
                 }
             }
             for (; used < inv.Bag.Slots; used++)
-                UiKit.Border(new Rect(cx + used * (cell + cellGap), cy, cell, cell), new Color(1f, 1f, 1f, 0.25f), 1f);
+            {
+                var r = new Rect(cx + used * (cell + cellGap), cy, cell, cell);
+                UiKit.Rect(r, new Color(0f, 0f, 0f, 0.3f));
+                UiKit.Border(r, new Color(1f, 1f, 1f, 0.2f), 1f);
+            }
 
-            Hud.DrawLoadBar(inv, new Rect(x + 24f, cy + cell + 20f, pw - 48f, 12f));
+            Hud.DrawLoadBar(inv, new Rect(x + 24f, cy + cell + 14f, pw - 48f, 30f));
 
             // Item list.
-            float ly = cy + cell + 76f;
-            UiKit.Text(new Rect(x + 24f, ly, 300f, 26f), "ITEM", UiKit.Small, UiKit.Dim);
-            UiKit.Text(new Rect(x + 360f, ly, 80f, 26f), "SLOTS", UiKit.Small, UiKit.Dim);
-            UiKit.Text(new Rect(x + 450f, ly, 90f, 26f), "WEIGHT", UiKit.Small, UiKit.Dim);
-            UiKit.Text(new Rect(x + 550f, ly, 80f, 26f), "VALUE", UiKit.Small, UiKit.Dim);
-            ly += 28f;
+            float ly = cy + cell + 62f;
+            UiKit.Shadow(new Rect(x + 30f, ly, 300f, 22f), "ITEM", UiKit.Tiny, UiKit.Dim);
+            UiKit.Shadow(new Rect(x + 360f, ly, 80f, 22f), "SLOTS", UiKit.Tiny, UiKit.Dim);
+            UiKit.Shadow(new Rect(x + 430f, ly, 90f, 22f), "KG", UiKit.Tiny, UiKit.Dim);
+            UiKit.Shadow(new Rect(x + 500f, ly, 80f, 22f), "VALUE", UiKit.Tiny, UiKit.Dim);
+            ly += 26f;
 
             if (inv.BagItems.Count == 0)
-                UiKit.Text(new Rect(x + 24f, ly, pw - 48f, 30f), "Empty. Hold E on a carcass to harvest it.", UiKit.Label, UiKit.Dim);
+                UiKit.Shadow(new Rect(x + 30f, ly + 10f, pw - 60f, 30f), "Empty. Hold E on a carcass to harvest it.", UiKit.Label, UiKit.Dim);
 
             var entries = new List<InventoryEntry>(inv.BagItems);
             foreach (InventoryEntry e in entries)
             {
-                var row = new Rect(x + 16f, ly - 2f, pw - 32f, 34f);
+                var row = new Rect(x + 16f, ly, pw - 32f, 46f);
                 bool isSelected = e == selected;
-                if (isSelected) UiKit.Rect(row, new Color(1f, 0.75f, 0.2f, 0.15f));
-                if (GUI.Button(new Rect(row.x, row.y, row.width - 110f, row.height), GUIContent.none, GUIStyle.none)) selected = isSelected ? null : e;
+                UiKit.Bevel(row, isSelected || UiKit.Hover(new Rect(row.x, row.y, row.width - 100f, row.height)));
+                if (GUI.Button(new Rect(row.x, row.y, row.width - 100f, row.height), GUIContent.none, GUIStyle.none)) selected = isSelected ? null : e;
 
-                UiKit.Rect(new Rect(x + 24f, ly + 6f, 18f, 18f), e.Item.colour);
-                UiKit.Text(new Rect(x + 52f, ly + 2f, 300f, 30f), e.Count > 1 ? $"{e.Item.displayName} x{e.Count}" : e.Item.displayName, UiKit.Label, Color.white);
-                UiKit.Text(new Rect(x + 360f, ly + 2f, 80f, 30f), e.Size.ToString(), UiKit.Label, Color.white);
-                UiKit.Text(new Rect(x + 450f, ly + 2f, 90f, 30f), $"{e.Weight:0.0} kg", UiKit.Label, Color.white);
-                UiKit.Text(new Rect(x + 550f, ly + 2f, 80f, 30f), e.Item.IsSellable ? e.Value.ToString() : "-", UiKit.Label, UiKit.Green);
-                if (GUI.Button(new Rect(x + pw - 110f, ly - 1f, 86f, 32f), "DROP", UiKit.Button))
+                UiKit.Rect(new Rect(row.x + 14f, row.y + 14f, 18f, 18f), e.Item.colour);
+                Color nameColour = e.Item.IsSellable ? (e.Item.sellValue >= 100 ? UiKit.Gold : UiKit.Blue) : Color.white;
+                UiKit.Shadow(new Rect(row.x + 42f, row.y, 300f, row.height), e.Count > 1 ? $"{e.Item.displayName} x{e.Count}" : e.Item.displayName, RowStyle, nameColour);
+                UiKit.Shadow(new Rect(x + 360f, row.y, 60f, row.height), e.Size.ToString(), RowStyle, Color.white);
+                UiKit.Shadow(new Rect(x + 430f, row.y, 70f, row.height), $"{e.Weight:0.0}", RowStyle, Color.white);
+                UiKit.Shadow(new Rect(x + 500f, row.y, 80f, row.height), e.Item.IsSellable ? e.Value.ToString() : "-", RowStyle, UiKit.Yellow);
+                if (UiKit.Button(new Rect(row.xMax - 92f, row.y + 6f, 84f, 34f), "Drop", false, UiKit.SmallCenter))
                 {
                     inv.DropBagEntry(e);
                     if (selected == e) selected = null;
                 }
-                ly += 38f;
+                ly += 52f;
             }
 
             if (inv.HandsFull)
             {
-                ly += 10f;
-                UiKit.Text(new Rect(x + 24f, ly, pw - 48f, 30f),
-                    $"BOTH HANDS: {inv.Hands.Item.displayName} · {inv.Hands.Weight:0.0} kg · {inv.Hands.Value} cr", UiKit.Label, UiKit.Amber);
+                ly += 8f;
+                UiKit.Shadow(new Rect(x + 30f, ly, pw - 60f, 30f),
+                    $"Both hands: <color={UiKit.Tag(UiKit.Gold)}>{inv.Hands.Item.displayName}</color>  ·  {inv.Hands.Weight:0.0} kg  ·  {Names.Scrip(inv.Hands.Value)}",
+                    UiKit.LabelBold, Color.white);
             }
 
-            float by = y + ph - 74f;
-            if (GUI.Button(new Rect(x + 24f, by, 200f, 50f), "SORT", UiKit.Button)) inv.SortBag();
-            if (GUI.Button(new Rect(x + 240f, by, 260f, 50f), "DROP ALL LOOT", UiKit.Button)) inv.DropAllLoot();
-            if (GUI.Button(new Rect(x + 516f, by, 220f, 50f), "CLOSE (Tab)", UiKit.Button)) UIState.BagOpen = false;
+            float by = y + ph - 66f;
+            if (UiKit.Button(new Rect(x + 16f, by, 180f, 48f), "Sort")) inv.SortBag();
+            if (UiKit.Button(new Rect(x + 208f, by, 260f, 48f), "Drop All Loot")) inv.DropAllLoot();
+            if (UiKit.Button(new Rect(x + 480f, by, pw - 496f, 48f), "Close  (Tab)")) UIState.BagOpen = false;
 
-            UiKit.Text(new Rect(x + 24f, by - 34f, pw - 48f, 28f),
-                "Click an item, then G to drop it. You can still walk while this is open, but not look or shoot.",
-                UiKit.Small, UiKit.Dim);
+            UiKit.Shadow(new Rect(x + 24f, by - 30f, pw - 48f, 24f),
+                "Click an item, then G to drop it. You can walk while this is open, but not look or shoot.", UiKit.Tiny, UiKit.Dim);
         }
+
+        private static GUIStyle rowStyle;
+
+        private static GUIStyle RowStyle => rowStyle != null && rowStyle.font == UiKit.LabelBold.font
+            ? rowStyle
+            : rowStyle = new GUIStyle(UiKit.LabelBold) { alignment = TextAnchor.MiddleLeft, wordWrap = false };
     }
 }

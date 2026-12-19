@@ -2,7 +2,7 @@
 
 **Status:** **decided 2026-12-19: A, cel-shaded (toon + ink outlines).** F10 still cycles the styles for comparison.
 
-**Built so far:** toon shader and ink outlines; a low-poly prop kit generated in code (`LowPoly`, `PropKit`): barrels, crates, shipping containers, tire stacks, girders, wrecked trucks, sodium lamps, boulders, ground patches, pebbles, distant mountains; ship dressing (hazard stripes, Company logo, signs, roof antenna, pipes, lockers); standing stones at the summoning site; moonlit nights with blue-grey ink lines; the UI theme (Rajdhani + Share Tech Mono, Company-orange headers, cards).
+**Built so far:** toon shader and ink outlines; a low-poly prop kit generated in code (`LowPoly`, `PropKit`): barrels, crates, shipping containers, tire stacks, girders, wrecked trucks, sodium lamps, boulders, ground patches, pebbles, distant mountains; ship dressing (hazard stripes, Tallow & Sons logo, signs, roof antenna, pipes, lockers); standing stones at the summoning site; moonlit nights with blue-grey ink lines; the UI theme (Chakra Petch, slate and olive, see section 7); the notice board.
 
 ## 1. The look in one sentence
 **"Corporate Grime":** chunky low-poly shapes, flat toon lighting, dark ink outlines, heavy fog, and a cheerful corporate brand clashing with a rusty, hostile world.
@@ -26,8 +26,8 @@
 | Cyan | Weak point, "hit here" |
 | Red | Danger: an attack is coming, warnings |
 | Gold | Valuable: rare variants, loot worth a lot |
-| Green | The Company's screens and UI; "OK" |
-| Company orange + white | The Company brand: ship, stations, store |
+| Green | Health, "OK" |
+| Tallow & Sons orange + white | The brand in the world: ship, stations |
 
 No other colour may glow. Everything else stays matte, so glowing things always mean something.
 
@@ -39,7 +39,7 @@ No other colour may glow. Everything else stays matte, so glowing things always 
 | 2 Fungal Swamp | Sickly green, violet | Bioluminescent teal |
 | 3 Hive World | Amber, black chitin | Honey-gold |
 | 4 Glass Canyons | Pale cyan, white | Prism highlights |
-| 5 Company Core | Corporate white, blue | Alarm red |
+| 5 Head Office | Corporate white, blue | Alarm red |
 
 ## 4. Shapes
 - **Low-poly, chunky, slightly exaggerated.** Big readable forms, few small details.
@@ -47,8 +47,8 @@ No other colour may glow. Everything else stays matte, so glowing things always 
 - **Creature language:** Scuttlers are low and wide with many legs; Rustbacks are a tank with a shell (armour plates are clearly separate pieces); Lurkers are long and flat (eel or lamprey); the boss is huge and mound-like.
 - **Wear and tear:** dents, rust patches and mismatched panels come from shapes and colour blocks, not textures.
 
-## 5. The Company
-- **Brand:** a clean orange-and-white logo, a smiling mascot, and slogans ("Your safety is our third priority").
+## 5. The employer: Tallow & Sons
+- **Brand:** Tallow & Sons (see `docs/NAMES.md`): an orange-and-white logo plate, slogans ("Rendering the frontier useful", "Your safety is our third priority"). Orange is for the brand in the world (ship, stations); the UI uses the slate palette in section 7.
 - **Where it appears:** the ship, stations, store screen, crates, posters, the ejection screen.
 - **Tone:** cheerful, cold, slightly absurd. It's the joke that keeps the horror from getting exhausting.
 
@@ -57,9 +57,18 @@ No other colour may glow. Everything else stays matte, so glowing things always 
 - **Day:** warm, hazy. **Dusk:** orange to red. **Night:** dark blue-black with a faint moon, plus the player's flashlight and glowing creature eyes and weak points.
 - The ship is a warm, safe pocket of light.
 
-## 7. UI style
-- **Two fonts:** a clean condensed sans for the HUD, and a monospace terminal font for Company screens. Both open-licence (Google Fonts).
-- Green-on-black Company terminals; a minimal HUD with the colour meanings from 3.1.
+## 7. UI style (decided 2026-12-19)
+Reference: the user's Risk of Rain 2 screenshots. We use the same visual language (palette, bevelled slate bars, olive selection), not its assets.
+
+- **Font:** Chakra Petch (Medium, SemiBold, Bold), one family for everything, including in-world signs.
+- **Surfaces:** slate-blue bevelled bars `#425261` (light edge `#55687A`, dark edge `#323E4B`) for buttons, list rows and section headers; dark navy panels (95% opaque) with a thin light frame; small navy HUD boxes.
+- **Selection:** hovering or selecting turns a bar olive `#B3B67D` with a 3 px white outline. Tabs work the same way.
+- **Text:** white with a dark drop shadow. Numbers that matter are yellow `#F2EB78`; item names blue `#74A9EC`; gilded or valuable gold `#FFC640`; danger red `#E8524A`.
+- **Health:** a big framed green bar `#62B032` with "current / max" in the middle; XP is teal `#8BC2BD` on `#294F58`.
+- **Currency icon:** a yellow coin (scrip).
+- **HUD layout:** scrip and quota top left; day, clock, time-of-day bar and objective list top right; load, level, health and stamina bottom left; hotbar slots with key labels underneath bottom right; event feed on the left.
+- **No walls of text:** instructions are on the ship's notice board and in the objective list; the start screen is just a logo and three buttons.
+- Code: `UiKit` (theme and widgets), `Hud`, `Menus` (main menu, pause, settings, end screen), `TerminalUI` (store), `BagUI`.
 
 ## 8. Mood board (for reference only, not to copy)
 Collect images into `docs/art/moodboard/`. What to look for:

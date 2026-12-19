@@ -248,7 +248,7 @@ namespace HazardPay.Player
             if (!refs.Inventory.RemoveItem(Content.Medkit, 1))
             {
                 Sfx.Play2D(Sfx.Deny);
-                Hud.Toast("No medkits. Buy them at the shop rack in the ship.", 2f);
+                Hud.Toast($"No patch kits. Buy them at {Names.Store} (the ship's terminal).", 2f);
                 return;
             }
             nextHealTime = Time.time + 1f;
