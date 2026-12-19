@@ -86,6 +86,15 @@ namespace HazardPay.Core
             Elapsed = Mathf.Min(PhaseEnd(Phase) + 0.01f, Total);
         }
 
+        /// <summary>Jumps the clock straight to the start of the night shift (the Shift Clock in the ship).</summary>
+        public void SkipToNight()
+        {
+            if (!Running || Phase == DayPhase.Night) return;
+            Elapsed = PhaseEnd(DayPhase.Dusk) + 0.01f;
+        }
+
+        public float NightStartsIn => Mathf.Max(0f, PhaseEnd(DayPhase.Dusk) - Elapsed);
+
         private void Update()
         {
             if (!Running) return;

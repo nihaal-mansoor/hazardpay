@@ -33,7 +33,7 @@ namespace HazardPay.Player
         private bool reloading;
         private float reloadEnd;
         private InventoryEntry reloadEntry;
-        private float swingAnim, kickAnim, footAnim, muzzleTimer;
+        private float kickAnim, footAnim, muzzleTimer;
 
         public bool IsReloading => reloading;
 
@@ -93,12 +93,32 @@ namespace HazardPay.Player
 
         // ---------- Attacks ----------
 
+        // ---------- Knife slash: wind-up, strike, follow-through, recovery ----------
+        // The hit lands when the blade sweeps through (after the wind-up), not on the click, and a landed hit
+        // freezes the blade for a moment (hit stop) so it reads as cutting into something.
+
+        private static readonly Vector3 KnifeRestPos = new Vector3(0.2f, -0.17f, 0.4f);
+        private static readonly Quaternion KnifeRestRot = Quaternion.Euler(-8f, -14f, -38f);
+        private const float WindUp = 0.08f, Strike = 0.09f, Recover = 0.26f;
+
+        private float swingClock = 99f, hitStopUntil;
+        /// <summary>Test hook: holds the knife at this point of the swing (seconds); -1 = off.</summary>
+        public float DebugFreezeSwing = -1f;
+        private int swingSide = 1;
+        private WeaponData pendingSwing;
+
         private void Swing(WeaponData w)
         {
             nextAttackTime = Time.time + w.SecondsPerShot;
-            swingAnim = 1f;
+            swingClock = 0f;
+            swingSide = -swingSide; // alternate: right-to-left, then left-to-right
+            pendingSwing = w;
             Sfx.Play2D(Sfx.Swing, 0.7f);
+        }
 
+        /// <summary>Called when the blade reaches the strike phase.</summary>
+        private void ResolveSwing(WeaponData w)
+        {
             Transform cam = refs.Camera.transform;
             if (!Physics.SphereCast(cam.position, 0.25f, cam.forward, out RaycastHit hit, w.range,
                     Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
@@ -113,6 +133,59 @@ namespace HazardPay.Player
                 Point = hit.point, Direction = cam.forward, Melee = true
             });
             Feedback(result);
+            if (result.Landed)
+            {
+                hitStopUntil = Time.time + (result.Killed ? 0.09f : 0.055f);
+                refs.Look.Shake(result.Killed ? 0.35f : 0.2f);
+            }
+        }
+
+        private void AnimateKnife(float dt)
+        {
+            if (DebugFreezeSwing >= 0f) swingClock = DebugFreezeSwing;
+            else if (Time.time >= hitStopUntil) swingClock += dt;
+            if (pendingSwing != null && swingClock >= WindUp)
+            {
+                WeaponData w = pendingSwing;
+                pendingSwing = null;
+                ResolveSwing(w);
+            }
+
+            float s = swingSide;
+            // Key poses, relative to the rest pose.
+            Vector3 upPos = new Vector3(0.07f * s, 0.06f, -0.05f), endPos = new Vector3(-0.19f * s, -0.07f, 0.1f);
+            Quaternion upRot = Quaternion.Euler(-32f, 22f * s, 30f * s), endRot = Quaternion.Euler(38f, -60f * s, -45f * s);
+
+            Vector3 pos;
+            Quaternion rot;
+            float t = swingClock;
+            if (t < WindUp)
+            {
+                float e = 1f - (1f - t / WindUp) * (1f - t / WindUp);           // ease out: quick pull back
+                pos = Vector3.Lerp(Vector3.zero, upPos, e);
+                rot = Quaternion.Slerp(Quaternion.identity, upRot, e);
+            }
+            else if (t < WindUp + Strike)
+            {
+                float e = (t - WindUp) / Strike;
+                e = e * e * (3f - 2f * e);                                       // fast sweep across
+                pos = Vector3.Lerp(upPos, endPos, e);
+                rot = Quaternion.Slerp(upRot, endRot, e);
+            }
+            else if (t < WindUp + Strike + Recover)
+            {
+                float e = (t - WindUp - Strike) / Recover;
+                e = e * e * (3f - 2f * e);                                       // settle back
+                pos = Vector3.Lerp(endPos, Vector3.zero, e);
+                rot = Quaternion.Slerp(endRot, Quaternion.identity, e);
+            }
+            else
+            {
+                pos = Vector3.zero;
+                rot = Quaternion.identity;
+            }
+            knifeModel.transform.localPosition = KnifeRestPos + pos;
+            knifeModel.transform.localRotation = KnifeRestRot * rot;
         }
 
         private void Fire(InventoryEntry entry)
@@ -318,16 +391,24 @@ namespace HazardPay.Player
             viewRoot = new GameObject("ViewModels").transform;
             viewRoot.SetParent(refs.Camera.transform, false);
 
-            // Severance: a broad flensing knife with a rubber grip and a Tallow & Sons orange band, in a gloved hand.
-            Color steel = new Color(0.78f, 0.8f, 0.83f), grip = new Color(0.13f, 0.12f, 0.12f);
-            knifeModel = Group("Knife", new Vector3(0.2f, -0.17f, 0.4f));
+            // Severance: a broad flensing knife (real blade profile: straight spine, curved belly, sharp tip),
+            // rubber grip with a Tallow & Sons orange band, held in a gloved hand.
+            Color steel = new Color(0.8f, 0.82f, 0.86f), grip = new Color(0.13f, 0.12f, 0.12f);
+            knifeModel = Group("Knife", KnifeRestPos);
+            knifeModel.transform.localRotation = KnifeRestRot;
             Transform k = knifeModel.transform;
-            PropKit.Piece(k, LowPoly.Limb(4, 0.25f), new Vector3(0f, 0.01f, 0.06f), new Vector3(0.012f, 0.24f, 0.06f), steel, new Vector3(90f, 0f, 0f));
-            PropKit.Piece(k, LowPoly.Limb(4, 0.3f), new Vector3(0f, 0.035f, 0.06f), new Vector3(0.016f, 0.22f, 0.012f), steel * 0.6f, new Vector3(88f, 0f, 0f)); // spine
-            PropKit.Block(k, new Vector3(0f, 0.008f, 0.056f), new Vector3(0.028f, 0.05f, 0.008f), grip); // guard
-            PropKit.Piece(k, LowPoly.Prism(6), new Vector3(0f, 0f, -0.01f), new Vector3(0.034f, 0.13f, 0.038f), grip, new Vector3(90f, 0f, 0f));
-            PropKit.Piece(k, LowPoly.Prism(6), new Vector3(0f, 0f, -0.06f), new Vector3(0.037f, 0.02f, 0.041f), PropKit.CompanyOrange, new Vector3(90f, 0f, 0f));
-            Hand(k, new Vector3(0f, -0.005f, -0.01f));
+            Mesh blade = LowPoly.Plate("knifeBlade", new[]
+            {
+                new Vector2(0.065f, 0.014f), new Vector2(0.24f, 0.016f), new Vector2(0.31f, 0.002f), new Vector2(0.335f, -0.014f),
+                new Vector2(0.29f, -0.032f), new Vector2(0.2f, -0.044f), new Vector2(0.11f, -0.047f), new Vector2(0.065f, -0.04f)
+            });
+            PropKit.Piece(k, blade, Vector3.zero, new Vector3(0.008f, 1f, 1f), steel);
+            PropKit.Block(k, new Vector3(0f, 0.016f, 0.15f), new Vector3(0.011f, 0.006f, 0.17f), steel * 0.55f);   // spine
+            PropKit.Block(k, new Vector3(0f, -0.012f, 0.06f), new Vector3(0.03f, 0.068f, 0.01f), grip * 1.4f);    // guard
+            PropKit.Piece(k, LowPoly.Prism(8), new Vector3(0f, -0.012f, 0f), new Vector3(0.03f, 0.11f, 0.036f), grip, new Vector3(90f, 0f, 0f));
+            PropKit.Piece(k, LowPoly.Prism(8), new Vector3(0f, -0.012f, -0.04f), new Vector3(0.033f, 0.016f, 0.039f), PropKit.CompanyOrange, new Vector3(90f, 0f, 0f));
+            PropKit.Piece(k, LowPoly.Blob(6, 3), new Vector3(0f, -0.012f, -0.062f), new Vector3(0.036f, 0.036f, 0.03f), steel * 0.6f); // pommel
+            Hand(k, new Vector3(0f, -0.018f, 0f));
 
             // Notary: a chunky .38 sidearm with an orange stripe on the slide.
             Color gun = new Color(0.2f, 0.21f, 0.23f);
@@ -410,7 +491,6 @@ namespace HazardPay.Player
         {
             if (viewRoot == null) return;
             float dt = Time.deltaTime;
-            swingAnim = Mathf.MoveTowards(swingAnim, 0f, dt * 4f);
             kickAnim = Mathf.MoveTowards(kickAnim, 0f, dt * 10f);
             footAnim = Mathf.MoveTowards(footAnim, 0f, dt * 4f);
 
@@ -420,8 +500,7 @@ namespace HazardPay.Player
                 if (muzzleTimer <= 0f && muzzleLight != null) muzzleLight.enabled = false;
             }
 
-            float swing = Mathf.Sin(swingAnim * Mathf.PI);
-            knifeModel.transform.localRotation = Quaternion.Euler(swing * 50f, -swing * 40f, 0f);
+            AnimateKnife(dt);
             pistolModel.transform.localRotation = Quaternion.Euler(-kickAnim * 12f, 0f, 0f);
 
             // The boot swings up into view when kicking.

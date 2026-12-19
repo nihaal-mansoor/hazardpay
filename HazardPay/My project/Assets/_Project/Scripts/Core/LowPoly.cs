@@ -151,6 +151,29 @@ namespace HazardPay.Core
             return cache[key] = b.Build(key);
         }
 
+        /// <summary>
+        /// A flat plate from a convex outline drawn in the side view (x = forward/z, y = up), listed clockwise,
+        /// extruded 1 unit across (x from -0.5 to 0.5; scale x for thickness). Knife blades, fins, signs.
+        /// </summary>
+        public static Mesh Plate(string name, Vector2[] outline)
+        {
+            string key = "plate_" + name;
+            if (cache.TryGetValue(key, out Mesh cached) && cached != null) return cached;
+            Vector2 c = Vector2.zero;
+            foreach (Vector2 p in outline) c += p;
+            c /= outline.Length;
+            Vector3 F(Vector2 p, float x) => new Vector3(x, p.y, p.x);
+            var b = new Builder();
+            for (int i = 0; i < outline.Length; i++)
+            {
+                Vector2 p0 = outline[i], p1 = outline[(i + 1) % outline.Length];
+                b.Tri(F(c, 0.5f), F(p0, 0.5f), F(p1, 0.5f));      // right face
+                b.Tri(F(c, -0.5f), F(p1, -0.5f), F(p0, -0.5f));   // left face
+                b.Quad(F(p0, 0.5f), F(p0, -0.5f), F(p1, -0.5f), F(p1, 0.5f)); // edge
+            }
+            return cache[key] = b.Build(key);
+        }
+
         /// <summary>Collects triangles with their own vertices and face normals.</summary>
         private class Builder
         {

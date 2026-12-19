@@ -585,6 +585,17 @@ namespace HazardPay.Core
             leverComponent.HandleRenderer = handle.GetComponent<Renderer>();
             Sign(lever, "LAUNCH LEVER\nHOLD E", new Vector3(0f, 2.05f, -0.4f), Vector3.zero, 0.025f, Color.white);
 
+            // Shift Clock (right wall, by the door): hold E to wait aboard until the night shift.
+            Transform clock = Group("ShiftClock", root);
+            clock.localPosition = new Vector3(5.92f, 0f, 4.2f);
+            Box(clock, "Panel", new Vector3(0f, 1.75f, 0f), new Vector3(0.12f, 1.0f, 1.3f), new Color(0.12f, 0.13f, 0.15f));
+            Box(clock, "Bezel", new Vector3(-0.02f, 2.32f, 0f), new Vector3(0.1f, 0.14f, 1.3f), companyOrange);
+            Box(clock, "NightLamp", new Vector3(-0.07f, 1.32f, 0f), new Vector3(0.04f, 0.1f, 0.9f), new Color(0.3f, 0.45f, 1f), default, true);
+            var shiftClock = clock.gameObject.AddComponent<ShiftClock>();
+            shiftClock.Face = Sign(clock, "--:--", new Vector3(-0.08f, 1.78f, 0f), new Vector3(0f, 90f, 0f), 0.05f, new Color(1f, 0.75f, 0.3f));
+            Sign(clock, "SHIFT CLOCK", new Vector3(-0.08f, 2.32f, 0f), new Vector3(0f, 90f, 0f), 0.018f, new Color(0.1f, 0.06f, 0.03f));
+            Sign(clock, "HOLD E: WAIT FOR NIGHT", new Vector3(-0.08f, 1.47f, 0f), new Vector3(0f, 90f, 0f), 0.014f, Color.white);
+
             // Star map (front left): hold E to travel once a new planet is unlocked.
             Transform map = Group("StarMap", root);
             map.localPosition = new Vector3(-3.6f, 0f, 6.4f);

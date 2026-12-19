@@ -26,7 +26,7 @@ namespace HazardPay.UI
 
         private static readonly List<FeedLine> feed = new List<FeedLine>();
 
-        private float hitUntil, damageFlashUntil;
+        private float hitUntil, damageFlashUntil, fadeUntil, fadeLength = 1f;
         private HitResult lastHit;
 
         /// <summary>The settings screen is open (from the main menu or the pause menu).</summary>
@@ -64,6 +64,14 @@ namespace HazardPay.UI
             Instance.lastHit = result;
             Instance.hitUntil = Time.unscaledTime + (result.Killed ? 0.3f : 0.15f);
             if (result.Killed) Sfx.Play2D(Sfx.Kill, 0.7f);
+        }
+
+        /// <summary>Cuts to black and fades back in (time skips).</summary>
+        public static void FadeFromBlack(float seconds)
+        {
+            if (Instance == null) return;
+            Instance.fadeLength = Mathf.Max(0.1f, seconds);
+            Instance.fadeUntil = Time.unscaledTime + seconds;
         }
 
         public static void DamageFlash()
@@ -124,6 +132,7 @@ namespace HazardPay.UI
 
             float w = UiKit.Width, h = UiKit.Height;
             if (Time.unscaledTime < damageFlashUntil) UiKit.Rect(new Rect(0, 0, w, h), new Color(0.8f, 0f, 0f, 0.22f));
+            if (Time.unscaledTime < fadeUntil) UiKit.Rect(new Rect(0, 0, w, h), new Color(0f, 0f, 0f, Mathf.Clamp01((fadeUntil - Time.unscaledTime) / fadeLength * 1.3f)));
 
             if (ShowSettings)
             {

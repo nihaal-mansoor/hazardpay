@@ -24,6 +24,7 @@
 | Quota Board | Back wall, top | Nothing to press: quota, day, scrip, what to do next |
 | Nav Table | By the door, left | Hold E: travel to Sallow Mire (after the boss) |
 | Notice Board | Front wall, left of the door | Nothing to press: the whole loop in six lines |
+| Shift Clock | Right wall, by the door | Hold E (landed, before night): wait aboard until the night shift |
 
 Every task's inputs and time are logged to `%USERPROFILE%\AppData\LocalLow\DefaultCompany\Hazard Pay\PlaytestLogs\`, so after you play I can report how many presses each task really took.
 

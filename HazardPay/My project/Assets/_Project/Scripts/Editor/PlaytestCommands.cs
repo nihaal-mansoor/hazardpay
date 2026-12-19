@@ -292,6 +292,7 @@ namespace HazardPay.EditorTools
                 "lever" => Object.FindAnyObjectByType<LaunchLever>(),
                 "starmap" => Object.FindAnyObjectByType<StarMap>(),
                 "terminal" => Object.FindAnyObjectByType<Terminal>(),
+                "clock" => Object.FindAnyObjectByType<ShiftClock>(),
                 _ => null
             };
             if (target == null) return "error: no such station: " + which;
@@ -436,6 +437,14 @@ namespace HazardPay.EditorTools
                 n++;
             }
             return $"posed {n} rigs: {parsed}";
+        }
+
+        /// <summary>Freezes the knife at a moment of its swing (seconds, e.g. 0.04 wind-up, 0.13 strike); "off" releases it.</summary>
+        public static string FreezeSwing(string seconds)
+        {
+            var w = GM.Player.GetComponent<HazardPay.Player.WeaponController>();
+            w.DebugFreezeSwing = seconds == "off" ? -1f : float.Parse(seconds, CultureInfo.InvariantCulture);
+            return "ok";
         }
 
         /// <summary>Selects a hotbar slot (1-4), like pressing the number key.</summary>
