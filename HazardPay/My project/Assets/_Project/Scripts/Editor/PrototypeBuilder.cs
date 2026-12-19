@@ -67,6 +67,8 @@ namespace HazardPay.EditorTools
             palette.baseLit = baseLit;
             palette.glow = glow;
             palette.worldText = GetOrCreateTextMaterial();
+            palette.toonShader = Shader.Find("HazardPay/Toon");
+            palette.outlineFeatures = EnsureOutlineFeatures();
             game.AddComponent<GameManager>();
             game.AddComponent<Hud>();
             game.AddComponent<TerminalUI>();
@@ -82,6 +84,64 @@ namespace HazardPay.EditorTools
             // Keep running when the window loses focus (needed for co-op, and so alt-tab doesn't freeze the game).
             PlayerSettings.runInBackground = true;
             return "ok: built " + ScenePath;
+        }
+
+        /// <summary>
+        /// Adds the ink-outline full-screen effect to every URP renderer in the project (once), and returns them.
+        /// The art style switches them on and off at runtime.
+        /// </summary>
+        private static UnityEngine.Rendering.Universal.ScriptableRendererFeature[] EnsureOutlineFeatures()
+        {
+            string matPath = MaterialFolder + "/InkOutline.mat";
+            var outlineMat = AssetDatabase.LoadAssetAtPath<Material>(matPath);
+            if (outlineMat == null)
+            {
+                Shader shader = Shader.Find("HazardPay/InkOutline");
+                if (shader == null) return new UnityEngine.Rendering.Universal.ScriptableRendererFeature[0];
+                outlineMat = new Material(shader) { name = "InkOutline" };
+                AssetDatabase.CreateAsset(outlineMat, matPath);
+            }
+
+            var features = new System.Collections.Generic.List<UnityEngine.Rendering.Universal.ScriptableRendererFeature>();
+            foreach (string guid in AssetDatabase.FindAssets("t:UniversalRendererData"))
+            {
+                var data = AssetDatabase.LoadAssetAtPath<UnityEngine.Rendering.Universal.UniversalRendererData>(AssetDatabase.GUIDToAssetPath(guid));
+                if (data == null) continue;
+
+                var existing = data.rendererFeatures.FirstOrDefault(f => f != null && f.name == "InkOutline");
+                if (existing != null)
+                {
+                    features.Add(existing);
+                    continue;
+                }
+
+                var feature = ScriptableObject.CreateInstance<UnityEngine.Rendering.Universal.FullScreenPassRendererFeature>();
+                feature.name = "InkOutline";
+                feature.passMaterial = outlineMat;
+                feature.injectionPoint = UnityEngine.Rendering.Universal.FullScreenPassRendererFeature.InjectionPoint.BeforeRenderingPostProcessing;
+                feature.fetchColorBuffer = true;
+                feature.requirements = UnityEngine.Rendering.Universal.ScriptableRenderPassInput.Depth |
+                                       UnityEngine.Rendering.Universal.ScriptableRenderPassInput.Normal;
+
+                AssetDatabase.AddObjectToAsset(feature, data);
+                data.rendererFeatures.Add(feature);
+                if (AssetDatabase.TryGetGUIDAndLocalFileIdentifier(feature, out _, out long localId))
+                {
+                    var so = new SerializedObject(data);
+                    SerializedProperty map = so.FindProperty("m_RendererFeatureMap");
+                    if (map != null)
+                    {
+                        map.arraySize++;
+                        map.GetArrayElementAtIndex(map.arraySize - 1).longValue = localId;
+                        so.ApplyModifiedPropertiesWithoutUndo();
+                    }
+                }
+                data.SetDirty();
+                EditorUtility.SetDirty(data);
+                features.Add(feature);
+            }
+            AssetDatabase.SaveAssets();
+            return features.ToArray();
         }
 
         private static Material GetOrCreateTextMaterial()

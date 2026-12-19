@@ -13,6 +13,41 @@ namespace HazardPay.Core
         public Material glow;
         [Tooltip("Material using the HazardPay/WorldText shader, so signs are hidden behind walls.")]
         public Material worldText;
+        [Tooltip("HazardPay/Toon shader, used by the toon art styles.")]
+        public Shader toonShader;
+        [Tooltip("The ink-outline full-screen effects on the URP renderers (switched by the art style).")]
+        public UnityEngine.Rendering.Universal.ScriptableRendererFeature[] outlineFeatures;
+
+        private bool useToon;
+
+        /// <summary>Switches every world material between URP Lit and toon shading.</summary>
+        public bool UseToon
+        {
+            get => useToon;
+            set
+            {
+                useToon = value;
+                foreach (Material m in cache.Values)
+                    if (m != null) ApplyShader(m);
+            }
+        }
+
+        public void SetOutlines(bool on)
+        {
+            if (outlineFeatures == null) return;
+            foreach (var feature in outlineFeatures)
+                if (feature != null) feature.SetActive(on);
+        }
+
+        private void ApplyShader(Material m)
+        {
+            Shader target = useToon && toonShader != null ? toonShader
+                : baseLit != null ? baseLit.shader : m.shader;
+            if (m.shader == target) return;
+            Color emission = m.HasProperty("_EmissionColor") ? m.GetColor("_EmissionColor") : Color.black;
+            m.shader = target;
+            if (emission.maxColorComponent > 0.001f) m.EnableKeyword("_EMISSION");
+        }
 
         private Material textMaterial;
 
@@ -79,6 +114,7 @@ namespace HazardPay.Core
                 m.SetColor("_EmissionColor", Color.black);
             }
 
+            ApplyShader(m);
             cache[(colour, key)] = m;
             return m;
         }

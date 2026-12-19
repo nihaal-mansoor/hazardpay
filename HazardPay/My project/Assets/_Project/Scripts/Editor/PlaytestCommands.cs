@@ -304,6 +304,13 @@ namespace HazardPay.EditorTools
 
         public static string InputSummary() => InputTracker.Summary();
 
+        /// <summary>0 = toon + outlines, 1 = plain low-poly, 2 = toon without outlines.</summary>
+        public static string SetArtStyle(string index)
+        {
+            ArtStyle.Set(int.Parse(index));
+            return "style " + ArtStyle.Current;
+        }
+
         /// <summary>"40 fixed" or "40 legacy": starts the jump test (runs over many frames). Read with JumpTestReport.</summary>
         public static string StartJumpTest(string args)
         {

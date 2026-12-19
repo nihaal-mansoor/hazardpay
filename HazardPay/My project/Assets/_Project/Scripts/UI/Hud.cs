@@ -332,7 +332,7 @@ namespace HazardPay.UI
 
         private const string TestKeys =
             "TEST KEYS:  F5 skip to next time of day · F6 +100 credits · F7 god mode\n" +
-            "            F8 spawn a rare creature · F9 free Boss Lure";
+            "            F8 spawn a rare creature · F9 free Boss Lure · F10 next art style";
 
         private static void DrawBriefing(GameManager gm)
         {

@@ -158,7 +158,7 @@ Candidates, to decide after the next playtest. My top three come first.
 | Step | What | Who | Needs |
 | --- | --- | --- | --- |
 | 1 | **Flow:** ship stations (deposit chute, shop rack, launch lever, contract monitor), the hold-vs-tap rules, Q quick-heal, input tracker and click report | Me | **Done** (2026-12-19) |
-| 2 | **Art direction:** mood board, then 2 to 3 in-game style tests | Me builds, you choose | Your pick |
+| 2 | **Art direction:** mood board, then 2 to 3 in-game style tests | Me builds, you choose | Style tests built (F10 in game); draft guide in `docs/art/STYLE-GUIDE.md`; **waiting for your pick** |
 | 3 | **Asset sourcing:** shortlist per category, licence log | Me shortlists, you download or buy anything behind an account | Budget decision |
 | 4 | **Environment art:** ship and Scrapyard Moon in the chosen style | Me | Assets from step 3 |
 | 5 | **Characters and creatures:** player body and arms, creature models, procedural and clip animation | Me + packs, or a commissioned artist | Assets |

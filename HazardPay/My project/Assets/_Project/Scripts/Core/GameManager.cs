@@ -78,6 +78,7 @@ namespace HazardPay.Core
             if (GetComponent<TerminalUI>() == null) gameObject.AddComponent<TerminalUI>();
             if (GetComponent<BagUI>() == null) gameObject.AddComponent<BagUI>();
             if (GetComponent<InputTracker>() == null) gameObject.AddComponent<InputTracker>();
+            if (GetComponent<ArtStyle>() == null) gameObject.AddComponent<ArtStyle>();
         }
 
         private void Update()
