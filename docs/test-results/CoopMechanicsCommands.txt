@@ -1,0 +1,18 @@
+RESULT: PASS  level->radius: silence 0.0, whisper 1.2 (0-2), talk 8.0 (6-8), raised 18.0, shout 25.0 (18-25)
+PASS  radius never shrinks as the voice gets louder; meter tones whisper 0 (0), talk 1 (1 amber), shout 2 (2 red)
+PASS  throttle: shout at t=0 -> 21.5 m, t=0.3 -> 0.0 (suppressed), t=0.6 -> 21.5; sub-whisper makes nothing; noises seen 2 (2), last radius 21.5
+PASS  walkie crackle: radius 3.0 m (small), once; with the setting off: 0 noises (0)
+PASS  Pipe Lurker 10 m away: asleep=Ambush, after whisper=Ambush, normal talk=Ambush, shout=Chase (Ambush, Ambush, Ambush, Chase)
+PASS  Reserve Drum dropped from 3 m: 160 -> 150 (lost 10, expected 1-64), wear 0.06
+PASS  Gauge Cluster dropped from 3 m: 16 -> 15
+PASS  Tallow Brick (sturdy) dropped from 3 m: 18 -> 18, wear 0.00
+PASS  fragile item set down from 0.4 m: 160 -> 160 (unchanged)
+PASS  breakage today 11 = credits lost 11
+PASS  12 hard hits: 160 -> 48, floor 48 (30%)
+PASS  hammered item is visibly darker (wear 0.70)
+PASS  Trophy carried into a wall at 9 m/s: 300 -> 191, booked 109
+PASS  a slow bump (2 m/s) costs nothing
+PASS  what the chute would pay for the three damaged items: 213 (undamaged 336)
+
+--- console ---
+[00:42:10] [bridge] exec HazardPay.EditorTools.CoopMechanicsCommands.Run all -> PASS  level->radius: silence 0.0, whisper 1.2 (0-2), talk 8.0 (6-8), raised 18.0, shout 25.0 (18-25)

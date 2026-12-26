@@ -1,0 +1,4 @@
+﻿RESULT: started Wind, Crouch, Tells, Herd, Random, Needs, Memory, FoodChain, Scavenge, Scent, Thief, Tug, Raid (read with BrainCommands.Report)
+--- console ---
+[12:34:10] [bridge] exec HazardPay.EditorTools.BrainCommands.Run all -> started Wind, Crouch, Tells, Herd, Random, Needs, Memory, FoodChain, Scavenge, Scent, Thief, Tug, Raid (read with BrainCommands.Report)
+

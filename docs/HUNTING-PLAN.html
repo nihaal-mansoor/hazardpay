@@ -1,0 +1,603 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hazard Pay · The Hunt: progression, loot and loop</title>
+<style>
+@font-face { font-family: "Oswald"; src: url("../HazardPay/My%20project/Assets/_Project/UI/Resources/HazardPayUI/Fonts/Oswald-SemiBold.ttf"); font-weight: 600; }
+@font-face { font-family: "Oswald"; src: url("../HazardPay/My%20project/Assets/_Project/UI/Resources/HazardPayUI/Fonts/Oswald-Regular.ttf"); font-weight: 400; }
+@font-face { font-family: "Roboto Condensed"; src: url("../HazardPay/My%20project/Assets/_Project/UI/Resources/HazardPayUI/Fonts/RobotoCondensed-Regular.ttf"); font-weight: 400; }
+@font-face { font-family: "Roboto Condensed"; src: url("../HazardPay/My%20project/Assets/_Project/UI/Resources/HazardPayUI/Fonts/RobotoCondensed-Medium.ttf"); font-weight: 500; }
+
+:root {
+  --paper: #EFE6D2; --paper2: #E3D3B0; --ink: #1E1B18; --muted: #5d554b;
+  --mustard: #C8962E; --orange: #C4622D; --rust: #8E3B26; --teal: #2F6E6A; --walnut: #5A3A24;
+  --violet: #6B5BA8; --coral: #E9785F; --pale: #F2E3A0; --night: #2A2547;
+  --common: #9A958C; --uncommon: #5E9E4A; --rare: #3C7CC4; --epic: #8A4FBF; --legendary: #E0A21B;
+  --r1: #B9B65A; --r2: #4FA394; --r3: #D9825B; --r4: #7FB6D1; --r5: #8A6BB8;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.45 "Roboto Condensed", "Arial Narrow", Arial, sans-serif; }
+h1, h2, h3, .big { font-family: "Oswald", Impact, "Arial Narrow", sans-serif; font-weight: 600; letter-spacing: .02em; text-transform: uppercase; margin: 0; }
+h2 { font-size: 34px; display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+h2 .n { color: var(--orange); font-size: 22px; }
+h3 { font-size: 19px; }
+.wrap { max-width: 1140px; margin: 0 auto; padding: 0 28px; }
+section { padding: 56px 0 24px; border-top: 3px solid var(--ink); }
+.lede { color: var(--muted); font-size: 19px; margin: 6px 0 26px; max-width: 800px; }
+.tag { display: inline-block; font: 600 12px "Oswald", sans-serif; letter-spacing: .08em; text-transform: uppercase; padding: 3px 9px; border: 2px solid var(--ink); border-radius: 20px; background: var(--pale); vertical-align: middle; }
+.tag.prop { background: #fff; border-style: dashed; }
+.tag.dec { background: var(--teal); color: #fff; border-color: var(--teal); }
+.tag.new { background: var(--coral); color: var(--ink); }
+
+/* hero */
+header { background: var(--night); color: var(--paper); padding: 54px 0 46px; position: relative; overflow: hidden; }
+header h1 { font-size: 64px; line-height: 1; }
+header h1 span { color: var(--mustard); }
+header p { font-size: 21px; margin: 12px 0 26px; color: #d9cfe9; }
+.pillars { display: flex; gap: 14px; flex-wrap: wrap; }
+.pillar { position: relative; z-index: 1; background: rgba(42,37,71,.92); border: 2px solid rgba(255,255,255,.25); border-radius: 14px; padding: 12px 18px; min-width: 200px; }
+.pillar b { font: 600 22px "Oswald", sans-serif; text-transform: uppercase; display: block; }
+.pillar.a b { color: var(--coral); } .pillar.b b { color: var(--mustard); } .pillar.c b { color: #9fd3c9; } .pillar.d b { color: #c9b6f0; }
+.hills { position: absolute; right: -30px; top: 30px; width: 440px; opacity: .9; }
+
+.grid { display: grid; gap: 16px; }
+.g2 { grid-template-columns: repeat(2, 1fr); } .g3 { grid-template-columns: repeat(3, 1fr); } .g4 { grid-template-columns: repeat(4, 1fr); } .g5 { grid-template-columns: repeat(5, 1fr); }
+@media (max-width: 900px) { .g2, .g3, .g4, .g5 { grid-template-columns: 1fr 1fr; } header h1 { font-size: 44px; } .hills { display: none; } }
+.card { background: #fff; border: 2px solid var(--ink); border-radius: 14px; padding: 16px 18px; box-shadow: 4px 4px 0 var(--ink); }
+.card h3 { margin-bottom: 6px; }
+.card p { margin: 4px 0; }
+.small { font-size: 15px; color: var(--muted); }
+svg text { font-family: "Roboto Condensed", "Arial Narrow", sans-serif; }
+svg .h { font-family: "Oswald", Impact, sans-serif; font-weight: 600; text-transform: uppercase; }
+.fig { background: #fff; border: 2px solid var(--ink); border-radius: 16px; padding: 10px; box-shadow: 4px 4px 0 var(--ink); }
+
+/* nested loops */
+.nest { border: 3px solid var(--ink); border-radius: 22px; padding: 16px 18px 18px; }
+.nest .lab { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; flex-wrap: wrap; margin-bottom: 10px; }
+.nest .lab b { font: 600 22px "Oswald", sans-serif; text-transform: uppercase; }
+.nest .lab span { font-size: 16px; }
+.n4 { background: var(--paper2); } .n3 { background: #f6efdf; } .n2 { background: #fff; } .n1 { background: var(--pale); }
+.reward { color: var(--rust); font-weight: 500; }
+
+/* formula */
+.formula { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.fb { border: 2px solid var(--ink); border-radius: 12px; padding: 10px 14px; text-align: center; background: #fff; min-width: 120px; box-shadow: 3px 3px 0 var(--ink); }
+.fb b { display: block; font: 600 20px "Oswald", sans-serif; text-transform: uppercase; }
+.fb span { font-size: 14px; color: var(--muted); }
+.op { font: 600 30px "Oswald", sans-serif; }
+
+/* rarity */
+.rar { border-radius: 14px; padding: 14px; color: #fff; border: 2px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); }
+.rar b { font: 600 21px "Oswald", sans-serif; text-transform: uppercase; display: block; }
+.rar .x { font: 600 30px "Oswald", sans-serif; display: block; line-height: 1.1; }
+.rar p { margin: 6px 0 0; font-size: 15px; }
+.c0 { background: var(--common); } .c1 { background: var(--uncommon); } .c2 { background: var(--rare); } .c3 { background: var(--epic); } .c4 { background: var(--legendary); color: var(--ink); }
+.chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.chip { border: 2px solid var(--ink); border-radius: 30px; padding: 5px 13px; background: #fff; font-size: 15px; }
+.chip.dark { background: #34305a; color: var(--paper); border-color: #8A6BB8; }
+.chip.ok { background: #e3f0ec; border-color: var(--teal); }
+.dots { display: grid; grid-template-columns: repeat(25, 1fr); gap: 5px; margin: 10px 0; }
+.dots i { aspect-ratio: 1; border-radius: 50%; background: #d8d0c0; }
+.dots i.gold { background: var(--legendary); box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--legendary); }
+
+/* reveal mock */
+.reveal { background: var(--night); color: var(--paper); border-radius: 16px; padding: 18px; display: grid; grid-template-columns: 140px 1fr; gap: 18px; align-items: center; border: 2px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); }
+.reveal .stamp { display: inline-block; border: 3px solid var(--legendary); color: var(--legendary); font: 600 26px "Oswald", sans-serif; padding: 2px 14px; transform: rotate(-4deg); text-transform: uppercase; }
+.reveal .val { white-space: nowrap; font: 600 32px "Oswald", sans-serif; color: var(--mustard); }
+
+/* stalker */
+.stalker { background: var(--night); color: var(--paper); }
+.stalker section { border-top-color: var(--coral); }
+.stalker .lede { color: #cfc6e6; }
+.stalker .card { background: #34305a; color: var(--paper); border-color: #0f0d1e; box-shadow: 4px 4px 0 #0f0d1e; }
+.stalker .card .small { color: #bdb4d8; }
+.stalker h3.sub { margin: 30px 0 12px; color: var(--pale); }
+.phase { position: relative; padding-top: 44px; }
+.phase .num { position: absolute; top: 0; left: 0; width: 34px; height: 34px; border-radius: 50%; background: var(--coral); color: var(--night); font: 600 18px "Oswald", sans-serif; display: flex; align-items: center; justify-content: center; }
+.meter { height: 10px; border-radius: 6px; background: #1b1833; margin-top: 10px; overflow: hidden; }
+.meter i { display: block; height: 100%; background: linear-gradient(90deg, var(--mustard), var(--coral)); }
+.strike { border: 3px solid var(--coral); border-radius: 16px; padding: 16px 18px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+@media (max-width: 900px) { .strike { grid-template-columns: 1fr; } .reveal { grid-template-columns: 1fr; } }
+.strike b { font: 600 20px "Oswald", sans-serif; text-transform: uppercase; display: block; color: var(--coral); }
+
+/* earned */
+.rules { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+@media (max-width: 900px) { .rules { grid-template-columns: 1fr; } }
+.rule { display: grid; grid-template-columns: 44px 1fr; gap: 12px; align-items: start; }
+.rule .ic { width: 44px; height: 44px; border-radius: 12px; background: var(--mustard); border: 2px solid var(--ink); display: flex; align-items: center; justify-content: center; font: 600 20px "Oswald", sans-serif; }
+.rule b { font: 600 18px "Oswald", sans-serif; text-transform: uppercase; display: block; }
+
+/* decisions */
+.decided { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px 22px; }
+@media (max-width: 900px) { .decided { grid-template-columns: 1fr; } }
+.decided div { display: grid; grid-template-columns: 26px 1fr; gap: 8px; align-items: baseline; }
+.decided div::before { content: "✓"; font: 600 18px "Oswald", sans-serif; color: var(--teal); }
+.q { background: #fff; border: 2px solid var(--ink); border-radius: 14px; padding: 14px 16px; box-shadow: 3px 3px 0 var(--ink); }
+.q h3 { font-size: 17px; margin-bottom: 8px; }
+.q label { display: flex; gap: 8px; align-items: baseline; padding: 4px 0; cursor: pointer; }
+.q input[type=radio] { accent-color: var(--teal); transform: translateY(2px); }
+textarea { width: 100%; min-height: 90px; border: 2px solid var(--ink); border-radius: 10px; padding: 10px; font: inherit; }
+button { font: 600 20px "Oswald", sans-serif; text-transform: uppercase; background: var(--teal); color: #fff; border: 2px solid var(--ink); border-radius: 12px; padding: 12px 26px; box-shadow: 4px 4px 0 var(--ink); cursor: pointer; }
+button:active { transform: translate(2px,2px); box-shadow: 2px 2px 0 var(--ink); }
+#copied { margin-left: 14px; color: var(--teal); font-weight: 500; }
+footer { padding: 30px 0 60px; color: var(--muted); font-size: 15px; }
+</style>
+</head>
+<body>
+
+<header>
+  <svg class="hills" viewBox="0 0 560 260" aria-hidden="true">
+    <circle cx="430" cy="70" r="38" fill="#F2E3A0" opacity=".9"/>
+    <circle cx="455" cy="62" r="34" fill="#2A2547"/>
+    <path d="M0 200 Q90 120 180 170 T360 150 T560 120 V260 H0Z" fill="#4FA394" opacity=".55"/>
+    <path d="M0 230 Q120 170 240 215 T460 190 T560 200 V260 H0Z" fill="#8A6BB8"/>
+    <g fill="#B9B65A"><ellipse cx="300" cy="140" rx="26" ry="18"/><ellipse cx="350" cy="120" rx="20" ry="14"/><ellipse cx="250" cy="125" rx="16" ry="11"/></g>
+    <g stroke="#E3D3B0" stroke-width="2"><line x1="300" y1="158" x2="292" y2="205"/><line x1="300" y1="158" x2="310" y2="205"/><line x1="350" y1="134" x2="344" y2="190"/><line x1="350" y1="134" x2="358" y2="190"/><line x1="250" y1="136" x2="246" y2="195"/><line x1="250" y1="136" x2="256" y2="195"/></g>
+    <g fill="#E9785F"><circle cx="120" cy="214" r="4"/><circle cx="136" cy="214" r="4"/></g>
+  </svg>
+  <div class="wrap">
+    <span class="tag" style="background:var(--mustard)">Plan · v2 · 2026-12-21</span>
+    <h1 style="margin-top:16px">Hazard Pay<br><span>The Hunt</span></h1>
+    <p>You hunt the planet. Something on it hunts you.</p>
+    <div class="pillars">
+      <div class="pillar a"><b>Hunting only</b>Creatures are the only income</div>
+      <div class="pillar d"><b>Haul it</b>Carry, load, drive: no inventory</div>
+      <div class="pillar b"><b>Earned</b>Every reward traces back to a deed</div>
+      <div class="pillar c"><b>Random</b>Chance sets up the hunt; skill settles it</div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+<!-- 1 LOOP -->
+<section>
+  <h2><span class="n">01</span>The loop</h2>
+  <p class="lede">One day = 12 minutes + night. The clock starts the moment the ship lands.</p>
+  <div class="grid g2" style="align-items:center">
+    <div class="fig">
+      <svg viewBox="0 0 600 615" role="img" aria-label="The daily hunting loop">
+        <defs>
+          <marker id="ar" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1E1B18"/></marker>
+          <marker id="arw" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#E3D3B0"/></marker>
+        </defs>
+        <circle cx="300" cy="300" r="275" fill="none" stroke="#E9785F" stroke-width="3" stroke-dasharray="10 8"/>
+        <text x="300" y="604" text-anchor="middle" class="h" font-size="17" fill="#C4622D">After dusk the Stalker hunts you while you hunt</text>
+        <g stroke="#1E1B18" stroke-width="3" fill="none" marker-end="url(#ar)">
+          <path d="M357.9 98.1 A210 210 0 0 1 401.8 116.3"/><path d="M483.7 198.2 A210 210 0 0 1 501.9 242.1"/>
+          <path d="M501.9 357.9 A210 210 0 0 1 483.7 401.8"/><path d="M401.8 483.7 A210 210 0 0 1 357.9 501.9"/>
+          <path d="M242.1 501.9 A210 210 0 0 1 198.2 483.7"/><path d="M116.3 401.8 A210 210 0 0 1 98.1 357.9"/>
+          <path d="M98.1 242.1 A210 210 0 0 1 116.3 198.2"/><path d="M198.2 116.3 A210 210 0 0 1 242.1 98.1"/>
+        </g>
+        <g stroke="#1E1B18" stroke-width="3">
+          <circle cx="300" cy="90" r="54" fill="#C8962E"/>
+          <circle cx="448.5" cy="151.5" r="54" fill="#9fd3c9"/>
+          <circle cx="510" cy="300" r="54" fill="#E9785F"/>
+          <circle cx="448.5" cy="448.5" r="54" fill="#B9B65A"/>
+          <circle cx="300" cy="510" r="54" fill="#8A6BB8"/>
+          <circle cx="151.5" cy="448.5" r="54" fill="#7FB6D1"/>
+          <circle cx="90" cy="300" r="54" fill="#C4622D"/>
+          <circle cx="151.5" cy="151.5" r="54" fill="#E0A21B"/>
+        </g>
+        <g text-anchor="middle" font-size="14" fill="#1E1B18">
+          <text x="300" y="86" class="h" font-size="18">Land</text><text x="300" y="104">clock starts</text>
+          <text x="448.5" y="147" class="h" font-size="18">Track</text><text x="448.5" y="165">wind · signs</text>
+          <text x="510" y="296" class="h" font-size="18">Shoot</text><text x="510" y="314">spare the organs</text>
+          <text x="448.5" y="444" class="h" font-size="18">Carry</text><text x="448.5" y="462">ragdoll · 2 hands</text>
+          <text x="300" y="506" class="h" font-size="18" fill="#fff">Load</text><text x="300" y="524" fill="#fff">dump in the bed</text>
+          <text x="151.5" y="444" class="h" font-size="18">Drive</text><text x="151.5" y="462">fuel · cargo</text>
+          <text x="90" y="296" class="h" font-size="18" fill="#fff">Cut open</text><text x="90" y="314" fill="#fff">organs revealed</text>
+          <text x="151.5" y="147" class="h" font-size="18">Cash in</text><text x="151.5" y="165">sell · vat · quota</text>
+        </g>
+        <text x="300" y="288" text-anchor="middle" class="h" font-size="40">One day</text>
+        <text x="300" y="318" text-anchor="middle" font-size="18" fill="#5d554b">12 min + night</text>
+        <text x="300" y="344" text-anchor="middle" font-size="15" fill="#5d554b">push your luck: one more?</text>
+      </svg>
+    </div>
+    <div class="grid" style="gap:14px">
+      <div class="card"><h3>Four meters to gamble against</h3>
+        <div class="chips" style="margin-top:8px"><span class="chip">⏱ Clock</span><span class="chip">⛽ Fuel</span><span class="chip">🔧 Buggy health</span><span class="chip">📦 Bed weight</span></div>
+        <p class="small" style="margin-top:8px">"One more before dark" is the moment we design for.</p></div>
+      <div class="card"><h3>The payoff</h3><p>Cutting the carcass open reveals the <b>organs</b>. Usually common, sometimes rare, and very rarely a <b style="color:#b37d00">super rare organ</b> worth a fortune.</p></div>
+      <div class="card"><h3>Left behind = death</h3><p>The ship launches at 04:00. Anyone outside dies and loses everything they carried.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 2 TIME SCALES -->
+<section>
+  <h2><span class="n">02</span>Loops inside loops</h2>
+  <p class="lede">Each loop ends with a reward that starts the next one.</p>
+  <div class="nest n4">
+    <div class="lab"><b>Forever · across runs</b><span class="reward">Rank, Field Guide, Record Wall</span></div>
+    <div class="nest n3">
+      <div class="lab"><b>One run · 3-day cycles</b><span class="reward">New region, new weapon, a Benefit</span></div>
+      <div class="nest n2">
+        <div class="lab"><b>One day · 12 min + night</b><span class="reward">A loaded bed, the sale, the quota bar moving</span></div>
+        <div class="nest n1">
+          <div class="lab"><b>One kill</b><span class="reward">The cut: which organs, what condition</span></div>
+          <div class="chips"><span class="chip">read the wind</span><span class="chip">stalk</span><span class="chip">clean shot</span><span class="chip">carry it out</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 A DAY -->
+<section>
+  <h2><span class="n">03</span>A day on the clock</h2>
+  <p class="lede">Day is for hunting. After dusk the Stalker comes out, night pays more, and the danger climbs.</p>
+  <div class="fig">
+    <svg viewBox="0 0 1000 275" role="img" aria-label="Day timeline">
+      <defs>
+        <linearGradient id="sky" x1="0" x2="1">
+          <stop offset="0" stop-color="#F2E3A0"/><stop offset=".45" stop-color="#F6EBC0"/>
+          <stop offset=".54" stop-color="#E9785F"/><stop offset=".64" stop-color="#6B5BA8"/><stop offset="1" stop-color="#2A2547"/>
+        </linearGradient>
+        <linearGradient id="risk" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#E9785F" stop-opacity=".85"/><stop offset="1" stop-color="#E9785F" stop-opacity=".1"/></linearGradient>
+      </defs>
+      <rect x="40" y="40" width="920" height="54" rx="12" fill="url(#sky)" stroke="#1E1B18" stroke-width="3"/>
+      <rect x="522" y="40" width="263" height="54" fill="none" stroke="#1E1B18" stroke-width="3" stroke-dasharray="6 5"/>
+      <text x="653" y="72" text-anchor="middle" class="h" font-size="16" fill="#fff">Boss window</text>
+      <text x="120" y="72" class="h" font-size="18">Day</text>
+      <text x="945" y="72" text-anchor="end" class="h" font-size="18" fill="#F2E3A0">Night ×1.5 pay</text>
+      <path d="M522 250 C600 244 700 205 960 165 L960 255 L522 255Z" fill="url(#risk)"/>
+      <path d="M40 250 L522 250 C600 244 700 205 960 165" fill="none" stroke="#C4622D" stroke-width="3"/>
+      <circle cx="522" cy="250" r="6" fill="#C4622D"/>
+      <text x="50" y="240" font-size="14" fill="#5d554b">Daytime: only its signs (tracks, a missing carcass)</text>
+      <text x="540" y="270" font-size="14" fill="#C4622D" font-weight="600">The Stalker comes out at dusk ↑</text>
+      <g font-size="14" fill="#1E1B18" text-anchor="middle">
+        <line x1="40" y1="94" x2="40" y2="112" stroke="#1E1B18" stroke-width="2"/><text x="40" y="128">07:00 land</text>
+        <line x1="522" y1="94" x2="522" y2="112" stroke="#1E1B18" stroke-width="2"/><text x="522" y="128">18:00 dusk</text>
+        <line x1="785" y1="94" x2="785" y2="112" stroke="#1E1B18" stroke-width="2"/><text x="785" y="128">00:00</text>
+        <line x1="894" y1="94" x2="894" y2="112" stroke="#1E1B18" stroke-width="2"/><text x="880" y="146">02:30 boss burrows</text>
+        <line x1="960" y1="94" x2="960" y2="112" stroke="#1E1B18" stroke-width="2"/><text x="948" y="128" font-weight="600">04:00 launch</text>
+      </g>
+      <text x="40" y="26" class="h" font-size="15" fill="#5d554b">The clock starts at landing</text>
+    </svg>
+  </div>
+</section>
+
+<!-- 4 HAUL -->
+<section>
+  <h2><span class="n">04</span>Haul it: the buggy is the core <span class="tag new">new</span></h2>
+  <p class="lede">Kills are physical. No inventory: you carry the body, dump it in the bed, drive it home and carry it aboard.</p>
+  <div class="fig">
+    <svg viewBox="0 0 1000 250" role="img" aria-label="Carry, load, drive, carry aboard">
+      <path d="M0 205 Q250 190 500 205 T1000 200 V250 H0Z" fill="#B9B65A" opacity=".45"/>
+      <!-- carrier -->
+      <g transform="translate(95 0)">
+        <circle cx="40" cy="92" r="14" fill="#C8962E" stroke="#1E1B18" stroke-width="3"/>
+        <rect x="22" y="104" width="36" height="58" rx="10" fill="#C8962E" stroke="#1E1B18" stroke-width="3"/>
+        <line x1="32" y1="162" x2="26" y2="202" stroke="#1E1B18" stroke-width="5"/><line x1="48" y1="162" x2="56" y2="202" stroke="#1E1B18" stroke-width="5"/>
+        <ellipse cx="40" cy="100" rx="58" ry="17" fill="#8A6BB8" stroke="#1E1B18" stroke-width="3" transform="rotate(-8 40 100)"/>
+        <path d="M-18 104 Q-30 128 -24 146" stroke="#1E1B18" stroke-width="4" fill="none"/><path d="M95 92 Q110 116 104 138" stroke="#1E1B18" stroke-width="4" fill="none"/>
+        <text x="40" y="236" text-anchor="middle" class="h" font-size="17">1 · Carry</text>
+      </g>
+      <path d="M235 150 L300 150" stroke="#1E1B18" stroke-width="3" marker-end="url(#ar)"/>
+      <!-- buggy -->
+      <g transform="translate(320 0)">
+        <rect x="20" y="118" width="250" height="50" rx="10" fill="#C8962E" stroke="#1E1B18" stroke-width="3"/>
+        <path d="M30 118 L60 70 L120 70 L130 118" fill="none" stroke="#5A3A24" stroke-width="6" stroke-linejoin="round"/>
+        <ellipse cx="185" cy="108" rx="44" ry="16" fill="#8A6BB8" stroke="#1E1B18" stroke-width="3"/>
+        <ellipse cx="230" cy="104" rx="30" ry="13" fill="#4FA394" stroke="#1E1B18" stroke-width="3"/>
+        <ellipse cx="205" cy="90" rx="26" ry="11" fill="#D9825B" stroke="#1E1B18" stroke-width="3"/>
+        <circle cx="70" cy="174" r="26" fill="#1E1B18"/><circle cx="70" cy="174" r="10" fill="#E3D3B0"/>
+        <circle cx="225" cy="174" r="26" fill="#1E1B18"/><circle cx="225" cy="174" r="10" fill="#E3D3B0"/>
+        <path d="M290 100 L290 140" stroke="#C4622D" stroke-width="4" marker-end="url(#ar)"/>
+        <text x="300" y="96" font-size="14" fill="#C4622D">sags</text>
+        <text x="145" y="236" text-anchor="middle" class="h" font-size="17">2 · Load &amp; 3 · Drive</text>
+      </g>
+      <path d="M640 150 L705 150" stroke="#1E1B18" stroke-width="3" marker-end="url(#ar)"/>
+      <!-- ship -->
+      <g transform="translate(720 0)">
+        <path d="M40 60 L230 60 L250 160 L20 160Z" fill="#E3D3B0" stroke="#1E1B18" stroke-width="3"/>
+        <rect x="100" y="60" width="70" height="26" fill="#2F6E6A" stroke="#1E1B18" stroke-width="3"/>
+        <path d="M70 160 L10 205 L80 205 L120 160Z" fill="#C4622D" stroke="#1E1B18" stroke-width="3"/>
+        <rect x="150" y="112" width="60" height="30" rx="4" fill="#8E3B26" stroke="#1E1B18" stroke-width="3"/>
+        <text x="180" y="132" text-anchor="middle" font-size="13" fill="#fff">cut table</text>
+        <text x="135" y="236" text-anchor="middle" class="h" font-size="17">4 · Carry aboard · cut · sell</text>
+      </g>
+    </svg>
+  </div>
+  <div class="grid g4" style="margin-top:18px">
+    <div class="card"><h3>🤲 Carry</h3><p class="small">Ragdoll bodies. Small: one player, two hands, slow, can't shoot. Big: two carriers, or drag it with the winch rope.</p></div>
+    <div class="card"><h3>📦 Load</h3><p class="small">Dump it in the bed. Bodies pile up with real physics. Weight makes the buggy sag, slows it and burns fuel.</p></div>
+    <div class="card"><h3>🛻 Drive</h3><p class="small">Heavy and planted. Rough driving can bounce cargo out. The engine is loud, and creatures can damage the buggy.</p></div>
+    <div class="card"><h3>⛽ Fuel</h3><p class="small">Run dry and you're stranded. Buy fuel, carry a jerry can, or render cheap organs into fuel at the vat.</p></div>
+  </div>
+  <div class="grid g3" style="margin-top:16px">
+    <div class="card"><h3>Earned after the first quota</h3><p class="small">Days 1–3: hunt Region 1 on foot, near the ship. Meet the quota and the company issues the buggy.</p></div>
+    <div class="card"><h3>Not a weapon</h3><p class="small">Roadkill bursts every organ (worth nothing), and ramming damages the buggy.</p></div>
+    <div class="card"><h3>Back aboard by 04:00</h3><p class="small">Left outside, the buggy is lost, and a replacement comes out of your credits.</p></div>
+  </div>
+</section>
+
+<!-- 5 PROGRESSION -->
+<section>
+  <h2><span class="n">05</span>Progression: five regions per planet</h2>
+  <p class="lede">Each region is farther from the ship than the last: more fuel and more risk, but bigger rewards. The boss opens the next one.</p>
+  <div class="fig">
+    <svg viewBox="0 0 1000 330" role="img" aria-label="Region progression map">
+      <path d="M95 250 C150 250 160 240 215 240 S330 110 385 110 S500 240 555 240 S670 110 725 110 S840 240 900 240" fill="none" stroke="#1E1B18" stroke-width="4" stroke-dasharray="2 10" stroke-linecap="round"/>
+      <g stroke="#1E1B18" stroke-width="3">
+        <rect x="40" y="215" width="70" height="56" rx="10" fill="#C8962E"/>
+        <circle cx="215" cy="240" r="50" fill="#B9B65A"/><circle cx="385" cy="110" r="50" fill="#4FA394"/>
+        <circle cx="555" cy="240" r="50" fill="#D9825B"/><circle cx="725" cy="110" r="50" fill="#7FB6D1"/>
+        <circle cx="900" cy="240" r="50" fill="#8A6BB8"/>
+      </g>
+      <text x="75" y="248" text-anchor="middle" class="h" font-size="15">Ship</text>
+      <g text-anchor="middle">
+        <text x="215" y="236" class="h" font-size="26">1</text><text x="215" y="258" font-size="14">The Flats</text>
+        <text x="385" y="106" class="h" font-size="26" fill="#fff">2</text><text x="385" y="128" font-size="14" fill="#fff">Bloomfen</text>
+        <text x="555" y="236" class="h" font-size="26">3</text><text x="555" y="258" font-size="14">The Ribs</text>
+        <text x="725" y="106" class="h" font-size="26">4</text><text x="725" y="128" font-size="14">Glass Dunes</text>
+        <text x="900" y="236" class="h" font-size="26" fill="#fff">5</text><text x="900" y="258" font-size="14" fill="#fff">The Canopy</text>
+      </g>
+      <g font-size="22" text-anchor="middle">
+        <circle cx="300" cy="175" r="17" fill="#fff" stroke="#1E1B18" stroke-width="2"/><text x="300" y="183">🔒</text>
+        <circle cx="470" cy="175" r="17" fill="#fff" stroke="#1E1B18" stroke-width="2"/><text x="470" y="183">🔒</text>
+        <circle cx="640" cy="175" r="17" fill="#fff" stroke="#1E1B18" stroke-width="2"/><text x="640" y="183">🔒</text>
+        <circle cx="812" cy="175" r="17" fill="#fff" stroke="#1E1B18" stroke-width="2"/><text x="812" y="183">🔒</text>
+      </g>
+      <g font-size="13" fill="#5d554b" text-anchor="middle">
+        <text x="215" y="312">on foot · near ship</text><text x="385" y="185">~0.4 km</text><text x="555" y="312">~0.6 km</text><text x="725" y="185">~0.8 km</text><text x="900" y="312">~1 km</text>
+      </g>
+      <text x="300" y="30" class="h" font-size="15" fill="#5d554b">🔒 = Survey Licence: kill the boss, bring the trophy aboard, the way opens next morning</text>
+      <g><rect x="930" y="40" width="62" height="40" rx="8" fill="#2A2547"/><text x="961" y="58" text-anchor="middle" font-size="11" fill="#F2E3A0" class="h">Next</text><text x="961" y="72" text-anchor="middle" font-size="11" fill="#F2E3A0" class="h">planet</text></g>
+      <path d="M900 190 C910 130 930 100 945 84" fill="none" stroke="#1E1B18" stroke-width="3" marker-end="url(#ar)"/>
+    </svg>
+  </div>
+
+  <div class="grid g5" style="margin-top:18px">
+    <div class="card" style="border-top:10px solid var(--r1)"><h3>1 · The Flats</h3><p class="small">Kiters · the Chameleon</p><p><b>Boss:</b> Bull Kiter</p><p><b>Unlocks:</b> Region 2 · Pistol</p><p class="small">value ×1</p></div>
+    <div class="card" style="border-top:10px solid var(--r2)"><h3>2 · Bloomfen</h3><p class="small">Bellows · +1 to design</p><p><b>Boss:</b> to design</p><p><b>Unlocks:</b> Region 3 · SMG</p><p class="small">value ×1.8</p></div>
+    <div class="card" style="border-top:10px solid var(--r3)"><h3>3 · The Ribs</h3><p class="small">Shellbacks · +1</p><p><b>Boss:</b> to design</p><p><b>Unlocks:</b> Region 4 · Sniper</p><p class="small">value ×3</p></div>
+    <div class="card" style="border-top:10px solid var(--r4)"><h3>4 · Glass Dunes</h3><p class="small">Prism Eels · +1</p><p><b>Boss:</b> to design</p><p><b>Unlocks:</b> Region 5 · Assault Rifle</p><p class="small">value ×5</p></div>
+    <div class="card" style="border-top:10px solid var(--r5)"><h3>5 · The Canopy</h3><p class="small">to design</p><p><b>Boss:</b> the apex</p><p><b>Unlocks:</b> next planet</p><p class="small">value ×8</p></div>
+  </div>
+  <p class="small" style="margin-top:10px">Weapons unlock in the store; you still have to buy them. Names are placeholders for now.</p>
+
+  <div class="grid g2" style="margin-top:22px; align-items:center">
+    <div class="fig">
+      <svg viewBox="0 0 520 280" role="img" aria-label="Quota per cycle">
+        <line x1="50" y1="240" x2="500" y2="240" stroke="#1E1B18" stroke-width="2"/>
+        <g stroke="#1E1B18" stroke-width="2">
+          <rect x="70" y="220" width="64" height="20" fill="#B9B65A"/>
+          <rect x="155" y="202" width="64" height="38" fill="#4FA394"/>
+          <rect x="240" y="168" width="64" height="72" fill="#D9825B"/>
+          <rect x="325" y="103" width="64" height="137" fill="#7FB6D1"/>
+          <rect x="410" y="20" width="64" height="220" fill="#8A6BB8"/>
+        </g>
+        <g text-anchor="middle" font-size="14">
+          <text x="102" y="212">650</text><text x="187" y="194">1,235</text><text x="272" y="160">2,347</text><text x="357" y="95">4,459</text><text x="442" y="14">8,472</text>
+          <text x="102" y="260">Cycle 1</text><text x="187" y="260">2</text><text x="272" y="260">3</text><text x="357" y="260">4</text><text x="442" y="260">5</text>
+        </g>
+      </svg>
+    </div>
+    <div class="card"><h3>The quota pulls you outward</h3>
+      <p>The quota rises ×1.9 each cycle, and region value rises with it. Staying in Region 1 stops paying by cycle 3.</p>
+      <p class="small">Target pace: about one new region per cycle. Falling behind is the pressure; nothing forces you.</p></div>
+  </div>
+</section>
+
+<!-- 6 ORGANS -->
+<section>
+  <h2><span class="n">06</span>Organs: what a carcass is worth <span class="tag new">new</span></h2>
+  <p class="lede">You don't sell the skin, you sell what's inside. Cut the carcass open and see what you got. Your shot and your cut decide whether it comes out whole.</p>
+
+  <div class="formula">
+    <div class="fb" style="border-color:var(--epic)"><b style="color:var(--epic)">Organ</b><span>its rarity sets the base</span></div><span class="op">×</span>
+    <div class="fb"><b>Size</b><span>0.7 – 1.4 · records</span></div><span class="op">×</span>
+    <div class="fb"><b>Condition</b><span>Intact 1 · Nicked ½ · Burst 0</span></div><span class="op">×</span>
+    <div class="fb"><b>Region</b><span>×1 to ×8</span></div>
+  </div>
+
+  <div class="grid g5" style="margin-top:22px">
+    <div class="rar c0"><b>Common</b><span class="x">every body</span><p>Liver, lungs · ~15 cr</p></div>
+    <div class="rar c1"><b>Uncommon</b><span class="x">40%</span><p>Glands · ~40 cr</p></div>
+    <div class="rar c2"><b>Rare</b><span class="x">8%</span><p>Odd organs · ~120 cr</p></div>
+    <div class="rar c3"><b>Epic</b><span class="x">2%</span><p>Mutations · ~400 cr</p></div>
+    <div class="rar c4"><b>Legendary</b><span class="x">1 in 200</span><p>The super rare organ · ~1,500 cr</p></div>
+  </div>
+  <p class="small" style="margin-top:8px">Chances are per carcass. Night, rare variants and big, old creatures raise them. A boss's heart is always Legendary.</p>
+
+  <div class="grid g2" style="margin-top:22px; align-items:center">
+    <div class="card">
+      <h3>1 in 200 carcasses</h3>
+      <div class="dots" id="dots"></div>
+      <p class="small">About one Legendary organ every few runs. That's the story the crew retells.</p>
+    </div>
+    <div class="reveal">
+      <svg viewBox="0 0 140 140" aria-hidden="true"><circle cx="70" cy="70" r="62" fill="#E0A21B" opacity=".18"/><circle cx="70" cy="70" r="44" fill="#E0A21B" opacity=".3"/><path d="M70 104 C40 86 34 60 50 48 C60 40 68 46 70 54 C72 46 80 40 90 48 C106 60 100 86 70 104Z" fill="#E0A21B" stroke="#F2E3A0" stroke-width="3"/><ellipse cx="58" cy="60" rx="7" ry="4" fill="#fff" opacity=".6"/></svg>
+      <div>
+        <div class="small" style="color:#bdb4d8">The reveal: it glows as you lift it out. Don't slip now.</div>
+        <div class="big" style="font-size:24px">Heartstone</div>
+        <span class="stamp">Legendary</span> <span style="margin-left:10px">Intact · size 1.2</span>
+        <div class="val">1,500 × 1.2 × 1 = 1,800 cr</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid g3" style="margin-top:18px">
+    <div class="card"><h3>🎯 Your shot</h3><p class="small">Bullets through the body can burst organs. Head and neck shots keep the inside clean, but they're harder.</p></div>
+    <div class="card"><h3>🔪 Your cut</h3><p class="small">Open it along the guide line. Slip and you nick an organ. Hit the bile sac and it spoils the organs around it.</p></div>
+    <div class="card"><h3>🧪 Rare organs make rare recipes</h3><p class="small">Epic organs make premium vat products. A Legendary organ makes a better lure: a stronger boss with a bigger trophy.</p></div>
+  </div>
+  <div class="grid g2" style="margin-top:16px">
+    <div class="card"><h3>Stomach finds</h3><p class="small">About 1 in 8 carcasses has something inside: ammo, a flare, a battery, a credit chip, or (rarely) a weapon mod.</p></div>
+    <div class="card"><h3>Burst = nothing</h3><p class="small">Roadkill, a shredded body or a botched cut. The rare stuff only goes to clean hunters.</p></div>
+  </div>
+</section>
+</main>
+
+<!-- 7 STALKER -->
+<div class="stalker">
+<div class="wrap">
+<section>
+  <h2><span class="n" style="color:var(--coral)">07</span>The Stalker <span class="tag new">reworked</span></h2>
+  <p class="lede">It hunts you while you hunt something else. It always stays on your blind side, comes out only after dusk, and gets stronger with every kill. Killing it is close to impossible.</p>
+
+  <div class="grid g2" style="align-items:center">
+    <svg viewBox="0 0 520 300" role="img" aria-label="The Stalker keeps to the blind side" style="background:#1b1833;border-radius:16px">
+      <defs><radialGradient id="cone" cx="0" cy=".5" r="1"><stop offset="0" stop-color="#9fd3c9" stop-opacity=".55"/><stop offset="1" stop-color="#9fd3c9" stop-opacity="0"/></radialGradient><radialGradient id="coneL" cx="1" cy=".5" r="1"><stop offset="0" stop-color="#9fd3c9" stop-opacity=".55"/><stop offset="1" stop-color="#9fd3c9" stop-opacity="0"/></radialGradient></defs>
+      <!-- lone player -->
+      <line x1="262" y1="50" x2="262" y2="260" stroke="#3a3466" stroke-width="2" stroke-dasharray="4 6"/>
+      <path d="M140 150 L245 95 A118 118 0 0 1 245 205 Z" fill="url(#cone)"/>
+      <circle cx="140" cy="150" r="13" fill="#C8962E" stroke="#E3D3B0" stroke-width="3"/>
+      <path d="M60 230 C30 200 30 110 70 80" fill="none" stroke="#E9785F" stroke-width="3" stroke-dasharray="6 6" marker-end="url(#arw)"/>
+      <g fill="#E9785F"><ellipse cx="56" cy="238" rx="6" ry="3.5"/><ellipse cx="72" cy="238" rx="6" ry="3.5"/></g>
+      <text x="140" y="34" text-anchor="middle" class="h" font-size="15" fill="#E9785F">Alone: a blind side</text>
+      <text x="100" y="280" text-anchor="middle" font-size="13" fill="#cfc6e6">it moves where you aren't looking</text>
+      <!-- pair -->
+      <path d="M400 150 L495 100 A107 107 0 0 1 495 200 Z" fill="url(#cone)"/>
+      <path d="M380 150 L285 100 A107 107 0 0 0 285 200 Z" fill="url(#coneL)"/>
+      <circle cx="400" cy="150" r="13" fill="#C8962E" stroke="#E3D3B0" stroke-width="3"/>
+      <circle cx="380" cy="150" r="13" fill="#4FA394" stroke="#E3D3B0" stroke-width="3"/>
+      <text x="390" y="34" text-anchor="middle" class="h" font-size="15" fill="#9fd3c9">Back to back: no blind side</text>
+      <text x="390" y="280" text-anchor="middle" font-size="13" fill="#cfc6e6">watch each other's backs</text>
+    </svg>
+    <div>
+      <h3 style="color:var(--coral)">How it behaves</h3>
+      <div class="grid" style="gap:10px; margin-top:10px">
+        <div class="card"><b>🌗 Only after dusk.</b> <span class="small">By day you find only its signs.</span></div>
+        <div class="card"><b>👀 Seen = gone.</b> <span class="small">Catch it watching and it slips away. You only ever get glimpses.</span></div>
+        <div class="card"><b>🔇 Uses your noise.</b> <span class="small">It moves while you shoot, drive or shout, and freezes when it's quiet.</span></div>
+        <div class="card"><b>⏳ Picks its moment.</b> <span class="small">Alone, hands full with a carcass, loading the bed, refuelling.</span></div>
+      </div>
+    </div>
+  </div>
+
+  <h3 class="sub">It evolves with every kill (one run)</h3>
+  <div class="grid g4">
+    <div class="card phase"><span class="num">0</span><h3>Watcher</h3><p class="small">Glimpses, tracks. Takes a carcass you left behind.</p><div class="meter"><i style="width:20%"></i></div></div>
+    <div class="card phase"><span class="num">1</span><h3>Hunter</h3><p class="small">After its first kill: faster, and strikes lone players.</p><div class="meter"><i style="width:45%"></i></div></div>
+    <div class="card phase"><span class="num">2</span><h3>Ghost</h3><p class="small">Quieter, fewer glimpses. Can cut off a pair.</p><div class="meter"><i style="width:70%"></i></div></div>
+    <div class="card phase" style="border-color:var(--coral)"><span class="num">3</span><h3 style="color:var(--coral)">Armed</h3><p class="small">If you die with a gun, it takes it. Its first shots are wild; every shot it aims better.</p><div class="meter"><i style="width:100%"></i></div></div>
+  </div>
+  <p class="small" style="margin-top:10px;color:#bdb4d8">It feeds on kills: crew deaths and the creatures it takes down. Each night you stay out, it grows.</p>
+
+  <h3 class="sub">Handling it</h3>
+  <div class="grid g4">
+    <div class="card"><h3>👥 Watch backs</h3><p class="small">It only lives in a blind side. Two players back to back leave it nowhere to stand.</p></div>
+    <div class="card"><h3>🔦 Light</h3><p class="small">Flares, headlights and the ship's floodlights push it back.</p></div>
+    <div class="card"><h3>🚫 Don't feed it</h3><p class="small">Every death makes it stronger. Going home early is a real choice.</p></div>
+    <div class="card" style="border-color:var(--legendary)"><h3 style="color:var(--legendary)">☠ Kill it?</h3><p class="small">Close to impossible. If a crew ever does, it's a Legendary trophy and their names go on the wall for good.</p></div>
+  </div>
+
+  <div class="strike" style="margin-top:22px">
+    <div><b>If it strikes</b>You're pinned. The crew has 4 seconds to drive it off.</div>
+    <div><b>If nobody does</b>You die and drop everything you carried. Your gun is now its gun.</div>
+    <div><b>Driven off</b>It comes back the next night as your nemesis, still as strong as you made it.</div>
+  </div>
+</section>
+</div>
+</div>
+
+<main class="wrap">
+<!-- 8 RANDOMNESS -->
+<section>
+  <h2><span class="n">08</span>Where randomness lives</h2>
+  <p class="lede">Random decides what happens. Skill decides how it ends.</p>
+  <div class="grid g4">
+    <div class="card"><h3>🌬 Wind</h3><p class="small">A new direction each day. Scent travels downwind.</p></div>
+    <div class="card"><h3>🌫 Day conditions</h3><p class="small">Fog, storm, heatwave, migration day.</p></div>
+    <div class="card"><h3>🦌 Herds</h3><p class="small">Where they graze and how many shifts every day.</p></div>
+    <div class="card"><h3>✨ Variants</h3><p class="small">Old, giant, pale, gilded: rare spawns with better organs.</p></div>
+    <div class="card"><h3>🫀 Organs</h3><p class="small">What's inside every carcass, down to 1 in 200.</p></div>
+    <div class="card"><h3>👑 Boss traits</h3><p class="small">Each summon rolls a temperament.</p></div>
+    <div class="card"><h3>👁 The Stalker</h3><p class="small">Who it picks, when, and how it grows.</p></div>
+    <div class="card"><h3>🎁 Benefits</h3><p class="small">After each quota: pick 1 of 3 random perks.</p></div>
+  </div>
+</section>
+
+<!-- 9 META -->
+<section>
+  <h2><span class="n">09</span>Across runs</h2>
+  <p class="lede">A failed quota ends the run and resets credits. These stay: more options and bragging rights, never raw power.</p>
+  <div class="grid g4">
+    <div class="card"><h3>⭐ Rank</h3><p class="small">XP from kills. Each rank adds new Benefits to the pool and a suit badge.</p></div>
+    <div class="card"><h3>📖 Field Guide</h3><p class="small">One page per species, variant and organ, filled only by your own kills.</p></div>
+    <div class="card"><h3>🏆 Record Wall</h3><p class="small">Biggest catch and rarest organ, with the hunter's name.</p></div>
+    <div class="card"><h3>🧪 Recipe Book</h3><p class="small">Vat recipes you've discovered stay discovered.</p></div>
+  </div>
+</section>
+
+<!-- 10 EARNED -->
+<section>
+  <h2><span class="n">10</span>Earned, not given</h2>
+  <p class="lede">You can always name the deed that got you something.</p>
+  <div class="rules">
+    <div class="rule"><div class="ic">0</div><div><b>Nothing free</b>Every run starts with 0 credits and a knife.</div></div>
+    <div class="rule"><div class="ic">!</div><div><b>Deeds unlock</b>"Unlocked: first night survived", not "day 4". The buggy comes after the first quota.</div></div>
+    <div class="rule"><div class="ic">×</div><div><b>Skill × luck</b>Luck puts the organ inside; skill gets it out whole.</div></div>
+    <div class="rule"><div class="ic">↑</div><div><b>Risk pays</b>Night, distance and clean kills pay more.</div></div>
+    <div class="rule"><div class="ic">☠</div><div><b>Losses stick</b>Death, a stolen gun, a lost buggy, roadkill.</div></div>
+    <div class="rule"><div class="ic">★</div><div><b>Proof on the wall</b>Trophies, records, badges.</div></div>
+  </div>
+</section>
+
+<!-- 11 DECISIONS -->
+<section>
+  <h2><span class="n">11</span>Decisions</h2>
+  <p class="lede">Decided so far:</p>
+  <div class="card decided">
+    <div>Region gate: Survey Licence (boss trophy)</div>
+    <div>Weapons unlock from region bosses</div>
+    <div>Buggy earned after the first quota</div>
+    <div>Store unlocks by deeds</div>
+    <div>The vat renders cheap organs into fuel</div>
+    <div>5 rarity tiers, Common to Legendary</div>
+    <div>Stalker from day 2, after dusk only</div>
+    <div>Driven-off Stalker returns as your nemesis</div>
+    <div>Stomach finds: yes</div>
+    <div>Across runs: options and bragging rights only</div>
+    <div>Names: placeholders are fine for now</div>
+    <div>Physical hauling, no inventory for kills</div>
+    <div>Organs are the loot; 1 in 200 super rare</div>
+    <div>Stalker evolves, takes guns, nearly unkillable</div>
+  </div>
+
+  <p class="lede" style="margin-top:30px">New questions from this round:</p>
+  <div class="grid g2" id="qs"></div>
+  <div class="card" style="margin-top:16px"><h3>Anything else?</h3><textarea id="notes" placeholder="Ideas, changes, names..."></textarea></div>
+  <p style="margin-top:20px"><button onclick="copyAnswers()">Copy my answers</button><span id="copied"></span></p>
+  <textarea id="out" style="display:none"></textarea>
+</section>
+</main>
+
+<footer><div class="wrap">Hazard Pay · planning document v2 · full text plan in docs/HUNTING.md · nothing is built until approved.</div></footer>
+
+<script>
+const dots = document.getElementById("dots");
+for (let i = 0; i < 200; i++) { const d = document.createElement("i"); if (i === 137) d.className = "gold"; dots.appendChild(d); }
+
+const Q = [
+  ["Where do you cut the carcass open?", ["Aboard the ship, at the cut table: the crew watches the reveal (rec.)", "In the field, where you killed it (lighter loads, but you're exposed)", "Both: field cuts are faster to haul, ship cuts are safer"]],
+  ["What makes the Stalker evolve?", ["Every kill it makes: crew and creatures (rec.)", "Only crew deaths"]],
+  ["How long does its growth last?", ["The whole run; it resets when the run ends (rec.)", "One day; it resets each morning"]],
+  ["Can it ever be killed?", ["Close to impossible: a Legendary feat (rec.)", "Never: only driven off"]],
+  ["Can you get a stolen gun back?", ["Yes: it drops the gun when light drives it off (rec.)", "No: the gun is gone for the run"]],
+  ["Super rare organ chance", ["1 in 200 carcasses (rec.)", "1 in 100", "1 in 500"]],
+  ["Can cargo bounce out of the bed on rough driving?", ["Yes: drive carefully with a full bed (rec.)", "No"]],
+];
+const qs = document.getElementById("qs");
+Q.forEach(([t, opts], i) => {
+  const d = document.createElement("div"); d.className = "q";
+  d.innerHTML = `<h3>${i + 1}. ${t}</h3>` + opts.map((o, j) =>
+    `<label><input type="radio" name="q${i}" value="${o}" ${j === 0 ? "checked" : ""}> <span>${o}</span></label>`).join("");
+  qs.appendChild(d);
+});
+function copyAnswers() {
+  let s = "My decisions, round 2 (HUNTING-PLAN.html):\n";
+  Q.forEach(([t], i) => { const c = document.querySelector(`input[name=q${i}]:checked`); s += `${i + 1}. ${t} ${c ? c.value : "-"}\n`; });
+  const n = document.getElementById("notes").value.trim(); if (n) s += "Notes: " + n + "\n";
+  const done = () => document.getElementById("copied").textContent = "Copied. Paste it to Claude.";
+  if (navigator.clipboard) navigator.clipboard.writeText(s).then(done, () => fallback(s, done)); else fallback(s, done);
+}
+function fallback(s, done) { const o = document.getElementById("out"); o.style.display = "block"; o.value = s; o.select(); try { document.execCommand("copy"); done(); } catch (e) { document.getElementById("copied").textContent = "Select the text above and copy it."; } }
+</script>
+</body>
+</html>

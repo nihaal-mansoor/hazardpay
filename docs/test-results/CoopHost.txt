@@ -1,0 +1,14 @@
+﻿RESULT: session=Hosting code=LOCAL local=True error=
+online=True server=True localId=0 crew=1 lootScale=1 netGame=True
+  Contractor 1 owner=True pos=(0.00, 0.00, 0.00) alive=True loot=0
+creatures=0 (replicas 0) items=0 corpses=0 carcasses=0 targets=1
+--- console ---
+[13:01:02] [bridge] ready
+[13:01:06] [bridge] ready
+[13:01:06] [bridge] ready
+[13:01:06] [Log] [Land] 77 chunks, 59136 triangles (LOD1), 75 ms, highest point 30.9 m
+[13:01:06] [Log] [Flora] 821 instances in 132 ms
+[13:01:06] [Log] [GroundMask] 2048x2048, rasterise 2 ms, road texels 2126 (916 m2)
+[13:01:07] [Log] [World] built in 710 ms (land 75, navmesh 369, flora 132)
+[13:01:08] [bridge] exec HazardPay.EditorTools.PlaytestCommands.CoopHostLocal -> session=Hosting code=LOCAL local=True error=
+

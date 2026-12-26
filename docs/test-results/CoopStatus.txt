@@ -1,0 +1,8 @@
+﻿RESULT: session=Hosting code=LOCAL local=True error=
+online=True server=True localId=0 crew=2 lootScale=1 netGame=True
+  Contractor 1 owner=True pos=(-0.35, 1.25, -49.50) alive=True loot=0
+  Contractor 2 owner=False pos=(-1.45, 1.25, -49.50) alive=True loot=0
+creatures=0 (replicas 0) items=0 corpses=0 carcasses=0 targets=2
+--- console ---
+[13:01:19] [bridge] exec HazardPay.EditorTools.PlaytestCommands.CoopStatus -> session=Hosting code=LOCAL local=True error=
+

@@ -1,3 +1,4 @@
+using HazardPay.Data;
 using HazardPay.World;
 using UnityEngine;
 
@@ -23,21 +24,69 @@ namespace HazardPay.Core
         private static void BuildSites(GameManager gm, System.Random rng)
         {
             Sites.All.Clear();
-            BuildContainerYard(rng);
-            BuildRustQuarry(rng);
-            BuildPipeField(rng);
-            BuildWreckSite(rng);
-            BuildRenderingPlant(rng);
-            BuildRibcage(rng);
-            RegisterInteriorSite();
+            if (Features.OldDrossSites)
+            {
+                BuildContainerYard(rng);
+                BuildRustQuarry(rng);
+                BuildPipeField(rng);
+                BuildWreckSite(rng);
+                BuildRibcage(rng);
+            }
+            if (Features.RenderingPlant) { BuildRenderingPlant(rng); RegisterInteriorSite(); }
 
-            Sites.Add("Burrow Crater", "Bring a Brood Lure, after dark", PadCenter, 13f);
+            Sites.Add("Burrow Crater", Features.LurePad ? "Bring a Brood Lure, after dark" : "Something big dug here", PadCenter, 13f);
 
             // The open ground between the sites: a few roamers by day, a hunting pack at night.
-            SiteInfo field = Sites.Add("Open ground", "", Vector3.zero, 0f);
-            field.Hidden = true;
-            field.Day = new[] { new Resident(Content.Scuttler, 2), new Resident(Content.Siphon, 1) };
-            field.Night = new[] { new Resident(Content.Scuttler, 3, pack: true, aggressive: true) };
+            if (Features.OldDrossSites)
+            {
+                SiteInfo field = Sites.Add("Open ground", "", Vector3.zero, 0f);
+                field.Hidden = true;
+                field.Day = new[] { new Resident(Content.Scuttler, 2), new Resident(Content.Siphon, 1) };
+                field.Night = new[] { new Resident(Content.Scuttler, 3, pack: true, aggressive: true) };
+            }
+            // Each built region keeps its own residents (placeholder species until T10). The spawner places them near contractors.
+            foreach (Region r in Regions.All)
+            {
+                if (!r.Built) continue;
+                SiteInfo field = Sites.Add(r.Name, "", new Vector3(r.Centre.x, 0f, r.Centre.y), r.Radius);
+                field.Hidden = true;
+                field.Region = r.Id;
+                field.Day = RegionResidents(r, false);
+                field.Night = RegionResidents(r, true);
+            }
+        }
+
+        private static Resident[] RegionResidents(Region r, bool night)
+        {
+            var list = new System.Collections.Generic.List<Resident>();
+            int total = night ? r.NightPopulation : r.DayPopulation;
+            foreach (string name in r.Species)
+            {
+                Creatures.SpeciesKit kit = Creatures.SpeciesKits.For(name);
+                if (kit != null)
+                {
+                    list.AddRange(kit.Residents(night));
+                    continue;
+                }
+                if (name == "Kiter")
+                {
+                    list.Add(new Resident(Content.Kiter, total, herd: true)); // Count = animals kept in all; they spawn as herds of 5-9
+                    continue;
+                }
+                if (name == "Chameleon")
+                {
+                    list.Add(new Resident(Content.Chameleon, night ? 3 : 2)); // lone ambushers, on top of the herds
+                    continue;
+                }
+                CreatureData data = name == "Scuttler" ? Content.Scuttler : name == "Rustback" ? Content.Rustback : name == "Siphon" && Features.Siphon ? Content.Siphon : null;
+                if (data == null) continue;
+                int others = Mathf.Max(1, r.Species.Length - 1);
+                int each = data == Content.Scuttler ? Mathf.Max(1, total * 2 / 3) : Mathf.Max(1, total / 3 / others); // two thirds Scuttlers
+                // At night the Scuttlers hunt in packs (a pack of 3 counts as one unit here).
+                bool pack = night && data == Content.Scuttler;
+                list.Add(new Resident(data, pack ? Mathf.Max(1, each / 3) : each, pack: pack));
+            }
+            return list.ToArray();
         }
 
         /// <summary>A blinking beacon light at the top of a landmark.</summary>
@@ -71,6 +120,10 @@ namespace HazardPay.Core
 
             // A 3 x 3 grid of containers (some double-stacked), with lanes 6.6 m wide one way and 3.5 m the other.
             // The middle is the nest clearing; the corner facing the ship is left open as the way in.
+            if (Models.Available)
+                BuildModelYard(root, c, rng); // the Blender kit (WorldBuilder.Kit.cs)
+            else
+            {
             foreach (float x in new[] { -9f, 0f, 9f })
             foreach (float z in new[] { -9.5f, 0f, 9.5f })
             {
@@ -96,6 +149,7 @@ namespace HazardPay.Core
             PropKit.Block(crane, new Vector3(12.5f, 15.5f, 0f), new Vector3(0.06f, 9.6f, 0.06f), PropKit.Oil);
             PropKit.Block(crane, new Vector3(12.5f, 9.4f, 0f), new Vector3(2.4f, 2.6f, 6f), paint[rng.Next(paint.Length)], new Vector3(0f, 70f, 0f)); // hanging container
             Beacon(crane, new Vector3(0f, 21.5f, 0f), Amber, 30f, 1.6f, 0.5f);
+            }
 
             Nest(root, Vector3.zero, rng);
             Nest(root, new Vector3(-4.5f, 0f, 9.5f), rng);
@@ -104,7 +158,7 @@ namespace HazardPay.Core
 
             site.Day = new[] { new Resident(Content.Scuttler, 3, pack: true), new Resident(Content.Scuttler, 2), new Resident(Content.Siphon, 1) };
             site.Night = new[] { new Resident(Content.Scuttler, 3, pack: true, aggressive: true), new Resident(Content.Scuttler, 2, aggressive: true) };
-            site.Salvage = new[] { (Content.CopperCoil, 2, 3), (Content.GaugeCluster, 0, 1) };
+            site.Salvage = new[] { (Content.CopperCoil, 1, 2), (Content.GaugeCluster, 0, 1) };
         }
 
         /// <summary>A Scuttler nest: a dark patch with a clutch of eggs and shed carapace (visual only, walk-through).</summary>
@@ -172,7 +226,7 @@ namespace HazardPay.Core
             Beacon(ex, new Vector3(0f, 7.2f, 4.4f), new Color(1f, 0.4f, 0.1f), 30f, 1.1f, 0.5f);
 
             site.Day = new[] { new Resident(Content.Rustback, 3) };
-            site.Salvage = new[] { (Content.GaugeCluster, 1, 2), (Content.BatteryPack, 0, 1) };
+            site.Salvage = new[] { (Content.GaugeCluster, 1, 1), (Content.BatteryPack, 0, 1) };
             site.Night = new[] { new Resident(Content.Rustback, 2), new Resident(Content.Scuttler, 2, aggressive: true) };
         }
 
@@ -220,7 +274,7 @@ namespace HazardPay.Core
             Beacon(tower, new Vector3(-2.1f, 29.2f, 0.8f), RedGlow, 35f, 2.4f, 0.6f);
 
             site.Day = new[] { new Resident(Content.Scuttler, 2) };
-            site.Salvage = new[] { (Content.CopperCoil, 1, 2), (Content.BatteryPack, 0, 1) };
+            site.Salvage = new[] { (Content.CopperCoil, 1, 1) };
             site.Night = new[]
             {
                 new Resident(Content.PipeLurker, 4, ambush: true),
@@ -255,14 +309,18 @@ namespace HazardPay.Core
             Transform root = SiteRoot("Wreck", c);
 
             Transform wreck = PropKit.ShipWreck(root, Vector3.zero, 35f);
-            CrewModel.Build(wreck, new Vector3(4.85f, 0f, -2.5f), 90f, CrewModel.Pose.Sitting, null, 1);
-            CrewModel.Build(wreck, new Vector3(7.5f, 0f, 5.5f), 200f, CrewModel.Pose.FaceDown, null, 2);
-            PropKit.Bones(wreck, new Vector3(8f, 0f, -1f), rng, 4);
+            // Far side: the camp (Story.cs) owns the camp side. Both can be carried (solo) and rendered at the Intake Chute.
+            DeadBody.MakeFound(CrewModel.Build(wreck, new Vector3(-4.85f, 0f, -6.2f), -90f, CrewModel.Pose.Sitting, null, 1), "Tamsin",
+                new Vector3(0f, 0.6f, 0f), new Vector3(0.6f, 1.2f, 0.6f));
+            DeadBody.MakeFound(CrewModel.Build(wreck, new Vector3(-8.5f, 0f, 7.5f), 20f, CrewModel.Pose.FaceDown, null, 2), "M.",
+                new Vector3(0f, 0.15f, 0.8f), new Vector3(0.7f, 0.3f, 1.8f));
+            PropKit.Bones(wreck, new Vector3(-8f, 0f, -7f), rng, 4);
             Beacon(wreck, new Vector3(-2f, 4.5f, -3f), new Color(0.3f, 0.55f, 1f), 25f, 2.2f, 0.12f);
 
             Quaternion turn = Quaternion.Euler(0f, 35f, 0f);
             PropKit.SupplyPod(root, turn * new Vector3(9.5f, 0f, -6.5f), 20f, true);
-            PropKit.BarrelCluster(root, turn * new Vector3(-7.5f, 0f, 5f), 10f, rng);
+            if (Models.Available) Models.Spawn("drum_pallet", root, turn * new Vector3(-7.5f, 0f, 5f), 10f);
+            else PropKit.BarrelCluster(root, turn * new Vector3(-7.5f, 0f, 5f), 10f, rng);
             PropKit.HazardSign(root, turn * new Vector3(-7f, 0f, 10f), 150f);
 
             foreach (Vector3 p in new[] { new Vector3(9f, 0f, 3f), new Vector3(-9f, 0f, -2f), new Vector3(2f, 0f, 10f), new Vector3(0f, 0f, -11f) })
@@ -270,7 +328,7 @@ namespace HazardPay.Core
 
             site.Day = new[] { new Resident(Content.Scuttler, 2), new Resident(Content.Siphon, 1) };
             site.Night = new[] { new Resident(Content.Scuttler, 3, pack: true, aggressive: true) };
-            site.Salvage = new[] { (Content.BlackBox, 1, 1), (Content.BatteryPack, 1, 2) };
+            site.Salvage = new[] { (Content.BlackBox, 1, 1), (Content.BatteryPack, 0, 1) };
         }
 
         // =====================================================================
@@ -283,6 +341,22 @@ namespace HazardPay.Core
             Transform root = SiteRoot("RenderingPlant", c);
             using var metal = PropKit.Use(Surface.Metal);
             Color companyOrange = PropKit.CompanyOrange;
+
+            if (Models.Spawn("rendering_plant", root, Vector3.zero, 0f) != null)
+            {
+                // The Blender plant (same footprint: hall 22 x 14, annex, two chimneys at (6, 9) and (-3, 9)).
+                // Its doorway is a 6 x 5.5 m recess whose back wall is at z = -1.6: the sealed door sits just in front.
+                PropKit.Block(root, new Vector3(0f, 2.75f, -1.585f), new Vector3(5.96f, 5.48f, 0.03f), new Color(0.12f, 0.12f, 0.13f));
+                Paint(root, "PLANT 3", new Vector3(0f, 6.58f, -2.11f), Vector3.zero, 2.1f, 0.6f, new Color(0.12f, 0.08f, 0.06f)); // on the logo plate, under its orange tab
+                Paint(root, Names.CorpUpper, new Vector3(0f, 8.05f, -2.07f), Vector3.zero, 7f, 0.5f, new Color(0.1f, 0.05f, 0.02f));
+                SignPlate(root, "STAFF ENTRANCE\nALL VISITORS ARE STAFF", new Vector3(0f, 4.4f, -1.62f), Vector3.zero, 2.6f, 0.6f,
+                    new Color(0.85f, 0.82f, 0.75f), new Color(0.7f, 0.12f, 0.08f));
+                BuildPlantDoor(root);
+                Beacon(root, new Vector3(6f, 28.4f, 9f), Color.white, 40f, 0.9f, 0.12f);
+                Beacon(root, new Vector3(-3f, 24.4f, 9f), Color.white, 30f, 1.3f, 0.12f);
+                BuildPlantYard(root, site, c, rng);
+                return;
+            }
 
             Box(root, "Hall", new Vector3(0f, 5f, 5f), new Vector3(22f, 10f, 14f), Steel * 0.85f);
             PropKit.Block(root, new Vector3(0f, 10.15f, 5f), new Vector3(22.4f, 0.3f, 14.4f), DarkSteel);
@@ -309,12 +383,20 @@ namespace HazardPay.Core
             PropKit.Piece(root, LowPoly.Prism(10), new Vector3(-3f, 23.5f, 9f), new Vector3(2.1f, 1f, 2.1f), Color.white * 0.85f);
             Beacon(root, new Vector3(6f, 30.4f, 9f), Color.white, 40f, 0.9f, 0.12f);
             Beacon(root, new Vector3(-3f, 26.4f, 9f), Color.white, 30f, 1.3f, 0.12f);
+            BuildPlantYard(root, site, c, rng);
+        }
 
+        /// <summary>The plant's yard (vats, fuel tank, floodlight, smelter), spawn points and residents.</summary>
+        private static void BuildPlantYard(Transform root, SiteInfo site, Vector3 c, System.Random rng)
+        {
             // The yard in front: vats, a fuel tank, a floodlight aimed at the door.
             PropKit.RenderVat(root, new Vector3(-15f, 0f, -7f), 0f);
             PropKit.RenderVat(root, new Vector3(15f, 0f, -5f), 140f);
             PropKit.FuelTank(root, new Vector3(-6f, 0f, -12f), 90f);
             PropKit.FloodlightTower(root, new Vector3(7f, 0f, -10f), -41f);
+
+            // The smelter on the ridge behind the plant (Blender model): its furnace glow is a landmark at night.
+            if (Models.Available) BuildModelSmelter(root, new Vector3(-20f, 0f, 35f));
 
             foreach (Vector3 p in new[] { new Vector3(-8f, 0f, -6f), new Vector3(8f, 0f, -4f), new Vector3(-17f, 0f, -1f), new Vector3(15f, 0f, 3f), new Vector3(0f, 0f, 15f) })
                 site.SpawnPoints.Add(c + p);
@@ -322,7 +404,7 @@ namespace HazardPay.Core
                 site.AmbushPoints.Add(c + p);
 
             site.Day = new[] { new Resident(Content.Rustback, 1), new Resident(Content.Scuttler, 3, pack: true) };
-            site.Salvage = new[] { (Content.TallowBrick, 2, 3), (Content.BatteryPack, 0, 1) };
+            site.Salvage = new[] { (Content.TallowBrick, 1, 2) };
             site.Night = new[]
             {
                 new Resident(Content.Scuttler, 3, pack: true, aggressive: true),
@@ -342,6 +424,9 @@ namespace HazardPay.Core
             using var bone = PropKit.Use(Surface.Bone);
             skeleton.localPosition = c;
             skeleton.localRotation = Quaternion.Euler(0f, 15f, 0f);
+            bool model = Models.Spawn("ribcage_skeleton", skeleton, Vector3.zero, 0f) != null; // tools/blender/round2_ribcage.py (spine + skull collide, ribs are overhead)
+            if (!model)
+            {
             // Spine and skull sit flat on the ground (no gap underneath to wedge into).
             Box(skeleton, "Spine", new Vector3(0f, 0.7f, 0f), new Vector3(1.4f, 1.4f, 26f), Bone);
             Box(skeleton, "Skull", new Vector3(0f, 1.5f, 15f), new Vector3(3.5f, 3f, 4.5f), Bone);
@@ -352,6 +437,7 @@ namespace HazardPay.Core
                 float z = -10f + i * 3f;
                 Box(skeleton, "Rib_L" + i, new Vector3(-2.85f, 5.06f, z), new Vector3(0.5f, 7f, 0.5f), Bone, new Vector3(0f, 0f, 38f));
                 Box(skeleton, "Rib_R" + i, new Vector3(2.85f, 5.06f, z), new Vector3(0.5f, 7f, 0.5f), Bone, new Vector3(0f, 0f, -38f));
+            }
             }
             PropKit.Bones(skeleton, new Vector3(5f, 0f, -6f), rng, 6);
 

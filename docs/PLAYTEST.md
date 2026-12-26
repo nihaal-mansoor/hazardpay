@@ -102,3 +102,15 @@ Play a full run (3 days). Things to look out for:
 8. **Night from the ship:** the Shift Clock (hold E) skips to the night shift.
 
 Tell me what felt fun, what felt like a chore, and anything that looked broken.
+
+## Test plan: feel, atmosphere and interactions (2026-12-19, late)
+Solo first, then co-op (see COOP.md). Things to look out for:
+
+1. **Landing and launch:** after pulling the lever, an outside shot shows the ship dropping through the haze on its engines and thumping down; launching shows it climbing away. Space/E/Esc skips. In co-op each of you sees it.
+2. **Night:** no glowing outline "wireframe", moonlit shapes readable, dust doesn't glow like stars. Press F for the helmet lamp (everyone has one now): a soft beam with dust drifting in it. Creature eyes show as points in the fog before the bodies do. Distant calls now and then (outside, at night).
+3. **Hits:** sparks off armour, dark spray off flesh, glowing splashes off weak points; creatures flinch away from where you hit them and collapse with a thud and a last twitch. Pistol: muzzle flash, smoke, brass casings bouncing, the slide kicking back.
+4. **Your body:** your shadow walks with you; landing from a jump dips the view; walking sways gently; the weapon breathes when you stand still.
+5. **Inside the plant:** red emergency light. The main breaker (lobby, right wall) brings the lights up, but everything inside hears it. Blast doors slide (creatures shove them open). Pipe rooms jet scalding steam until you hold E on the red valve. Staff lockers sometimes hold loot. Notes on desks: tap E to read, E again to put down.
+6. **Outside:** clawed tracks lead out from creature haunts; field cases with notes at the wreck, skulls and the plant; embers and smoke from the smelter; steam cracks in front of it.
+7. **New models:** the wreck, plant building, vats, supply pods, skull, floodlights, signs, barriers, fuel tanks, cable spools, a wrecked truck, tyre stacks, girder piles; ship lockers and jump seats.
+8. **Co-op specifics:** doors, valves, the breaker and lockers should match on both screens; locker loot appears once for the whole crew.

@@ -1,0 +1,24 @@
+﻿M4.5 test run (T13), build 2026-12-24 ~12:58, Builds/Milestones/M4 and Builds/HazardPay-coop.zip refreshed.
+Suite | Result (PASS/FAIL) | File
+Vehicle Run all | 9/0 | Vehicle.txt
+Systems (SystemsRun all) | 38/0 | Systems.report.txt
+Carry | 16/0 | Carry.report.txt
+Sled | 6/0 | Sled.report.txt
+Organ | 13/0 | Organ.report.txt
+Vat | 11/0 | Vat.report.txt
+Crossbow | 7/0 | Crossbow.report.txt
+Map | 27/0 | Map.txt
+Brain | 14/0 | Brain.report.txt
+Stalker | 15/0 | Stalker.report.txt
+Region1 | 20/0 | Region1.report.txt
+Progression | 10/0 | Progression.report.txt
+Save | 6/0 | Save.report.txt
+Save Menu all / solo | 1/0 and 1/0 | SaveMenu-all.report.txt, SaveMenu-solo.report.txt
+Equipment | 19/0 (1 skip: old lure pad) | Equipment.txt
+Mechanics | 34/0 | Mechanics.txt
+Coop Offline | 20/0 | CoopOffline.report.txt
+AiPlaytest RunAll + Report | 7/0 | AiPlaytest.report.txt
+Coop Online (two copies, probe) | 76/0 | Coop-Online.report.txt
+Smoke test (-autoland): landed, launched, orbit; 0 Exception, 0 ICU | (Player.log)
+Build: BuildWindows ok, 0 error CS; zip and milestone copied (see the note below).
+Crash: Unity crashed at 12:21:44 during a Play entry (Organ run). Restarted; Carry, Sled, Organ rerun; Vat onward and everything after ran clean. A premature run was stopped by me and its output was not used. See _progress.txt.

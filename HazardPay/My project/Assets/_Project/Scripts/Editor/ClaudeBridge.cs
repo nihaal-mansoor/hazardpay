@@ -152,11 +152,13 @@ namespace HazardPay.EditorTools
                     return EditorApplication.ExecuteMenuItem(arg) ? "ok" : "error: menu item not found: " + arg;
 
                 case "play":
+                    EditorUtility.audioMasterMute = true; // Claude's test sessions are silent (the user asked)
                     EditorApplication.isPlaying = true;
                     return "ok";
 
                 case "stop":
                     EditorApplication.isPlaying = false;
+                    EditorUtility.audioMasterMute = false; // your own play sessions keep their sound
                     return "ok";
 
                 case "save":
@@ -409,7 +411,7 @@ namespace HazardPay.EditorTools
                 if (File.Exists(old)) File.Delete(old);
                 File.Move(ConsolePath, old);
             }
-            catch (IOException) { }
+            catch (Exception e) when (e is IOException || e is UnauthorizedAccessException) { } // a reader holding the old log must never kill the bridge
         }
 
         // ---------- Status ----------
@@ -417,7 +419,7 @@ namespace HazardPay.EditorTools
         private static void WriteStatus()
         {
             try { File.WriteAllText(StatusPath, StatusJson()); }
-            catch (IOException) { }
+            catch (Exception e) when (e is IOException || e is UnauthorizedAccessException) { } // a reader holding the old log must never kill the bridge
         }
 
         private static string StatusJson()

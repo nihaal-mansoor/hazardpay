@@ -1,0 +1,14 @@
+RESULT: [idle]
+PASS Wind: Rustback noticed a crouched contractor from upwind at 31.2, 31.2 m, from downwind at 2.7, 2.7 m (0 = never, stopped at 1.5 m); downwind gets 28.4 m closer (need 8). wind toward 25 deg (base 359), strength 0.70, gust period 23 s [override] [no gusts]
+PASS Crouch: Scuttler noticed the bot at (front: crouch 8.9 m, sprint 17.1 m; behind: crouch 2.7 m, sprint 6.0 m); crouching gets 5.7 m closer on average
+PASS Tells: 20 provocations, 20 attacks (5 after being shot), unfair attacks 0; attacks per kind: walk-in (Rustback) 5/5, provoked by a packmate (Scuttler) 5/5, shot (Rustback) 5/5, director hunt (Scuttler) 5/5
+    144.7 Rustback Tell/Lunge: suspicious 4.1 s, visible tell 3.5 s, exempt False
+    147.3 Scuttler Tell/Lunge: suspicious 2.6 s, visible tell 1.1 s, exempt False
+    147.4 Rustback Tell/Charge: suspicious 0.0 s, visible tell 0.0 s, exempt True
+    150.0 Scuttler Tell/Lunge: suspicious 2.6 s, visible tell 1.1 s, exempt False
+    156.2 Rustback Tell/Lunge: suspicious 4.3 s, visible tell 3.7 s, exempt False
+    158.8 Scuttler Tell/Lunge: suspicious 2.6 s, visible tell 1.1 s, exempt False
+PASS Herd: shot one Scuttler; 5/5 herd members within 30 m fled within 1.5 s (slowest 0.67 s), the one at 42 m stayed; [6 m: 0.22 s, 6 m: 0.30 s, 8 m: 0.67 s, 10 m: 0.42 s, 24 m: 0.48 s, 42 m: stayed]; flee headings 48 deg off straight-away (avg), shot one: Hostile
+PASS Random: 10 runs, identical path pairs 0/45, the two most alike still differ by 2.4 m, farthest end point 24 m from the start
+--- console ---
+[00:35:42] [bridge] exec HazardPay.EditorTools.BrainCommands.Report -> [idle]

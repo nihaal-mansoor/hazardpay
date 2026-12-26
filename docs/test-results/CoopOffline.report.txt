@@ -1,0 +1,24 @@
+﻿RESULT: [done]
+PASS  LiftOffline: together True, 380 kg, speed factor 0.525 (expected 0.525), body 0.03 m from the point between the lifters, no jump True; prompt was 'Hold E: Drag'
+PASS  LiftOffline: a partner at 0.6 speed: factor 0.315 (expected 0.315, the slower one's pace)
+PASS  LiftOffline: 4.0 m apart: factor 0.126 (waiting for them), still held True
+PASS  LiftOffline: pulled 6.0 m apart: dropped True (slipped)
+PASS  Wire: 12 organs -> 640 chars -> 12 organs, identical True
+PASS  SledBodies: loaded True (deck positions -0.04,0.58,-0.19 / -1.93,0.07,-13.77), pulled 9.8 m at 3.32 m/s average, the body still on the deck True
+PASS  GateMask: open mask 0; the host's mask with region 2 opens that gate True, the old mask closes it again True
+PASS  Gear: this machine's crew key 'crew-0f7027d1536d'; a loaded crewmate entry is kept True and written back the same True; a solo save has only the host's entry True; a new run forgets it True
+PASS  BossDrag: open ground, 6 s: walked 9.3 m, the body came 7.6 m; still held True (); pressed: nothing
+PASS  BossDrag: up the ramp: ship-local z of me/the body every 2 s -11.36/-13.03 -8.16/-9.3 -4.96/-6.44; aboard True after 6 s, held True (); pressed: Bull Kiter in Player 0.56 m, Head in hauler_hull 0.01 m, Head in Player 0.24 m
+PASS  Hooked: legs through the ramp (pressed: LegUpper in CargoRamp 0.41 m, LegUpper in Chunk_0_-1 0.04 m, LegUpper in Chunk_-1_-1 0.03 m); dragged, z -10.09 -7.89: in the hold True after 2 s ()
+PASS  Hooked: legs through the ramp (pressed: LegUpper in CargoRamp 0.46 m, LegUpper in Chunk_0_-1 0.37 m, LegUpper in Chunk_-1_-1 0.37 m); dragged, z -10 -9.98 [stuck: slipped 1x, torso (349.46, 41.35, 313.05) at 0.16,2.82,-9.98, v -0.05,-2.27,0.77, pressed: Head in hauler_hull 0.72 m] -10.31 -9.08 -6.77: in the hold True after 5 s ()
+PASS  Hooked: legs through the ramp (pressed: LegUpper in CargoRamp 0.49 m, LegUpper in Chunk_0_-1 0.22 m, LegUpper in Chunk_-1_-1 0.36 m); dragged, z -10.5 -9.81 -9.19: in the hold True after 3 s ()
+PASS  Hooked: legs through the ramp (pressed: LegUpper in CargoRamp 0.31 m); dragged, z -10.31 -8.05 -5.69: in the hold True after 3 s ()
+PASS  Hooked: legs through the ramp (pressed: LegUpper in CargoRamp 0.41 m, LegUpper in Chunk_0_-1 0.39 m, LegUpper in Chunk_-1_-1 0.39 m); dragged, z -9.59 -7.92: in the hold True after 2 s ()
+PASS  Hooked: legs through the ramp (pressed: LegUpper in CargoRamp 0.46 m, LegUpper in Chunk_0_-1 0.33 m, LegUpper in Chunk_-1_-1 0.38 m, LegUpper in Chunk_-1_-1 0.37 m, LegUpper in CargoRamp 0.45 m); dragged, z -10.54 -10.29 -9.95 -8.05: in the hold True after 4 s ()
+PASS  SlowWalk: asked for 1.60 m/s, walked 1.59 m/s at 387 frames a second
+PASS  SlowWalk: asked for 2.48 m/s, walked 2.47 m/s at 389 frames a second
+PASS  SlowWalk: asked for 3.30 m/s, walked 3.30 m/s at 357 frames a second
+PASS  SlowWalk: asked for 5.50 m/s, walked 5.50 m/s at 385 frames a second
+--- console ---
+[12:54:17] [bridge] exec HazardPay.EditorTools.CoopCommands.Report -> [done]
+

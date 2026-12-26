@@ -32,6 +32,8 @@ namespace HazardPay.World
                 {
                     Title = "Launch lever",
                     Details = $"Ends the day early. Anyone outside is left behind.  ({gm.DayCycle.ClockText})",
+                    Hint = gm.PayDayShort > 0 ? $"Pay day: you are {gm.PayDayShort} credits short. Launching ends the contract"
+                        : Vehicles.BuggyFleet.OffPad ? "The buggy isn't on its pad: it stays behind" : null,
                     Action = "Hold E: Launch now",
                     HoldSeconds = 1.5f,
                     Allowed = !gm.PlayerDeadThisDay

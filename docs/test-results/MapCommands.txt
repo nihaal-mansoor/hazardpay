@@ -1,0 +1,17 @@
+RESULT: PASS world build 0.5 s total (target < 6): land 40 ms (56 chunks, 43008 LOD1 triangles, highest 30.9 m), navmesh 253 ms, flora 39 ms (361 instances)
+PASS Regions.At: 10/10 sample points right
+PASS region data: five records, Bloomfen tier 1.8 / Canopy tier 8, Region 1 open, Region 2 locked; centres 400 .. 850 m from the ship
+PASS gate closed at the start: Closed=True, a ray along the pass hits it=True
+PASS unlock keeps it closed until the next landing (True), then it is gone and the pass is clear (True)
+PASS closed again for a new run
+PASS navmesh under 8/8 flat sample points across Region 1
+PASS a path from the ship to the closed gate exists
+PASS 26 of 56 chunks at LOD0, 16 with colliders (player at -2,-50)
+PASS ground collider within 60 m of the player matches Land.Height: 20/20 hits, worst difference 0.05 m
+PASS a chunk more than 200 m from the player has no ground collider
+PASS 11 creatures alive (cap 40), 0 outside Region 1, 0 more than 420 m from the player
+StuckScan 300 -> walks: clean=182 wall=4 low-ledge=1 SNAG=0 | snag culprits:  | low-ledge culprits: Chunk_1_-2 x1 | sample snag spots: |
+--- console ---
+[00:31:35] [bridge] ready
+[00:31:35] [bridge] exec HazardPay.EditorTools.MapCommands.Run all -> PASS world build 0.5 s total (target < 6): land 40 ms (56 chunks, 43008 LOD1 triangles, highest 30.9 m), navmesh 253 ms, flora 39 ms (361 instances)
+[00:31:35] [bridge] ready

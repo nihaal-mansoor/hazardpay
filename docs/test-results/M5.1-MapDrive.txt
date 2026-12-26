@@ -1,0 +1,3 @@
+RESULT: PASS Drive: ship -> closed gate in 21 s, arrived=True, stuck=False, closest 22 m, 4.1 m short of the gate line (the barrier must hold), buggy health 0.91
+--- console ---
+[14:07:15] [bridge] exec HazardPay.EditorTools.MapCommands.DriveReport -> PASS Drive: ship -> closed gate in 21 s, arrived=True, stuck=False, closest 22 m, 4.1 m short of the gate line (the barrier must hold), buggy health 0.91

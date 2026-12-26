@@ -1,0 +1,23 @@
+RESULT: [idle]
+PASS Wind: Rustback noticed a crouched contractor from upwind at 31.2, 31.2 m, from downwind at 2.7, 2.7 m (0 = never, stopped at 1.5 m); downwind gets 28.4 m closer (need 8). wind toward 25 deg (base 232), strength 0.70, gust period 33 s [override] [no gusts]
+PASS Crouch: Scuttler noticed the bot at (front: crouch 8.9 m, sprint 17.0 m; behind: crouch 2.7 m, sprint 6.0 m); crouching gets 5.7 m closer on average
+PASS Tells: 20 provocations, 20 attacks (5 after being shot), unfair attacks 0; attacks per kind: walk-in (Rustback) 5/5, provoked by a packmate (Scuttler) 5/5, shot (Rustback) 5/5, director hunt (Scuttler) 5/5
+    141.1 Rustback Tell/Charge: suspicious 3.8 s, visible tell 3.7 s, exempt False
+    143.8 Scuttler Tell/Lunge: suspicious 2.6 s, visible tell 1.1 s, exempt False
+    143.8 Rustback Tell/Charge: suspicious 0.0 s, visible tell 0.0 s, exempt True
+    146.5 Scuttler Tell/Lunge: suspicious 2.6 s, visible tell 1.1 s, exempt False
+    152.8 Rustback Tell/Lunge: suspicious 4.4 s, visible tell 3.7 s, exempt False
+    155.5 Scuttler Tell/Lunge: suspicious 2.6 s, visible tell 1.1 s, exempt False
+PASS Herd: shot one Scuttler; 5/5 herd members within 30 m fled within 1.5 s (slowest 0.84 s), the one at 42 m stayed; [6 m: 0.66 s, 6 m: 0.49 s, 8 m: 0.41 s, 10 m: 0.62 s, 24 m: 0.84 s, 42 m: stayed]; flee headings 55 deg off straight-away (avg), shot one: Hostile
+PASS Random: 10 runs, identical path pairs 0/45, the two most alike still differ by 2.8 m, farthest end point 24 m from the start
+PASS Needs: a Kiter grazed 50 % of the time when fed, 95 % when hungry, 40 % when hungry and frightened (need hunger +12 points, fear -20 points); in 12 s a Scuttler's hunger rose 0 -> 0.04 and a full scare fell 1 -> 0.52
+PASS Memory: grudge after one hit 0.35, two 0.70 (meter fills x1.70 faster); hurt spot avoided True (a spot 40 m away is not: True); last known position recalled at 5 s old True (confidence 0.83) and forgotten at 31 s True; after leaving it spent 0 % of the time back inside the hurt zone (left it: True)
+PASS FoodChain: by day the Hunt score peaked at 0.10 (a weak urge; food chain: eats Kiter; no prey in view; hunts 1, bites 1, kills 0 / Flee 1.00, Graze 0.00, Wander 0.00), at night 1.30; the Scuttler hunted 2x, bit 2x, got within 1.6 m, the Kiter fled True and died True (health 60 -> 0), kills credited to the crew 0, carcass Kiter
+PASS Scavenge: a hungry Scuttler walked to an unattended Kiter body and ate 1 slot(s) (feeding 2.5 s each in the test, 20 s for real); the body's organs 3 -> 2, chute value 21 -> 14, its hunger 0.65
+PASS Scent: a Scuttler 14 m away smelled a carcass opened at a spot where a contractor stood; hostile after 3.4 s, any strike without its tell: False
+PASS Thief: an unattended Kiter body was dragged 14.0 m (need 10) toward the Scuttler's home: 32 m away before, 18 m after; hauled 15.6 m, phase Drag
+PASS Tug: the thief showed its tell for 1.3 s before tugging; carrying speed factor 0.70 -> 0.55 while 1 thief tugged; one hit freed it (True, factor back to 0.70, still carrying True); a second thief left alone tore the body from the player's hands True and started dragging it True
+PASS Raid (buggy bed): with a contractor 4 m from the buggy the Scuttler left the body alone True; once they left it hauled the body out of the bed True and dragged it 4.4 m (raids 1)
+PASS Raid (hand sled): the Scuttler hauled the body off the deck True and dragged it 6.8 m (raids 1)
+--- console ---
+[09:52:13] [bridge] exec HazardPay.EditorTools.BrainCommands.Report -> [idle]

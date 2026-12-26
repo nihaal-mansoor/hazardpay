@@ -8,11 +8,14 @@ namespace HazardPay.Core
     /// </summary>
     public static class Progression
     {
-        private const string XpKey = "HazardPay.TotalXP";
+        private static readonly string XpKey = Profile.Key("HazardPay.TotalXP");
 
         public static int TotalXp => PlayerPrefs.GetInt(XpKey, 0);
 
         public static void AddXp(int amount) => PlayerPrefs.SetInt(XpKey, TotalXp + Mathf.Max(0, amount));
+
+        /// <summary>Rendered by the crew: the XP earned this run is taken back (never below zero).</summary>
+        public static void RemoveXp(int amount) => PlayerPrefs.SetInt(XpKey, Mathf.Max(0, TotalXp - Mathf.Max(0, amount)));
 
         public static void Save() => PlayerPrefs.Save();
 

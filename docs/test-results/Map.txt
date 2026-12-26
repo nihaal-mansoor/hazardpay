@@ -1,0 +1,36 @@
+﻿RESULT: PASS world build 0.7 s total (target < 6): land 75 ms (77 chunks, 59136 LOD1 triangles, highest 30.9 m), navmesh 346 ms, flora 135 ms (821 instances)
+PASS Regions.At: 15/15 sample points right
+PASS region data: five records, Bloomfen tier 1.8 / Canopy tier 8, Regions 1 and 2 built, Region 1 open, Region 2 locked; centres 400 .. 850 m from the ship
+PASS gate closed at the start: Closed=True, a ray along the pass hits it=True
+PASS unlock keeps it closed until the next landing (True), then it is gone and the pass is clear (True)
+PASS closed again for a new run
+PASS navmesh under 8/8 flat sample points across Region 1
+PASS a path from the ship to the closed gate exists
+PASS 26 of 77 chunks at LOD0, 16 with colliders (player at -2,-50)
+PASS ground collider within 60 m of the player matches Land.Height: 20/20 hits, worst difference 0.05 m
+PASS a chunk more than 200 m from the player has no ground collider
+PASS 15 creatures alive (cap 40), 0 outside Region 1, 0 more than 420 m from the player
+StuckScan 300 -> walks: clean=181 wall=4 low-ledge=2 SNAG=0
+ | snag culprits: 
+ | low-ledge culprits: Chunk_-1_1 x1, Chunk_1_-2 x1
+ | sample snag spots:
+ | 
+PASS basins: 54% of the interior is flat floor, highest bank 1.5 m (limit 1.5 m + roughness), water level 0 m
+PASS ridge: 66/66 crest samples are 12 m or more, 2 samples inside the two passes are flat
+PASS both passes (west to The Flats, (-0.18, 0.98) to The Ribs) are flat at y = 0 along their length
+PASS haul track: 4 road lines (main, Flats, entry, Bloomfen), the line from the first pass to the middle stays low
+PASS ground colours differ (RGBA(0.725, 0.714, 0.353, 1.000) vs RGBA(0.310, 0.639, 0.580, 1.000)); invisible wall -255..610 (Bloomfen crest at 570, wall 40 m beyond)
+PASS Bloomfen flora: 70 flower stalks, 130 bell flowers, 260 reed tufts; 0 tilted, 0 without a flush 1.1 m+ capsule, 0 on a track
+PASS the pass to The Ribs is closed (ray blocked=True), the gate sits on flat ground
+PASS unlocking 2 leaves the pass to 3 shut (True); unlocking 3 opens it only at the next landing (True -> open True); the first gate is open (True)
+PASS both closed again for a new run
+PASS before unlocking there is no NavMesh in Bloomfen
+PASS baked on unlock in 237 ms: NavMesh under 11/11 flat sample points (a few lie under plants)
+PASS a walkable route west pass -> north pass across Bloomfen (205 m)
+PASS The Flats' mesh and Bloomfen's join through the open pass (path from 10 m inside the first pass to Bloomfen's middle)
+PASS a creature stands on Bloomfen's mesh with a complete 50 m route (50 m)
+PASS spawner: 6 residents in Bloomfen (placeholders: Scuttlers + Rustbacks), 0 in The Flats, 6 alive (cap 40), 0 beyond 420 m
+--- console ---
+[12:34:02] [Log] [NavMesh] Region 2 baked in 236 ms
+[12:34:02] [bridge] exec HazardPay.EditorTools.MapCommands.Run all -> PASS world build 0.7 s total (target < 6): land 75 ms (77 chunks, 59136 LOD1 triangles, highest 30.9 m), navmesh 346 ms, flora 135 ms (821 instances)
+

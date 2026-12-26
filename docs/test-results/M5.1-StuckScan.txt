@@ -1,0 +1,7 @@
+RESULT: walks: clean=236 wall=6 low-ledge=2 SNAG=0
+snag culprits: 
+low-ledge culprits: Chunk_-1_1 x1, Chunk_1_-2 x1
+sample snag spots:
+
+--- console ---
+[14:34:35] [bridge] exec HazardPay.EditorTools.PlaytestCommands.StuckScan 400 -> walks: clean=236 wall=6 low-ledge=2 SNAG=0

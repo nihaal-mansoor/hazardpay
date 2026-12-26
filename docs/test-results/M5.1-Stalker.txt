@@ -1,0 +1,18 @@
+RESULT: [done]
+PASS  Day: day 1 night absent True, day 2 noon absent True, footprints True (6 prints), out at dusk True (75 m away)
+PASS  Hidden: seen on 15 of 595 ticks (2.5%), anywhere in a view 5.2%, 5 breaks, 0 glimpses, now LieLow at 64 m
+PASS  Break: 10 looks back: 10 breaks, out of view after 0.24 s on average, 0.34 s at worst; already gone 0 times
+PASS  Glimpse: 4 glimpses, gaps 50/78/81 s, at 65/52/52/52 degrees, shown 0.8/0.8/0.8/0.8 s, never within 52 degrees, seen ticks 0
+PASS  Strike: hands free: left alone True; carrying: pinned True; flare 4 m away freed them in 0.0 s (True, it is 20 m off, lying low 59 s); 36 damage True; a flashlight for 1.0 s True; deed True
+PASS  Kill: pinned True, no rescue: dead after 4.2 s, stage 0 -> 1, slipped away True
+PASS  Gun: took the dead one's pistol True; shot the next night True; chance 10%, 18%, 50% after 0, 1, 5 shots; hits 35/150 early, 104/150 practised; lit: dropped it True, 19 m away, stage 1
+PASS  Tank: 2,000 damage from 30 m leaves 2000 of 3000, it ran True; 50 damage from 3 m took 50; mends 2.0% a second in hiding
+PASS  FlareEscape: stage 0 (4.0 s): free after 3.3 s True (pinned True, alive True, flares left 1, burning 1), lies low 60 s; stage 1 (4.0 s): free after 3.3 s True (pinned True, alive True, flares left 1, burning 1), lies low 60 s; stage 2 (3.0 s): free after 2.3 s True (pinned True, alive True, flares left 1, burning 1), lies low 60 s; stage 3 (2.5 s): free after 1.8 s True (pinned True, alive True, flares left 1, burning 1), lies low 60 s; no flare, stage 0: dead after 4.2 s; no flare, stage 1: dead after 4.2 s; no flare, stage 2: dead after 3.2 s; no flare, stage 3: dead after 2.7 s; the player without a flare: dead True, stage 2
+PASS  OneKill: killed one and left True, stayed away the rest of the night True (the other one is fine True), back the next dusk True at stage 1
+PASS  WarningShot: 20 nights: the first shot hit 0 times and landed 1.2-1.7 m from them; the second hit 15 times
+PASS  Carcass: left it alone at first True, then dragged it 79 m and ate it True
+PASS  Prey: killed an animal: stage 1, its night goes on True, no credit to the crew True; a second one the same night teaches it nothing True
+PASS  Heart: carcass 900 kg with Stalker liver (Common), Shadow gland (Common), Stalker heart (Legendary); deed True; it dropped the gun True; gone for the run True
+PASS  Save: stage 2, Service Pistol with 7 rounds, 5 shots of practice, 2 kills; a new run starts clean True
+--- console ---
+[14:24:10] [bridge] exec HazardPay.EditorTools.StalkerCommands.Report -> [done]

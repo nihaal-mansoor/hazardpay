@@ -1,4 +1,4 @@
-using HazardPay.Core;
+﻿using HazardPay.Core;
 using HazardPay.Player;
 using HazardPay.UI;
 using UnityEngine;
@@ -12,6 +12,8 @@ namespace HazardPay.World
     public class ShiftClock : Interactable
     {
         public TextMesh Face;
+        /// <summary>The four nixie tubes of the company clock (hours, minutes); each shows one digit. Used instead of Face when set.</summary>
+        public TextMesh[] Tubes;
 
         public override string TaskName => "WaitForNight";
 
@@ -36,18 +38,26 @@ namespace HazardPay.World
         {
             GameManager gm = GameManager.Instance;
             if (gm.State != RunState.Landed || gm.DayCycle.IsNight) return false;
-            gm.DayCycle.SkipToNight();
+            gm.SkipToNight(); // the host moves the clock; everyone sees the night fall
             Hud.FadeFromBlack(1.2f);
             Sfx.Play2D(Sfx.Siren, 0.5f);
-            Hud.Toast($"You wait aboard until nightfall. The night shift begins: {Names.NightBonus} is on.", 5f);
             return true;
         }
 
         private void Update()
         {
             GameManager gm = GameManager.Instance;
-            if (Face == null || gm == null) return;
-            Face.text = gm.State == RunState.Landed ? gm.DayCycle.ClockText : "--:--";
+            if (gm == null) return;
+            string time = gm.State == RunState.Landed ? gm.DayCycle.ClockText : "--:--";
+            if (Tubes != null && Tubes.Length == 4)
+            {
+                string digits = time.Replace(":", "");
+                for (int i = 0; i < 4; i++)
+                    Tubes[i].text = i < digits.Length ? digits[i].ToString() : "-";
+                return;
+            }
+            if (Face == null) return;
+            Face.text = time;
         }
     }
 }

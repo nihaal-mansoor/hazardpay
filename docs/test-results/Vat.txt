@@ -1,0 +1,5 @@
+﻿RESULT: started 9 tests (Vat.Report for the result)
+--- console ---
+[12:31:50] [bridge] exec HazardPay.EditorTools.VatCommands.Run all -> started 9 tests (Vat.Report for the result)
+[12:31:50] [Log] [Vat] PASS  Mix rules: 14/14 recipes right, 4 without a legendary refused True;
+

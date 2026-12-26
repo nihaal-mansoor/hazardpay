@@ -1,0 +1,38 @@
+RESULT: PASS  keys: x1.20 at 20:00, x1.50 at 22:00, x2.20 at 02:00, x3.00 at 03:30, x3.00 at 04:00 (1.2, 1.5, 2.2, 3.0, 3.0)
+PASS  interpolation: x1.35 at 21:00 (1.35), x2.00 at 01:00 (2.00)
+PASS  x1.80 at 00:00 (1.8)
+PASS  Overtime Culture: x1.65 at 21:00 (1.65), x2.30 at 01:00 (2.30), x3.30 at 03:30 (3.30)
+PASS  GameManager.KillValueMultiplier: x1.35 at 21:00, x2.00 at 01:00, x1.00 by day
+PASS  a Scuttler killed at 02:00: carcass loot worth 26 (expected 26 at x2.2)
+PASS  table is data in GameBalance (hazardPayHours / hazardPayRates)
+PASS  9 benefits in the table
+PASS  Family Discount: pistol 120 -> 96 (-20%)
+PASS  Thick Skin: 20 damage -> 20.0 without, 17.0 with (-15%)
+PASS  Light Sleeper: creature sense scale x0.80 (0.80)
+PASS  Bulk Hauler: bag 3x2 -> 3x3
+PASS  Company Loyalty: fee 52 -> 0 (waived) -> 52 after the waiver is used
+PASS  Hazard Bonus: x1.10 by day, x1.32 at 20:00 (1.10, 1.32)
+PASS  Scavenger's Nose: gilded marks 0 without, 1 with
+PASS  Night Manager: night 720 s -> 765 s (+45), used once
+PASS  Night Manager: clock reads 04:00 after the old end, day not finished
+PASS  offer: 300 draws give 3 distinct benefits and never one already owned
+PASS  offer: only 2 left when two remain
+PASS  rarity: the executive benefit appears in 10.0% of offers
+PASS  vote: majority wins (2 of 3)
+PASS  vote: a tie goes to the host's pick
+PASS  vote: a tie without the host picks one of the tied cards (0)
+PASS  vote: no votes at all still settles
+PASS  solo vote: picking card 2 grants Bulk Hauler and closes the offer (owned mask 32)
+PASS  values: crewmate 98 (15% of the solo quota 650 = 98), found body 52 (52)
+PASS  found body: prompt 'Hold E: Carry' (allowed=True)
+PASS  found body: carried in both hands
+PASS  chute prompt: 'Hold E: Return company property (+52 credits)'
+PASS  render pays 52: credits 1000 -> 1052, quota paid 500 -> 552
+PASS  the body is consumed and the hands are empty
+PASS  YIELD entry: Test Contractor, 30 kg, +52
+PASS  shift report: YIELD  Test Contractor, 30 kg   +52 credits
+PASS  XP: +40 -> total 449285; after rendering total 449227 (this run's 58 removed), XpThisRun 0
+
+--- console ---
+[00:37:44] [bridge] ready
+[00:37:44] [bridge] exec HazardPay.EditorTools.MechanicsCommands.Run all -> PASS  keys: x1.20 at 20:00, x1.50 at 22:00, x2.20 at 02:00, x3.00 at 03:30, x3.00 at 04:00 (1.2, 1.5, 2.2, 3.0, 3.0)

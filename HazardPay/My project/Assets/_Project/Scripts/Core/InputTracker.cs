@@ -25,15 +25,18 @@ namespace HazardPay.Core
         private readonly Dictionary<string, List<(int inputs, float seconds)>> results =
             new Dictionary<string, List<(int, float)>>();
 
+        // Rebindable task keys (read through Keys, so a rebound key is still counted) plus the fixed ones.
+        private static readonly GameKey[] CountedActions = { GameKey.Interact, GameKey.Drop, GameKey.Heal, GameKey.Bag };
+
         private static readonly Key[] CountedKeys =
         {
-            Key.E, Key.G, Key.Q, Key.Tab, Key.Escape, Key.Enter, Key.Digit1, Key.Digit2, Key.Digit3, Key.Digit4
+            Key.Escape, Key.Enter, Key.Digit1, Key.Digit2, Key.Digit3, Key.Digit4
         };
 
         private void Awake()
         {
             instance = this;
-            string folder = Path.Combine(Application.persistentDataPath, "PlaytestLogs");
+            string folder = Profile.LogFolder;
             Directory.CreateDirectory(folder);
             logPath = Path.Combine(folder, $"inputs-{DateTime.Now:yyyyMMdd-HHmmss}.csv");
             File.WriteAllText(logPath, "time,task,inputs,seconds\n");
@@ -44,8 +47,12 @@ namespace HazardPay.Core
         {
             Keyboard kb = Keyboard.current;
             if (kb != null)
+            {
+                foreach (GameKey g in CountedActions)
+                    if (Keys.Down(g)) inputsSinceStart++;
                 foreach (Key k in CountedKeys)
                     if (kb[k].wasPressedThisFrame) inputsSinceStart++;
+            }
 
             // Clicks only count when they're on a menu (not when shooting).
             Mouse mouse = Mouse.current;

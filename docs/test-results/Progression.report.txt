@@ -1,0 +1,14 @@
+﻿RESULT: [done]
+PASS  Store: 15 items: hidden until their deed, each deed opens only its own, sled/flashlight/medkit open from the start, hidden items can't be bought, New tag shows once
+PASS  Deeds: earned once (event x1), a real kill earns FirstKill True, 13 deeds all with a line and label True, bits unique True
+PASS  Quota: one credit short earns nothing True; at the quota FirstQuota + BuggyEarned True; store opens True; spending it all keeps them True
+PASS  Cut: nicked/burst/empty cuts earn nothing True, an all-intact cut earns FirstCleanCut True; a Rare doesn't earn FirstLegendaryOrgan True, a Legendary does True
+PASS  PA: each deed's line spoken once (x1, x1, x1), in order and one at a time True
+PASS  Mirror: the host's mask opens the store True, new bits fire once each True, a new run (mask 0) clears it True
+PASS  Rank: pool 6 at level 1, +1 per level (True); level 1 never offers past benefit 6 True; level 4 reaches all 9 True
+PASS  Licence: the Burrow Mother leaves Region 1 alone True; a felled Bull Kiter grants nothing until it is home True; aboard: RegionBoss1, pistol open, Region 2 unlocked True; gate still shut True, open after the next landing True; granted once True, licence read 1 time(s)
+PASS  Records: a kill is recorded True, only a bigger one takes the record True, kills, organs and recipes survive a run reset True, the Record Wall shows it True, the Field Guide page True
+PASS  Night: a daytime launch earns nothing True; launching at night True earns FirstNightSurvived and opens flares and glow sticks True
+--- console ---
+[12:50:12] [bridge] exec HazardPay.EditorTools.ProgressionCommands.Report -> [done]
+

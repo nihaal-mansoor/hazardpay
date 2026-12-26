@@ -7,7 +7,19 @@ namespace HazardPay.Data
         Loot,
         Ammo,
         Medkit,
-        Lure
+        Lure,
+        Body,  // a fallen crewmate, carried in both hands (World/DeadBody)
+        Radio,  // the walkie-talkie: talk to every crewmate who carries one, at any distance (Net/NetVoice)
+        // Equipment (docs/DESIGN-V2.md section 12): comfort is bought and takes space.
+        Weapon,    // a weapon lying on the ground (dropped on death): picking it up puts its WeaponData on the hotbar
+        Light,     // the flashlight: works from a quick slot (clipped on), full beam when held
+        Tablet,    // the Survey Tablet: compass, map, loot sonar
+        GlowStick, // held + click: drop a lit glow stick to mark the way
+        Flare,     // held + click: throw a burning flare (lights an area, lone Scuttlers keep out)
+        LitMarker, // a lit glow stick or burning flare on the ground (not picked up)
+        RepairKit, // buggy repair kit: hold E at the buggy hood (Vehicles/BuggyService)
+        Call,      // the Animal Call: held + click brings a calm herd over (Creatures/AnimalCall)
+        Trap       // the Bear Trap: held + click sets it on the ground (World/BearTrap)
     }
 
     /// <summary>How an item looks lying on the ground (built in code by WorldItem).</summary>
@@ -40,6 +52,10 @@ namespace HazardPay.Data
         [Header("Economy")]
         [Min(0)] public int sellValue = 10;
 
+        [Header("Handling")]
+        [Tooltip("0 = sturdy, 1 = very fragile: bumps and drops cost this item sell value (Core/Breakage).")]
+        [Range(0f, 1f)] public float fragility;
+
         [Header("Carrying")]
         [Tooltip("Weight slows the carrier down. 0 = weightless.")]
         [Min(0f)] public float weight = 1f;
@@ -58,6 +74,10 @@ namespace HazardPay.Data
 
         [Header("Use")]
         public ItemKind kind = ItemKind.Loot;
+        [Tooltip("For ItemKind.Weapon: the weapon this pickup gives.")]
+        public WeaponData weapon;
+        [Tooltip("For ItemKind.LitMarker: light colour, range (m) and how long it burns (s, 0 = until launch).")]
+        public float markerRange, markerSeconds;
 
         [Header("Look (grey-box)")]
         public Color colour = Color.white;

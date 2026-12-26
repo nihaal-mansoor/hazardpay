@@ -6,34 +6,35 @@ namespace HazardPay.Core
 {
     public enum ArtStyleKind
     {
-        ToonOutlines,
-        PlainLowPoly,
-        ToonNoOutlines
+        RustBeltDusk,   // A: toon bands + ink lines, done properly (sky, height fog, SSAO, rim, grade)
+        CompanyPrint,   // B: A printed like the company's posters: halftone shadow band, paper grain, misregistered ink, limited palette
+        TallowNoir      // C: chiaroscuro: near-black shadows, warm wax and lamp pools, heavy vignette
     }
 
     /// <summary>
-    /// Style test (v0.3 step 2): F10 cycles the art style live, so styles can be compared in the real
-    /// level by day and night. The choice is remembered.
+    /// The look pass's style switch (docs/POLISH-PLAN.md, Pass 1): F10 cycles A / B / C live, so they can be compared in the
+    /// real level by day and night. The choice is remembered. Every style keeps the toon shading and the ink lines; the
+    /// differences live in the shaders (HPLook.hlsl _HP_Look), Core/Look.cs (fog, sky, ink colours) and Core/PostFx.cs (grade).
     /// </summary>
     public class ArtStyle : MonoBehaviour
     {
-        private const string Key = "HazardPay.ArtStyle";
+        private const string Key = "HazardPay.ArtStyle2";
 
-        private static readonly string[] Names =
+        public static readonly string[] Names =
         {
-            "A: Toon + ink outlines",
-            "B: Plain low-poly (v0.2 look)",
-            "C: Toon, no outlines"
+            "A: Rust Belt Dusk",
+            "B: Company Print",
+            "C: Tallow Noir"
         };
 
         public static ArtStyleKind Current { get; private set; }
 
-        private void Start() => Apply((ArtStyleKind)PlayerPrefs.GetInt(Key, 0), false);
+        private void Start() => Apply((ArtStyleKind)Mathf.Clamp(PlayerPrefs.GetInt(Key, 0), 0, Names.Length - 1), false);
 
         private void Update()
         {
             Keyboard kb = Keyboard.current;
-            if (kb != null && kb.f10Key.wasPressedThisFrame)
+            if (DevMode.Enabled && kb != null && kb.f10Key.wasPressedThisFrame)
                 Apply((ArtStyleKind)(((int)Current + 1) % Names.Length), true);
         }
 
@@ -47,10 +48,14 @@ namespace HazardPay.Core
             WorldPalette palette = WorldPalette.Instance;
             if (palette != null)
             {
-                palette.UseToon = style != ArtStyleKind.PlainLowPoly;
-                palette.SetOutlines(style == ArtStyleKind.ToonOutlines);
+                palette.UseToon = true;
+                palette.SetOutlines(true);
+                palette.SetInkStyle(style);
             }
-            if (announce) Hud.Toast($"Art style {Names[(int)style]}   (F10: next style)", 3f);
+            // Re-apply the light at once (fog, sky and ink colours depend on the style), then the grade.
+            GameManager.Instance?.DayCycle?.ApplyNow();
+            PostFx.Instance?.Snap();
+            if (announce) Hud.Toast($"Art style {Names[(int)style]}" + (DevMode.Enabled ? "   (F10: next style)" : ""), 3f);
         }
     }
 }

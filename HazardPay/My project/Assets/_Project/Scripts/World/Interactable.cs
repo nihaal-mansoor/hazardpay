@@ -14,6 +14,7 @@ namespace HazardPay.World
         public string Action;    // "Hold E: Harvest"
         public bool Allowed;     // false = shown in red with Reason
         public string Reason;    // "Bag full (6/6 slots)"
+        public string Hint;      // a second line on screen, only where the player can't do without: what a tap does, or what it costs
         public float HoldSeconds; // 0 = press E; more = hold E this long
     }
 
@@ -23,6 +24,8 @@ namespace HazardPay.World
     public abstract class Interactable : MonoBehaviour
     {
         public static readonly List<Interactable> All = new List<Interactable>();
+        /// <summary>Trigger colliders the interactor should also consider (things that must never block movement, like the ship pet).</summary>
+        public static readonly List<Collider> ExtraColliders = new List<Collider>();
 
         private Renderer[] renderers;
         private Material[] originals;
@@ -44,6 +47,9 @@ namespace HazardPay.World
             SetHighlighted(false);
         }
 
+        /// <summary>How brightly it glows while you look at it. Something as big as the buggy would light up like a lamp at the usual strength.</summary>
+        protected virtual float HighlightGlow => 0.55f;
+
         public void SetHighlighted(bool on)
         {
             if (on == highlighted) return;
@@ -55,7 +61,7 @@ namespace HazardPay.World
             for (int i = 0; i < renderers.Length; i++)
             {
                 if (renderers[i] == null || originals[i] == null) continue;
-                renderers[i].sharedMaterial = on ? palette.Highlight(originals[i]) : originals[i];
+                renderers[i].sharedMaterial = on ? HighlightOf(palette, originals[i], HighlightGlow) : originals[i];
             }
         }
 
@@ -66,6 +72,26 @@ namespace HazardPay.World
             SetHighlighted(false);
             renderers = null;
             if (was) SetHighlighted(true);
+        }
+
+        private static readonly System.Collections.Generic.Dictionary<Material, Material> vertexHighlights = new System.Collections.Generic.Dictionary<Material, Material>();
+
+        /// <summary>The highlighted version of a material. Blender models (vertex-colour toon material) keep their colours and only warm up and glow a little;
+        /// the palette's flat glow material would turn them into one plain colour.</summary>
+        private static Material HighlightOf(WorldPalette palette, Material original, float glow)
+        {
+            if (original.HasProperty("_VertexColour") && original.GetFloat("_VertexColour") > 0.5f)
+            {
+                if (!vertexHighlights.TryGetValue(original, out Material m) || m == null)
+                {
+                    m = new Material(original) { name = original.name + "_Highlight" };
+                    m.SetColor("_BaseColor", Color.Lerp(original.GetColor("_BaseColor"), new Color(1f, 0.85f, 0.5f), 0.25f));
+                    m.SetColor("_EmissionColor", new Color(0.3f, 0.2f, 0.08f));
+                    vertexHighlights[original] = m;
+                }
+                return m;
+            }
+            return palette.Highlight(original, glow);
         }
 
         private void CacheRenderers()

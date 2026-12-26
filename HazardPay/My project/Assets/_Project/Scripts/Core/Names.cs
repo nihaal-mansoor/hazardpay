@@ -13,9 +13,9 @@ namespace HazardPay.Core
         public const string CorpShort = "TALLOW";
         public const string Slogan = "Rendering the frontier useful.";
 
-        // Money: company scrip, only good at the company store.
-        public const string Currency = "scrip";
-        public const string CurrencyUpper = "SCRIP";
+        // Money: credits (the common game term; was "scrip" until 2026-12-20).
+        public const string Currency = "credits";
+        public const string CurrencyUpper = "CREDITS";
 
         // The crew's ship and its stations.
         public const string Ship = "Due Diligence";
@@ -36,6 +36,12 @@ namespace HazardPay.Core
 
         /// <summary>The night bonus, and the game's title.</summary>
         public const string NightBonus = "HAZARD PAY";
+
+        // The company mascot and voice (docs/WORLD-BIBLE.md section 6).
+        public const string Mascot = "Mr. Wick";
+
+        /// <summary>The ship pet (the crocheted doll). Placeholder until the user names it; shown capitalised in prompts.</summary>
+        public const string Pet = "the pet";
 
         public static string Scrip(int amount) => $"{amount} {Currency}";
     }

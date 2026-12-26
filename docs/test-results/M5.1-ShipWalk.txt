@@ -1,0 +1,28 @@
+RESULT: PASS WalkTest: 0 stalls
+leg 0 (0,-14) -> local (0.00, 0.05, -14.24) grounded=True
+leg 1 (0,-11) -> local (0.00, 0.53, -11.20) grounded=True
+leg 2 (0,-9.4) -> local (0.00, 1.11, -9.60) grounded=True
+leg 3 (0,-8) -> local (0.00, 1.25, -8.24) grounded=True
+leg 4 (0,-5) -> local (0.00, 1.25, -5.20) grounded=True
+leg 5 (-0.8,-2.6) -> local (-0.73, 1.25, -2.83) grounded=True
+leg 6 (0.8,-2.6) -> local (0.62, 1.25, -2.63) grounded=True
+leg 7 (0,1) -> local (0.04, 1.25, 0.76) grounded=True
+leg 8 (0,4.5) -> local (0.00, 1.25, 4.28) grounded=True
+leg 9 (0,6) -> local (0.00, 1.25, 5.80) grounded=True
+leg 10 (-1,8) -> local (-0.93, 1.25, 7.84) grounded=True
+leg 11 (1.5,7.5) -> local (1.33, 1.25, 7.49) grounded=True
+leg 12 (0,7.35) -> local (0.21, 1.25, 7.37) grounded=True
+leg 13 (0,6) -> local (0.03, 1.25, 6.19) grounded=True
+leg 14 (0,4.5) -> local (0.00, 1.25, 4.75) grounded=True
+leg 15 (3.5,1) -> local (3.33, 1.25, 1.18) grounded=True
+leg 16 (3.5,-1.5) -> local (3.49, 1.25, -1.30) grounded=True
+leg 17 (0,-2.6) -> local (0.19, 1.25, -2.53) grounded=True
+leg 18 (0,-4) -> local (0.03, 1.25, -3.80) grounded=True
+leg 19 (-3.5,-6) -> local (-3.30, 1.25, -5.87) grounded=True
+leg 20 (2.15,-5.5) -> local (1.97, 1.25, -5.51) grounded=True
+leg 21 (0,-8) -> local (0.13, 1.25, -7.83) grounded=True
+leg 22 (0,-12) -> local (0.01, 0.33, -11.75) grounded=True
+closed ramp: ended at local (0.00, 0.05, -9.73) inside=False -> PASS
+
+--- console ---
+[14:34:19] [bridge] exec HazardPay.EditorTools.ShipCommands.WalkTest -> PASS WalkTest: 0 stalls

@@ -1,0 +1,10 @@
+RESULT: [idle]
+PASS Herd/graze: 7 Kiters in 70 s: 5 lookouts (starts at 18, 28, 38, 55, 69 s, gaps 10.4/10.1/16.8/13.8), at most 1 at once, neck raised to 1.00, grazed True, herd spread 7 m, drifted 2 m
+PASS Herd/downwind (shooter upwind): 6/6 fled, slowest 0.51 s, mean heading.wind 0.99, max heading toward shooter -0.89, moved 23.2 m along the wind and 23.2 m farther from the shooter in 6 s [Flee+path,Flee+path,Flee+path,Flee+path,Flee+path,Wander+path,Flee+path]
+PASS Herd/away (shooter downwind): 6/6 fled, slowest 0.59 s, mean heading.wind -0.98, max heading toward shooter -0.97, moved -19.9 m along the wind and 20.2 m farther from the shooter in 6 s [Watch-nopath,Wander-nopath,Flee+path,Wander-nopath,Wander+path,Wander-nopath,Wander-nopath]
+PASS Lift/shot: lifted 0.01 s after the shot, max 7.5 m up, bladder swell 1.00, 22.5 s aloft, drifted 48.3 m downwind, agent off aloft True, back on the navmesh True, alive True
+PASS Lift/cooldown: shot again 0.5 s after landing, lifts 1 -> 1
+PASS Lift/predator: a hostile Scuttler 7 m away, a Kiter lifted yes within 0.1 s
+PASS Bladder: 30/30 bladder shots killed at 1 damage, 6 floating ones dropped dead; the Bladder sac was on 9 carcasses and burst on 9; control (killed by a leg hit): sac on 9 of 30, burst on 0
+--- console ---
+[00:37:24] [bridge] exec HazardPay.EditorTools.Region1Commands.Report -> [idle]

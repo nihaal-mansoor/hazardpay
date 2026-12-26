@@ -1,0 +1,89 @@
+﻿RESULT: [done]
+PASS  Connect: probe answered 'pong 1', client id 1, crew 2, run Landed
+info  Connect: state active=False item=- auth=False helper=False together=False factor=1.00 carcasses=0 inHold=0 shown=0 sled=False sledOwned=False fullWarned=False gameState=Landed cinematic=False credits=500 pos=-1.45,1.25,-49.50
+PASS  Carry: crewmate picked it up (pick active=True helper=False auth=True together=False factor=0.91); host: carrier 1 (client 1), owner 1, host copy kinematic True, event 'granted 1'
+PASS  Carry: crewmate walked (walked moved=9.33 speed=4.54 active=True gap=0.71 pos=0.29,0.05,-21.94 pinned=False carryFactor=0.91 hit=-); on the host the body moved 9.3 m and is 0.74 m from the crewmate's avatar
+info  Carry throw trace: v0 5.3 kin False at 0.59,0.76,-20.82 | 4.5 0.59,0.76,-20.81 | 4.5 0.59,0.77,-20.79 | 4.5 0.59,0.77,-20.77 | 4.5 0.59,0.78,-20.75
+PASS  Carry: thrown (thrown active=False): host owns it again True, carriers cleared True, dynamic on the host True, it flew 2.1 m, event 'released 1'
+PASS  Carry: crewmate's copy after the throw: where 32 pos=0.65,0.01,-18.85 kinematic=True owner=False
+PASS  Lift: 380 kg: host lifts first True, crewmate takes the other end (pick active=True helper=True auth=False together=True factor=0.53); host: helper 1, together True, body 0.02 m from the point between them, host factor 0.525
+PASS  Lift: the crewmate let go (dropped active=False): host still carrying False, carriers cleared True, host runs the physics True, host's carry ended because 'not listed'
+PASS  Cut: crewmate cut it (cut done organs=2 nickedMask=3 bile=False cancelled=False guide=False); host: 'Scuttler: 2 organs, nicked mask 3, bile False', 2 revealed (0 worthless), stock 2 organs worth 16, body cleared True, host saw the reveal True (2 organs)
+PASS  Cut: crewmate's stock stock count=2 value=16 = host's 2 / 16
+PASS  Sell: crewmate sold at the chute (sold ok=True allowed=True stockBefore=16 stockNow=0 credits=516); host credits 500 -> 516 (stock was 16), host stock 0, crewmate's stock count=0 value=0
+PASS  Bolts: two bolts in the body; the crewmate picked it up: their bolts 0 -> 2, left in the body 0
+PASS  Bolts: crewmate shot a live Kiter (shoot outcome=creature): host health 60 -> 26, bolts stuck 0 -> 1
+info  Sled: the body settling on the deck 0,0.58,0.06 0,0.58,0.06 0,0.58,0.06 0,0.58,0.06 0,0.58,0.06 0,0.58,0.06, moving at 0.01 m/s
+PASS  Sled: networked sled True, a body on the deck and one beside it True; crewmate took the rope (pick active=True helper=False auth=True together=False factor=0.65); owners: sled 1, rider 1, the one on the ground 0 (client 1)
+info  Sled before the pull, crewmate's view: deck 50:on=True,kin=False,own=True,local=0.00,0.59,0.07 51:on=False,kin=True,own=False,local=-2.98,0.19,-3.89
+info  Sled after the pull, crewmate's view: deck 50:on=True,kin=False,own=True,local=0.07,0.58,-0.19 51:on=False,kin=True,own=False,local=-1.84,0.17,-13.73; host: a 0.07,0.58,-0.19 owner 1, b -1.84,0.07,-13.71 owner 0
+PASS  Sled: crewmate pulled it (walked moved=10.17 speed=3.33 active=True gap=2.33 pos=51.95,0.12,-8.53 pinned=False carryFactor=0.65 hit=-); on the host the sled moved 9.7 m, the rider still on the deck and the other one still the host's True
+PASS  Sled: let go (dropped active=False): the host owns the sled and the rider again True, dynamic on the host True
+PASS  Buggy: host spawned a networked buggy True (owner 0); the crewmate sees it (buggy net=True pos=51.94,0.65,-19.99 owner=False kin=True fuel=0.60 health=0.80 engine=False seats=-,-,-,-,- riding=0 towed=- seated=False driver=False speed=0.00 credits=516 pass=0), 0.01 m from the host's
+PASS  Buggy: the host's tank changed to 0.75: the crewmate reads 0.75
+PASS  Seats: crewmate took the driver's seat (seat asked=True ok=True index=0 owner=True kin=False); host: seat 0 = 1, owner 1 (client 1), host copy kinematic True, 'driver 1'
+PASS  Seats: the host asked for the taken seat: 'seat 0 refused 0', host seated False
+PASS  Seats: crewmate got out (left seated=False owner=False kin=True); host: seat 0 free True, owner 0, host runs the physics True
+PASS  Seats: a rear seat (seat asked=True ok=True index=3 owner=False kin=True) keeps the physics on the host True; out again: seat 3 free True
+PASS  Drive200: host in the passenger seat True (asked True); crewmate drives (seat asked=True ok=True index=0 owner=True kin=False); bodies riding fixed in the bed 3 of 3
+PASS  Drive200: the crewmate draws the host in the passenger seat (avatar seat=1 off=0.00 pos=7.50,0.33,-30.38); the host draws the crewmate in the driver's seat True (0.000 m off)
+info  Drive200 crewmate: drove why=distance dist=207.2 frames=5389 dev=0.000 jmax=0.000 jmean=0.00 lost=0 tilt=1 leftAt=-1 secs=19.73 top=11.83 riding=3 inBed=3 fuel0=1.00 fuel=0.98 owner=True
+info  Drive200 host: dist=207.1 frames=4723 dev=0.000 jmax=0.000 jmean=0.00 lost=0 tilt=1 leftAt=-1 straight-line 205 m, fuel 1.000 -> 0.975, rides ended 0 (last: -)
+PASS  Drive200: driven 207 m on the driver's machine (distance, top 11.83 m/s), 207 m seen by the host
+PASS  Drive200: bodies in the bed: wandered at most 0.000 m on the driver's machine and 0.000 m on the host's (biggest frame step 0.000 / 0.000 m), still riding 3, in the bed 3
+PASS  Drive200: the host burned the fuel: 0.0246 of a tank (crewmate's gauge 0.98, host 0.975)
+PASS  Drive200: crewmate got out: the host has the buggy True, the bodies are plain physics again True (riding 0) and lie in the bed 3
+info  CargoRaw (bodies left to plain physics while a crewmate drives): driver's machine drove why=distance dist=87.8 frames=3236 dev=86.654 jmax=0.064 jmean=28.20 lost=0 tilt=1 leftAt=0 secs=11.30 top=9.89 riding=0 inBed=0 fuel0=1.00 fuel=0.99 owner=True; host dist=87.8 frames=2692 dev=86.644 jmax=0.233 jmean=33.88 lost=0 tilt=2 leftAt=0; in the bed after 0 of 3
+PASS  Service: crewmate poured 10% (a jerry can's path): host tank 0.400, crewmate's gauge 0.40
+PASS  Service: a hit reported by the crewmate's machine: host health 0.400, crewmate's 0.40
+PASS  Service: crewmate held the pump 2 s (pumped started=True fuel0=0.40 fuel=0.59 credits0=516 credits=509): host tank 0.400 -> 0.594, credits 516 -> 509
+PASS  Service: crewmate tapped for a repair (tapped ok=True health0=0.40 health=0.90 credits0=509 credits=449): host health 0.40 -> 0.90, credits 509 -> 449 (price 60)
+PASS  Ram: the crewmate drove into a Pipe Lurker (straight moved=8.46 top=10.74 health=0.88 towed=False end=): host says it died True, roadkill True, the buggy lost 0.115 health
+PASS  Roadside: a Rustback carcass lay 9 m ahead; the crewmate's buggy doesn't hit the host's copies like a wall (1 passed through) and drove on (straight moved=27.10 top=9.41 health=1.00 towed=False end=); the host knocked the body 12.4 m aside (6 shoves)
+PASS  Tow: crewmate carried a body to the hook and hooked it up (hook ok=True towed=32 carrying=False); host: towing it True, 'hooked 32'
+PASS  Tow: the towed body goes to the driver's machine True; driven (straight moved=20.50 top=6.79 health=1.00 towed=True end=): on the host it followed 20.0 m, still towed True; the driver's copy: where 32 pos=53.31,0.22,-4.58 kinematic=False owner=True
+PASS  Tow: the driver's machine went past 14 m/s (pushed towed=False end=): host rope 'snapped fast', the body is the host's again True
+PASS  Tow: hooked again True, then unhooked empty-handed (hook ok=True towed=- carrying=False): host 'released'
+PASS  Limbs: crewmate carried a Rustback carcass (pick active=True helper=False auth=True together=False factor=0.29): the host got 30 limb poses, its copy eases towards them True; host vs carrier pose: largest difference 0.033 (local position m / rotation quaternion parts)
+PASS  Limbs: let go: the host runs the limbs again True, stream over True
+PASS  Shared: deeds: host 3, crewmate 'deeds mask=3'; open store offers: host 116468, crewmate 'store open=116468 sledOwned=False'
+PASS  Shared: the issue flags reach the crewmate (issued issued=True earned=True) and go back (issued issued=False earned=False)
+PASS  Regions: region 2 unlocked: the crewmate knows at once but its gate waits for the landing (gates unlocked=3 open=0 r2=True); at the landing it opens there too (gates unlocked=3 open=2 r2=True, host mask 2); put back True (gates unlocked=1 open=0 r2=False)
+PASS  StalkerSight: their view on the host is off by 0.0 and 0.0 degrees; task None -> Carrying with a carcass
+PASS  StalkerSight: their copy is a replica 0.0 m from the host's True; they looked round: it broke away True, out of their view after 0.29 s
+PASS  StalkerPin: host has them pinned True; on their machine stalker out=True replica=True phase=Pin stage=0 tall=True eyes=True gun=False pos=51.96,0.55,-19.13 pinned=True held=True hasFlare=True flares=2 burning=0 alive=True health=100.00 shots=0 prints=0 me=51.91,0.21,-18.39
+PASS  StalkerPin: their flare broke it after 0.9 s; now stalker out=True replica=True phase=LieLow stage=0 tall=False eyes=False gun=False pos=42.32,0.14,-27.91 pinned=False held=False hasFlare=True flares=1 burning=1 alive=True health=100.00 shots=0 prints=0 me=51.89,0.19,-18.21
+PASS  StalkerKill: pinned True, dead True, counted True, took the pistol they dropped True; their copy then: stalker out=True replica=True phase=Leave stage=3 tall=False eyes=False gun=True pos=57.23,0.79,-17.51 pinned=False held=False hasFlare=False flares=0 burning=0 alive=False health=0.00 shots=0 prints=0 me=51.96,0.19,-18.19; gone on both True
+PASS  StalkerShot: the warning landed 1.4 m off, they saw it and lost nothing True; a later one took 18 health; their copy showed 2 shots
+PASS  StalkerShot: the host pinned True; two of the crewmate's rounds got it off them True
+PASS  Vat: crewmate mixed two organs (mix asked=True expects=TallowBrick bubbled=True stock=0); host made TallowBrick, stock 1; crewmate before 'recipes mask=0 book=0 stock=0 busy=False', after 'recipes mask=2 book=2 stock=1 busy=False' (in its own Recipe Book too); it read 'New_recipe:_Tallow_brick'
+PASS  Vat: the host was first: the crewmate read 'The_vat_is_already_bubbling.' and its organs stay in the stock (host 4, crewmate 4; expected 4 = three ruined ones and the sludge)
+PASS  Fuel: crewmate rendered three ruined organs (mix asked=True expects=FuelCan bubbled=True stock=0): cans on the host 1, on the crewmate's copy 1
+PASS  Fuel: crewmate carried it (pick active=True helper=False auth=True together=False factor=0.95) and poured it (poured ok=True action=Hold_E:_Pour_fuel fuel=0.60 cans=0 carrying=False): host tank 0.600 (0.2 + 0.4), cans left 0
+PASS  Fuel: a store can stands in the hold for the crewmate as well: props lures=0 cans=1 heat=- region=0 prime=False lureOwner=False lureKin=False canPos=0.75,1.49,-53.33
+PASS  Lure: crewmate mixed three organs from the Flats (mix asked=True expects=RegionLure bubbled=True stock=0): host has 'Lure: The Flats', crewmate sees props lures=1 cans=0 heat=0.00 region=1 prime=False lureOwner=False lureKin=True canPos=-
+PASS  Lure: crewmate carried it (pick active=True helper=False auth=True together=False factor=0.91; walked moved=19.93 speed=4.92 active=True gap=0.68 pos=51.95,0.53,-1.35 pinned=False carryFactor=0.91 hit=-): the host warmed it by 0.23 (0.22 expected), the crewmate's sac shows 0.26 (host 0.26); creatures smell it on them True
+PASS  Lure: the lure in the bed True, the crewmate drove 15 m (seat asked=True ok=True index=0 owner=True kin=False; straight moved=14.99 top=6.42 health=1.00 towed=False end=): still in the bed True, the host's again afterwards True
+PASS  Boss: the lure in the crewmate's hands called Bull Kiter 47 m away; on their copy: creature kind=Bull_Kiter replica=True dead=False boss=True health=900.00 state=Chase coil=False bladders=2 pos=12.18,0.25,-5.34; their hands are empty (carrying active=False tuggers=0 factor=1.00 end=destroyed caption=Something_big_has_answered_the_lure.)
+PASS  Boss: it came for the crewmate: 47 m -> 20 m
+PASS  Boss: the crewmate's hits took 60 of 900 and killed it (creature kind=Bull_Kiter replica=True dead=True boss=True health=840.00 state=Recover coil=False bladders=0 pos=48.59,0.24,-19.99); their body: carcass kind=Bull_Kiter size=1.00 mass=900.00 boss=True dragOnly=True inHold=False tuggers=0 owner=False pos=48.61,3.22,-19.75 (host 900 kg); records: host 1 by Contractor 2, crewmate record kills=1 clean=0 biggest=1.00 by=Contractor_2 learned=False
+PASS  Boss: the crewmate dragged the body up the ramp alone (pick active=True helper=False auth=True together=False factor=0.29): ship-local z -16.46 [walked moved=2.06 speed=1.33 active=True gap=2.44 pos=-0.13,0.05,-35.94 pinned=False carryFactor=0.29 hit=-] -13.96 -12.08 -10.44 -8.1, aboard True (carrying active=True tuggers=0 factor=0.29 end=- caption=A_boss,_brought_down!_Requisitions_is_now_stocking_the_Service_Pistol._Please_use_it_responsibly!)
+PASS  Boss: licence held True; crewmate: progress day=1 state=Landed deeds=521 recipes=83 unlocked=3 open=0 issued=False earned=False buggy=False networked=False credits=449 quotaPaid=0 quota=1105, last line 'A_boss,_brought_down!_Requisitions_is_now_stocking_the_Service_Pistol._Please_use_it_responsibly!'
+PASS  Wall: crewmate's wall 'KITER___x1.42___Contractor_1|SCUTTLER___x1.13___Contractor_2', the host's records 'KITER___x1.42___Contractor_1|SCUTTLER___x1.13___Contractor_2'; their own file is untouched (record none learned=False kills=0 clean=0)
+PASS  Wall: a new record reaches the wall: 'KITER___x1.90___Contractor_2|SCUTTLER___x1.13___Contractor_2'
+info  Knowledge first cut: cut done organs=2 nickedMask=0 bile=False cancelled=False guide=False
+PASS  Knowledge: crewmate began at 'record kills=0 clean=2 biggest=0.00 by=- learned=False'; line shown on the first cut False, then 'record kills=1 clean=3 biggest=1.00 by=Contractor_1 learned=True'; line shown on the next True; the host, who only watched, has 0 clean cuts
+PASS  Thieves: it showed itself first True, then tugged True: crewmate carrying active=True tuggers=1 factor=0.55 end=- caption=Three_clean_cuts!_The_Scuttler_has_been_added_to_the_Field_Guide,_dotted_line_and_all. (free factor 0.70); after the tug: carrying active=False tuggers=0 factor=1.00 end=not_listed caption=It_tore_the_body_out_of_your_hands.; the body is the host's again True, thief is at Drag
+PASS  Stare: crewmate stared at it from 8 m (watched there=True coiled=0.00 moved=17.36 dist=25.37): it moved off 1 time(s), because of 'stare' (Relocate)
+PASS  Stare: it pounced on a Kiter 1 time(s); the crewmate's copy showed the curled tail for 0.70 s (watched there=True coiled=0.70 moved=3.01 dist=17.01); it left its spot 0 time(s) 
+PASS  Hold: 12 bodies in the hold, the crewmate put down a 13th (pick active=True helper=False auth=True together=False factor=0.91); host aboard 13, the crewmate was warned: True (state active=False item=- auth=False helper=False together=False factor=1.00 carcasses=13 inHold=13 shown=13 sled=False sledOwned=False fullWarned=True gameState=Landed cinematic=False credits=449 pos=-2.25,1.25,-49.82)
+PASS  Launch: in orbit: host keeps 12 (max 12); crewmate sees state active=False item=- auth=False helper=False together=False factor=1.00 carcasses=12 inHold=12 shown=0 sled=False sledOwned=False fullWarned=True gameState=Orbit cinematic=True credits=449 pos=-1.45,1.26,-49.50
+PASS  Launch: landed again: host keeps 12; crewmate sees state active=False item=- auth=False helper=False together=False factor=1.00 carcasses=12 inHold=12 shown=12 sled=False sledOwned=False fullWarned=True gameState=Landed cinematic=False credits=449 pos=-1.45,1.25,-49.50
+PASS  NextDay: day 2, nothing earned yet True; the crewmate's sale (sold ok=True allowed=True stockBefore=1200 stockNow=0 credits=1649) met the quota: progress day=2 state=Landed deeds=6669 recipes=83 unlocked=3 open=2 issued=False earned=True buggy=False networked=False credits=1649 quotaPaid=1200 quota=1105
+PASS  NextDay: the next morning (day 3): buggy by the ramp True, Region 2's gate open True; crewmate: progress day=3 state=Landed deeds=6669 recipes=83 unlocked=3 open=2 issued=True earned=True buggy=True networked=True credits=1649 quotaPaid=1200 quota=1105
+PASS  Continue: the host knows the crewmate's gear True (key crew-c6810523499c); saved in orbit True, read back True ; the crewmate's entry has 7 bolts (expected 7); 2 entries
+PASS  Continue: deeds 6669, regions 3, recipes 83 and the buggy issue True come back for the crewmate too: wiped 'progress day=1 state=Orbit deeds=0 recipes=83 unlocked=1 open=2 issued=False earned=True buggy=False networked=False credits=1649 quotaPaid=0 quota=2100', continued 'progress day=1 state=Orbit deeds=6669 recipes=83 unlocked=3 open=2 issued=True earned=True buggy=False networked=False credits=1649 quotaPaid=0 quota=2100'
+PASS  Continue: after clearing the crewmate's bag and continuing the save: crewmate gear bolts=7 received=1 key=crew-c6810523499c; run Orbit, the crewmate sees 12 bodies (host 12, before 12)
+--- console ---
+[13:08:44] [bridge] exec HazardPay.EditorTools.CoopCommands.Report -> [done]
+

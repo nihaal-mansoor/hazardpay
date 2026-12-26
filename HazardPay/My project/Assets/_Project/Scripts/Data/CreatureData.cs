@@ -13,7 +13,11 @@ namespace HazardPay.Data
         Caller,
         Giant,
         Boss,
-        Thief      // steals loot and runs (the Siphon)
+        Thief,     // steals loot and runs (the Siphon)
+        Grazer,    // herd prey that floats away when panicked (the Kiter)
+        Camouflage, // ambush predator that takes the ground's colour (the Chameleon)
+        Stalker,   // the one that hunts the crew at night (Creatures/Stalker)
+        Wild       // an animal of Regions 2 to 5: its SpeciesKit says what it does (Creatures/Species); new roles go at the end
     }
 
     /// <summary>

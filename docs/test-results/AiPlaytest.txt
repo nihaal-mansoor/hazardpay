@@ -1,0 +1,4 @@
+﻿RESULT: RunAll started (read the result with AiPlaytestCommands.Report)
+--- console ---
+[12:55:01] [bridge] exec HazardPay.EditorTools.AiPlaytestCommands.RunAll -> RunAll started (read the result with AiPlaytestCommands.Report)
+

@@ -1,0 +1,9 @@
+RESULT: [done]
+PASS  Launch: after the launch the save holds day 2 (landed False), 250 credits, 3 bodies (seeds, gilded Kiter, worn organ True), stock 1, 1 loose item(s), the bag and deeds; no temp file left (True); state Orbit; fields True bodies True others True gear True
+PASS  RoundTrip: file round trip equal True; reset really cleared things True; after loading every field equal True; 3 bodies back, worst offset 0.15 m; live state True; rebuilding bodies counted no kill/XP True; flashlight charge 0.57 -> 0.66 (it recharges aboard) True; 4102 bytes
+PASS  Landed: landing marked the save True; the day's gains were there True; after quitting and continuing: orbit, day 3 (was 2) True, credits/quota/stock/deeds/bodies as at landing True; Continue refused mid-run True; a landed save on the last day with the quota unpaid is game over and deletes the save True; paid up it starts the next cycle with a bigger quota True
+PASS  Corrupt: 12 unusable saves (empty, text, truncated, no/newer/zero version, bad numbers, binary) all refused with a message (3 different), none threw; a half-written file shows as Rejected and never loads; unknown items, species and deed bits are skipped; good save accepted
+PASS  OldFile: an old file loads True; its Region 1 licence opens Region 2 and it keeps the planet coordinates True; its one set of wounds goes to Region 1 True
+PASS  Fail: last day, quota unpaid: save written True, landing marked it True, the launch ended the run (GameOver) True and deleted the save True
+--- console ---
+[14:28:00] [bridge] exec HazardPay.EditorTools.SaveCommands.Report -> [done]

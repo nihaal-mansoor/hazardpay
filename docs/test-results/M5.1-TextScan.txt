@@ -1,0 +1,11 @@
+RESULT: world texts: 14, overflowing: 0, without a box: 0
+
+--- console ---
+[14:34:38] [bridge] ready
+[14:34:40] [Log] [Land] 77 chunks, 59136 triangles (LOD1), 79 ms, highest point 30.9 m
+[14:34:41] [Log] [Flora] 821 instances in 140 ms
+[14:34:41] [Log] [GroundMask] 2048x2048, rasterise 3 ms, road texels 2126 (916 m2)
+[14:34:41] [Log] [World] built in 694 ms (land 79, navmesh 353, flora 140)
+[14:34:41] [bridge] ready
+[14:34:41] [bridge] ready
+[14:34:42] [bridge] exec HazardPay.EditorTools.PlaytestCommands.TextScan -> world texts: 14, overflowing: 0, without a box: 0

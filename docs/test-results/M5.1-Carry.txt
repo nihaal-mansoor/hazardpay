@@ -1,0 +1,21 @@
+RESULT: finished
+PASS  KillAndCarry: carcass exists, mass 35.0 kg (35 x Size 1.00 = 35.0), species Scuttler, value 12, night=False
+PASS  KillAndCarry: one carcass, no old corpse (1 / 0)
+PASS  KillAndCarry: prompt says 'Hold E: Pick up' (allowed=True)
+PASS  KillAndCarry: picked up
+PASS  KillAndCarry: walked 5.0 m, the body followed (distance to camera 1.65 m)
+info  NoShoot: control click did not fire (the editor ignores injected mouse input while unfocused), so the next line only proves the carry guard
+PASS  NoShoot (control, informational): free hands, a click (12 -> 12 rounds)
+PASS  NoShoot: carrying, two clicks fired nothing (12 -> 12 rounds); sprint allowed=False
+PASS  NoShoot: can't sprint while carrying
+PASS  Throw: landed 3.3 m ahead, 0.1 m sideways (box: 2 to 4 m ahead, within 1 m sideways), mass 35
+PASS  Drag: a Rustback is 380 kg, too heavy to lift (limit 150)
+PASS  Drag: prompt says 'Hold E: Drag'
+PASS  Drag: dragging, not carrying
+PASS  Drag: top walking speed while dragging 1.60 m/s (limit 1.6), sprint allowed=False
+PASS  Drag: the body slid 6.3 m behind the player
+PASS  Sell: credits 0 -> 21, quota 0 -> 21 (carcass worth 21); carcasses left 0
+PASS  Stable: 10 carcasses in a pile, fastest body 0.000 m/s [] (turning 0.000 rad/s), drift over 1.5 s 0.000 m
+
+--- console ---
+[13:51:44] [bridge] exec HazardPay.EditorTools.CarryCommands.Report -> finished

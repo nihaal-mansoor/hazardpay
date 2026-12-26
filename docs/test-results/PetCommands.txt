@@ -1,0 +1,9 @@
+RESULT: PASS  the pet exists
+PASS  its only collider is a trigger (it can never block anyone)
+PASS  it is inside the ship
+PASS  teleported next to it: local=(-3.22, 1.20, 1.27) nap=False carrier=none world=(3.22, 1.20, -51.27)
+PASS  hold E picks it up
+carrying outside: check Status after a second (it should be back on the deck, carrier none)
+
+--- console ---
+[00:42:37] [bridge] exec HazardPay.EditorTools.PetCommands.Run -> PASS  the pet exists

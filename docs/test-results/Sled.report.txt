@@ -1,0 +1,10 @@
+﻿RESULT: [done]
+PASS  Buy: listed True, bought True for 20 (list price 20), sled appears 4.2 m from the ramp foot (13.3 m from the ship), second one refused True (Owned), store says Owned True
+PASS  Pull: player walked 30.0 m, sled 29.6 m behind on its rope (gap 1.73 m), sideways wobble 0.76 m, worst frame-to-frame speed change 0.7 m/s, height wobble 0.12 m, hands full True
+PASS  Load: two 35 kg bodies loaded 2, still on after 30.1 m: 2, farthest body 0.41 m from the deck middle, cargo 70 kg
+PASS  Speed: factors empty 0.80 (0.80) loaded 0.65 (0.65); walked 5.50 m/s bare, 4.40 with the empty sled (0.80), 3.57 loaded (0.65)
+PASS  Slope: loaded sled released on 20 degrees moved 0.00 m in 2.5 s (stays); on 32 degrees it slid back 5.06 m [20: loaded True 70 kg, speed 0.00, sleeping True] [32: loaded True 70 kg, speed 3.00, sleeping False]
+PASS  Launch: in the hold True, on the pad True, left outside -> lost True (not back at landing True, buyable again True)
+--- console ---
+[12:30:30] [bridge] exec HazardPay.EditorTools.SledCommands.Report -> [done]
+

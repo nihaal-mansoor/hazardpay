@@ -28,10 +28,10 @@ Shader "HazardPay/WorldText"
             #pragma fragment Frag
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
             #pragma multi_compile _ _ADDITIONAL_LIGHTS_VERTEX _ADDITIONAL_LIGHTS
-            #pragma multi_compile _ _FORWARD_PLUS _CLUSTER_LIGHT_LOOP
-            #pragma multi_compile_fog
+            #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            #include "HPLook.hlsl"
 
             TEXTURE2D(_MainTex);
             SAMPLER(sampler_MainTex);
@@ -68,7 +68,7 @@ Shader "HazardPay/WorldText"
                 o.normalWS = normalize(TransformObjectToWorldDir(float3(0, 0, -1)));
                 o.color = v.color * _Color;
                 o.uv = TRANSFORM_TEX(v.uv, _MainTex);
-                o.fogCoord = ComputeFogFactor(pos.positionCS.z);
+                o.fogCoord = 0;
                 return o;
             }
 
@@ -100,7 +100,9 @@ Shader "HazardPay/WorldText"
                 lighting += SampleSH(n);
 
                 half3 colour = i.color.rgb * lerp(lighting, half3(1, 1, 1), _Emissive);
-                colour = MixFog(colour, i.fogCoord);
+                // Fog by true distance from the camera (not depth along the view direction), so an object keeps the same
+                // amount of fog when you turn your head.
+                colour = HPApplyFog(colour, i.positionWS, 0);
                 return half4(colour, alpha);
             }
             ENDHLSL

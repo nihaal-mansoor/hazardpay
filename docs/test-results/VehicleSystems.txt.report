@@ -1,0 +1,42 @@
+RESULT: done
+PASS full throttle burns 0.1000 of a tank in 30 s (0.1 = 5 min tank)
+PASS idle burns 0.0125 in 30 s (0.0125 = one eighth)
+PASS at 0 fuel the engine cuts: speed 2.6 -> 0.1 m/s under full throttle (coasts, no push)
+PASS steering still works but weakly: lock 12.8 deg (normal 32)
+PASS hitting a wall at about 12 m/s costs 0.059 health (light)
+PASS damaged (0.2 health): top speed 11.5 m/s (healthy 18, now about 10.8)
+PASS wrecked: stays put (0.00 m/s), repaired to 0.50: drives again (11.3 m/s)
+PASS engine noise: idle 4 calls of radius 35 (35), full throttle 4 calls up to 60 (60), every 0.5 s
+PASS cargo: 3 loaded, 3 still in the bed after 10 bumps at about 10 m/s; spring sag 1.5 cm for 240 kg
+PASS weapon rays: standing outside they hit the buggy bed (1.90 m), seated they pass through to Chunk_0_-1 (3.10 m)
+PASS  Tow: 380 kg body followed 100 m (peak 7.2 m/s), rope length at most 2.81 m, at the end 2.77 m (limit 2.5, soft), ended 5.5 m behind; burned 0.0659; attached=True, still towed=True, released cleanly=True
+PASS  Snap: holds at 12 m/s=True; at 15 m/s the rope snaps=True (snapped fast)
+PASS  Snap: a caught body snaps the rope after 2.00 s of pulling (2 s, plus the slack taking up) (snapped stuck)
+PASS  Issue: before the first quota no buggy and no supplies for sale; after, it waits on the pad with 0.10 fuel and the store sells the jerry can and Repair Kit
+PASS  Pump: 1 s of holding E added 0.50 (target 0.30 from 0.20) and charged 4 credits (40 a tank = 4)
+PASS  Pump: with no credits left it shuts off (fuel 0.50)
+PASS  Pump: a tap repairs +50% for 60 credits (health 0.70)
+PASS  Jerry can: bought for 25, carried, poured: fuel 0.30 -> 0.70 (+0.40), can used up, carry state cleared
+PASS  Repair Kit: bought for 60, used at the hood: health 0.20 -> 0.70, kit consumed
+PASS  Repair Kit also revives a wreck (health 0.50)
+PASS  Pad: spawns on the pad=True; driven off to True; driven back to (7.0, -35.0) counts as aboard=True; launch kept it=True
+PASS  Ram: a Pipe Lurker at about 10.1 m/s: it died=True, roadkill flag=True, buggy lost 0.098 health (expect about 0.1)
+PASS  Ram: a creature killed by a gun is not roadkill
+PASS  Ram: a Rustback at 10 m/s hurts the buggy 0.311 (expect about 0.32) and the buggy slows to 0.0 m/s
+PASS  Bite: a provoked Scuttler next to the buggy (player 8 m away) bit it: 0.072 damage (0.08 x its scale)
+PASS  Launch (buggy on the pad): rode the ship, back next landing with fuel 0.37 and health 0.60
+PASS  Launch (buggy left outside): lost=True, next day charged 150 credits (150), replaced with a fresh one=True
+PASS  Launch: with no credits the replacement fee is just what is left (credits now 0, state Landed, day 2, buggy True, issued True)
+PASS  Hook: empty-handed it asks for a body; carrying one it says "E: Hook up"; E hooks up (True), hands are free, the prompt becomes "E: Unhook" (380 kg)
+PASS  Hook: driving 18 m with the real carcass on the rope: it moved 13.9 m, trails 4.6 m behind, rope intact=True ()
+PASS  Hook: tapping E on the hook empty-handed lets go (released)
+PASS  Hook: the hand sled hooks up the same way (True)
+PASS  TowWear: 600 m at 5 m/s is safe (nicks 0, rolls 8)
+PASS  TowWear: 200 seeded runs of 200 m at 8 m/s: 800 rolls, 115 nicks (14.4%, expect 15%), 95 runs with a nick (expect about 96)
+PASS  TowWear: seed 1 wears the same twice (0,1,1); nicked organs pay half
+PASS  IssueTiming: paid on day 1 -> flag set=True, no buggy that day=True, spending keeps the flag=True, none in orbit=True, waiting on the pad at the day 2 landing=True
+PASS  IssueTiming: quota not met -> no flag=True, no buggy at the next landing=True
+PASS  IssueTiming: reaching the quota in cycle 2 does not issue one (only cycle 1)
+
+--- console ---
+[10:53:23] [bridge] exec HazardPay.EditorTools.VehicleCommands.SystemsReport -> done

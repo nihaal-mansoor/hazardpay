@@ -1,0 +1,34 @@
+﻿RESULT: PASS 0-15 m/s in 4.78 s (target 4-7)
+PASS top speed 18.40 m/s (target 17-19)
+     rest height 0.449 m above the arena, compression 0.090
+PASS braking from 15 m/s: 12.2 m (target < 16), nose dip 0.4 deg at the end
+     turn circle at 8 m/s, full lock: diameter 18.9 m, speed 7.8 m/s
+PASS max roll in a full-lock turn at 12 m/s: 1.0 deg (tilt 1.1; target roll < 12, no flip)
+PASS after a 0.4 m step: 1 swing(s) above 2 cm (target < 3), 324 samples, residual 0.0 cm
+PASS Slope: climbed to 14.4 m up a 20 degree ramp (ramp is 13.7 m high), 8.4 m/s there; parked on it it rolled 0 cm in 3 s
+PASS Seats (0 failures)
+  ok   tap E near the left side boards
+  ok   nearest free seat is the driver's
+  ok   walking is off while seated
+  ok   player is parented to the seat point
+  ok   the driver can't fire
+  ok   look is in vehicle mode
+  ok   exit restores walking and the parent
+  ok   exit spot is clear (2.3 m from the buggy)
+  ok   look is back to normal
+  ok   Driver: boards, weapons blocked
+  ok   Driver: exit spot clear
+  ok   Passenger: boards, weapons allowed
+  ok   Passenger: exit spot clear
+  ok   Rear left: boards, weapons allowed
+  ok   Rear left: exit spot clear
+  ok   Rear right: boards, weapons allowed
+  ok   Rear right: exit spot clear
+  ok   Bed: boards, weapons allowed
+  ok   Bed: exit spot clear
+  ok   a taken seat is never offered
+PASS Bed: cargo 3 crates = 240 kg (empty read 0); springs 9.0 cm -> 10.6 cm compressed
+PASS Flip: prompt at 2 s=False, at 4 s=True ("Hold E: Winch upright"), tilt 178 -> 0.3 deg, wheels on ground 4
+
+--- console ---
+[12:20:38] [bridge] exec HazardPay.EditorTools.VehicleCommands.Run all -> PASS 0-15 m/s in 4.78 s (target 4-7)

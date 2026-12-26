@@ -1,0 +1,4 @@
+RESULT: [done]
+PASS  MenuSolo: no save: Solo|Host|Join; unusable save: Continue!|Solo|Host|Join ("The save file is damaged. Starting a new contract replaces it."); saved run: Continue|Solo|Host|Join ("Resume your saved contract: Cycle 2, day 2 of 3.", no credits or quota shown); Solo asked first, the second press began a new run and replaced the save with day 1
+--- console ---
+[14:28:37] [bridge] exec HazardPay.EditorTools.SaveCommands.Report -> [done]

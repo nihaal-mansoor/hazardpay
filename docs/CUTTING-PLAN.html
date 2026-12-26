@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cutting: the redesign</title>
+<style>
+:root{--bg:#1d1714;--card:#2a211c;--ink:#f3e6c8;--dim:#b9a88a;--gold:#e0a22f;--teal:#5fa79d;--line:#453830}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Segoe UI",system-ui,sans-serif}
+main{max-width:1120px;margin:0 auto;padding:40px 20px 90px}h1{font-size:38px;margin:0 0 6px}h2{margin:46px 0 12px;font-size:24px}
+p{margin:0 0 12px;max-width:70ch}.dim{color:var(--dim)}
+.row{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(290px,1fr))}
+figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}figure img{width:100%;display:block}figcaption{padding:12px 14px;font-size:15px}figcaption b{color:var(--gold)}
+label.opt{display:block;background:var(--card);border:2px solid var(--line);border-radius:10px;padding:14px 16px;cursor:pointer}
+label.opt:has(input:checked){border-color:var(--gold)}label.opt b{font-size:18px}label.opt input{margin-right:8px;accent-color:var(--gold)}label.opt:focus-within{outline:2px solid var(--teal);outline-offset:2px}
+figure.wide{margin-top:4px}label.pic{padding:0;overflow:hidden}label.pic img{width:100%;display:block}label.pic>span{display:block;padding:12px 14px}
+.tag{background:var(--teal);color:#10201e;font-size:12px;font-weight:700;border-radius:4px;padding:2px 7px;margin-left:6px;white-space:nowrap}
+ul{margin:8px 0 0;padding-left:20px;font-size:15px;color:var(--dim)}fieldset{border:0;padding:0;margin:0}
+button{background:var(--gold);color:#1d1714;border:0;border-radius:8px;font:700 17px "Segoe UI",sans-serif;padding:13px 22px;cursor:pointer;margin-top:26px}
+textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:12px;font:inherit;margin-top:8px}
+</style></head><body><main>
+<h1>Cutting: the redesign</h1>
+<p class="dim">The game now has a temporary fix: a yellow line that always lies on the body. This page is about what replaces it. The pictures are a first Blender model of a Kiter; nothing here is in the game yet.</p>
+
+<h2>The idea: the animal shows you where to cut</h2>
+<div class="row">
+<figure><img src="art/renders/carcass/kiter_1.png" alt="A teal Kiter on its side with a line of pale beads down its flank"><figcaption><b>1. The seam.</b> Every animal has a natural line of pale beads in its hide. That is where the knife goes.</figcaption></figure>
+<figure><img src="art/renders/carcass/kiter_2.png" alt="The same Kiter cut open halfway along the seam"><figcaption><b>2. The cut.</b> The hide opens right behind your knife.</figcaption></figure>
+<figure><img src="art/renders/carcass/kiter_3.png" alt="The Kiter open, with a red, a purple, a teal and a glowing gold organ inside"><figcaption><b>3. Inside.</b> Like a cut fruit, not a wound. Each organ has its own shape and colour, and rare ones glow.</figcaption></figure>
+</div>
+
+<h2>1. How should cutting work?</h2>
+<fieldset class="row" data-q="Cutting">
+<label class="opt"><input type="radio" name="q1" value="A: cut the seam, then pull the organs out" checked><b>A. Open it and pull</b><span class="tag">my pick</span><ul><li>One cut along the seam on the ship's table</li><li>The hide folds open and you see everything inside</li><li>You pull each organ out with the mouse: slowly and it comes out whole, a yank tears it</li><li>About 10 seconds a body</li></ul></label>
+<label class="opt"><input type="radio" name="q1" value="B: cut where the animal fell"><b>B. Cut it where it fell</b><ul><li>No table: kneel down and cut outside</li><li>Organs go in your bag, the body stays behind</li><li>Fastest, but there is much less to haul, so the buggy matters less</li><li>Other animals can come while you cut</li></ul></label>
+<label class="opt"><input type="radio" name="q1" value="C: hold E, no minigame"><b>C. No minigame</b><ul><li>Hold E for 3 seconds and it opens by itself</li><li>All the excitement is in what is inside</li><li>No skill, and nothing to get frustrated by</li></ul></label>
+</fieldset>
+
+<h2>2. The look of the animal</h2>
+<figure class="wide"><img src="art/renders/carcass/kiter_alive.png" alt="A herd of tall Kiters with ribbed gas bags on a grass plain"><figcaption><b>The living Kiter.</b> The gas bag carries most of its weight and is where you shoot it. Its streamers show which way the wind carries your smell. You can see the seam on its side while it is still alive.</figcaption></figure>
+<p style="margin-top:18px">Same animal, three sets of colours. Pick one.</p>
+<fieldset class="row" data-q="Animal look">
+<label class="opt pic"><img src="art/renders/carcass/kiter_colours_1.png" alt="Teal Kiter with a gold gas bag"><span><input type="radio" name="q2" value="A: teal and gold" checked><b>A. Teal and gold</b><span class="tag">my pick</span></span></label>
+<label class="opt pic"><img src="art/renders/carcass/kiter_colours_2.png" alt="Coral Kiter with a mint gas bag"><span><input type="radio" name="q2" value="B: coral and mint"><b>B. Coral and mint</b></span></label>
+<label class="opt pic"><img src="art/renders/carcass/kiter_colours_3.png" alt="Chalk white Kiter with a red gas bag"><span><input type="radio" name="q2" value="C: chalk and red"><b>C. Chalk and red</b></span></label>
+<label class="opt"><input type="radio" name="q2" value="None of these: see the notes"><b>None of these</b><ul><li>Say in the notes what bothers you, or paste a picture in the chat of something you like</li></ul></label>
+</fieldset>
+
+<h2>3. How much blood?</h2>
+<fieldset class="row" data-q="Blood">
+<label class="opt"><input type="radio" name="q3" value="Almost none (as in the pictures)" checked><b>Almost none</b><span class="tag">my pick</span><ul><li>As in the pictures; a few small drops when you hit an animal</li></ul></label>
+<label class="opt"><input type="radio" name="q3" value="A little on the table"><b>A little on the table</b><ul><li>Some juice in the cut and on the steel</li></ul></label>
+</fieldset>
+
+<h2>Notes</h2><textarea id="notes" aria-label="Notes" placeholder="Anything you want different"></textarea>
+<button id="copy" type="button">Copy my answers</button> <span id="done" role="status" class="dim"></span>
+
+<h2>Order of the models</h2>
+<p>Kiter first (alive, dead and open), then the Chameleon, then the cutting table and the organs. You see pictures of each one before it goes into the game.</p>
+</main><script>
+document.getElementById('copy').onclick=async()=>{let t='Cutting plan answers\n';document.querySelectorAll('[data-q]').forEach(f=>{t+=f.dataset.q+': '+f.querySelector('input:checked').value+'\n'});const n=document.getElementById('notes').value.trim();if(n)t+='Notes: '+n;
+const done=document.getElementById('done');try{await navigator.clipboard.writeText(t);done.textContent='Copied. Paste it in the chat.'}catch(e){const x=document.getElementById('notes');x.value=t;x.select();document.execCommand('copy');done.textContent='Your answers are in the notes box: copy them from there.'}};
+</script></body></html>

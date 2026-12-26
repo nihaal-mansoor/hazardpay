@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hazard Pay · Planet 1 economy plan</title>
+<style>
+@font-face { font-family: "Oswald"; src: url("../HazardPay/My%20project/Assets/_Project/UI/Resources/HazardPayUI/Fonts/Oswald-SemiBold.ttf"); font-weight: 600; }
+@font-face { font-family: "Roboto Condensed"; src: url("../HazardPay/My%20project/Assets/_Project/UI/Resources/HazardPayUI/Fonts/RobotoCondensed-Regular.ttf"); font-weight: 400; }
+@font-face { font-family: "Roboto Condensed"; src: url("../HazardPay/My%20project/Assets/_Project/UI/Resources/HazardPayUI/Fonts/RobotoCondensed-Medium.ttf"); font-weight: 500; }
+:root { color-scheme: light; --paper:#EFE6D2; --ink:#1E1B18; --muted:#5d554b; --orange:#C4622D; --night:#2A2547; --pale:#F2E3A0; --teal:#2F6E6A;
+  --surface:#fff; --t1:#191919; --t2:#666; --grid:#e7e7e7; --s1:#257de0; --s2:#f47230; --s3:#00b894; --s4:#f2a600; --s5:#ee7fac; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--paper); color:var(--ink); font:17px/1.45 "Roboto Condensed","Arial Narrow",Arial,sans-serif; }
+h1,h2,h3 { font-family:"Oswald",Impact,"Arial Narrow",sans-serif; font-weight:600; letter-spacing:.02em; margin:0; }
+h1 { font-size:52px; line-height:1.05; } h2 { font-size:31px; } h3 { font-size:19px; }
+.wrap { max-width:1080px; margin:0 auto; padding:0 24px; }
+header { background:var(--night); color:var(--paper); padding:44px 0 38px; }
+header p { font-size:20px; margin:12px 0 24px; color:#ddd4ec; max-width:760px; }
+section { padding:46px 0 14px; }
+section > h2 + .grid { margin-top:16px; }
+td:nth-child(4),th:nth-child(4) { padding-left:8px; }
+section > p, .lede { max-width:760px; margin:8px 0 18px; }
+.lede { color:var(--muted); font-size:18px; }
+.grid { display:grid; gap:16px; } .g2 { grid-template-columns:1fr 1fr; } .g3 { grid-template-columns:repeat(3,1fr); }
+@media (max-width:820px) { .g2,.g3 { grid-template-columns:1fr; } h1 { font-size:38px; } }
+.card { background:var(--surface); border-radius:12px; padding:18px 20px; color:var(--t1); min-width:0; }
+.card p { margin:6px 0 0; } .card .sub { color:var(--t2); font-size:15px; }
+.tile b { display:block; font:600 46px/1.1 "Oswald",Impact,sans-serif; color:var(--pale); }
+.tile { background:rgba(255,255,255,.08); border-radius:12px; padding:14px 18px; } .tile span { display:block; font-size:16px; color:#ddd4ec; }
+table { border-collapse:collapse; width:100%; font-size:16px; } th { text-align:left; font-weight:500; color:var(--t2); font-size:14px; border-bottom:1px solid #cfcfcf; padding:6px 10px 6px 0; vertical-align:bottom; }
+td { border-bottom:1px solid var(--grid); padding:7px 10px 7px 0; vertical-align:top; } td.n,th.n { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
+tr.grp td { font:600 16px "Oswald",sans-serif; background:#f6f1e4; padding:8px 10px; border-bottom:0; } .scroll { overflow-x:auto; }
+.new { font-size:12px; font-weight:500; background:var(--pale); border-radius:4px; padding:1px 6px; margin-left:6px; white-space:nowrap; }
+.legend { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; color:var(--t2); margin:6px 0 4px; } .legend i { display:inline-block; width:12px; height:12px; border-radius:3px; margin-right:6px; vertical-align:-1px; }
+.legend i.tick { height:0; width:16px; border-top:3px solid var(--t1); border-radius:0; vertical-align:4px; }
+svg { display:block; width:100%; height:auto; } svg text { font-family:"Roboto Condensed","Arial Narrow",sans-serif; font-size:14px; fill:var(--t2); } svg text.v { fill:var(--t1); font-weight:500; } svg text.w { fill:#fff; font-weight:500; } svg text.k { fill:#0b0b0b; font-weight:500; }
+.hit { fill:transparent; cursor:default; } .hit:focus { outline:none; stroke:var(--t1); stroke-width:1; }
+#tip { position:fixed; z-index:9; pointer-events:none; background:#191919; color:#fff; border-radius:8px; padding:8px 11px; font-size:14px; max-width:280px; opacity:0; } #tip b { font-size:16px; font-weight:500; display:block; }
+details { margin-top:10px; font-size:15px; } summary { cursor:pointer; color:var(--t2); }
+.q { background:var(--surface); border-radius:12px; padding:16px 20px; margin-bottom:14px; } .q p { margin:4px 0 10px; color:var(--t2); }
+.q label { display:block; padding:6px 0; cursor:pointer; } .q input { margin-right:9px; accent-color:var(--teal); }
+button { font:600 18px "Oswald",sans-serif; background:var(--teal); color:#fff; border:0; border-radius:8px; padding:12px 22px; cursor:pointer; } button:focus-visible { outline:3px solid var(--ink); outline-offset:2px; }
+textarea { width:100%; height:150px; margin-top:12px; font:15px/1.4 Consolas,monospace; border:1px solid #cfcfcf; border-radius:8px; padding:10px; }
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Planet 1: the climb</h1>
+  <p>How long it takes to finish the first planet, what players buy on the way, and which rules make each purchase a real decision. The hours come from a theory model. The prices and rules are your decisions of 24 December 2026.</p>
+  <div class="grid g3" id="tiles"></div>
+</div></header>
+
+<div class="wrap">
+
+<section>
+  <h2>What was wrong</h2>
+  <p class="lede">Under the old rules money piled up, because there was little to buy and pay day never took it. You could still lose the run with thousands in the bank.</p>
+  <div class="grid g2">
+    <div class="card"><h3>Old rules</h3><p class="sub">Typical money per 3-day cycle, solo, average player</p><div class="legend" data-money></div><div id="today"></div></div>
+    <div class="card"><h3>New rules</h3><p class="sub">Same player, same scale</p><div class="legend" data-money></div><div id="plan"></div></div>
+  </div>
+  <details><summary>Show as a table</summary><div class="card scroll" id="moneyTable"></div></details>
+  <p style="margin-top:20px"><b>Four causes in the old code, all changed now:</b></p>
+  <div class="grid g2">
+    <div class="card"><h3>Pay day did not take the money</h3><p>The quota was a separate counter, so spending rarely cost you anything. Now the quota comes out of your credits, and what is left is yours to invest.</p></div>
+    <div class="card"><h3>Every region paid the same</h3><p>The region multipliers (×1 to ×8) were written down but never switched on. Now they count: without them, almost nobody in the model finishes the planet.</p></div>
+    <div class="card"><h3>Night pay never reached organs</h3><p>The hourly Hazard Pay rate (×1.2 up to ×3) was announced, but organ sales ignored it. Now a body keeps the rate of the hour it was killed. Large animals also pay ×1.8, because they need the buggy, a tow or two people.</p></div>
+    <div class="card"><h3>The first boss paid 1,500</h3><p>That was more than two full quotas in one kill. Now boss hearts sell for 250, 450, 750, 1,250 and 2,000, region by region.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>The items</h2>
+  <p class="lede">Every item answers one problem you have already felt. A boss kill or a paid quota opens the next shelf, and there is always more on the shelf than you can afford.</p>
+  <div class="card scroll"><table id="items"></table></div>
+  <p class="lede" style="margin-top:16px">“Of your money” is the share of everything you own at the moment you buy it. “Pays back” is days of hunting until it has earned its price. Items without those numbers are supplies or comforts the model does not measure. In a crew, weapons and worn gear are bought once per player. The figures are for an average solo player with about 8 hours behind them. Items marked “planned” wait for Regions 3 to 5, which are not built yet.</p>
+</section>
+
+<section>
+  <h2>The rules that make it a decision</h2>
+  <p class="lede">I switched each rule off on its own to see what it does. The last two rows are the options you turned down.</p>
+  <div class="card scroll"><table id="rules"></table></div>
+</section>
+
+<section>
+  <h2>Hours to finish Planet 1</h2>
+  <p class="lede">Counts everything from the first landing to the fifth boss, failed runs included. The dot is the middle player. The line covers 8 out of 10 players.</p>
+  <div class="card"><div id="hours"></div>
+  <details><summary>Show as a table</summary><div class="scroll" id="hoursTable"></div></details></div>
+  <p style="margin-top:18px">One winning run takes about 3 hours, over 4 or 5 pay days. The rest is failed runs: the average player finishes on about their <span id="runs"></span>th attempt. Crews of 2, 3 and 4 land within an hour or so of a solo player.</p>
+</section>
+
+<section>
+  <h2>Where it could get boring</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Repeating the Flats</h3><p class="sub">Share of all hours spent in each region, average player</p><div class="legend" id="regLegend"></div><div id="regions"></div><p>This is the biggest risk. Each failed run starts in the Flats again, so the Flats need the most variety.</p><details><summary>Show as a table</summary><div class="scroll" id="regTable"></div></details></div>
+    <div class="card"><h3>Other weak spots</h3>
+      <p><b>Long gaps.</b> In a winning run, the longest stretch with nothing new (no purchase, boss, region or jackpot) is <span id="gap"></span>.</p>
+      <p><b>Cycle 5 stalls.</b> A player who has not reached the Canopy by then buys almost nothing, because the quota eats everything. Most of those runs end soon after.</p>
+      <p><b>Three regions do not exist yet.</b> The Ribs, Glass Dunes and the Canopy are numbers only, and Bloomfen uses placeholder creatures. New creatures with their own rules will do more against boredom than any price.</p>
+      <p><b>A model cannot measure fun.</b> It can only show dead time, choices and pace.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>How sure is this?</h2>
+  <p class="lede">Prices, organ odds, day length and distances come from the code. How fast people hunt, how often they die and how they fight are my guesses. So are the weapon strengths and what the new items do. This shows how far the average player's hours move if a guess is wrong. Differences under an hour are noise.</p>
+  <div class="card"><div id="sens"></div><details><summary>Show as a table</summary><div class="scroll" id="sensTable"></div></details></div>
+  <p style="margin-top:18px"><b>Income is the sensitive part.</b> If organs bring in 25% less than I think, the planet takes twice as long. So the quota curve is the first thing to adjust after a real playtest.</p>
+  <p style="margin-top:18px"><b>What to check in the game:</b> play three solo days. The model expects a first-time player to bring home 2 to 3 bodies a day and earn about 150 credits a day. After three hours of practice it expects about 3 bodies and 190 credits. The game already logs every credit, so I can compare your session with the model and correct it. Real play also has chatting, menus and getting lost, so expect the true hours to be higher.</p>
+</section>
+
+<section>
+  <h2>Your decisions</h2>
+  <div class="card scroll" style="margin-bottom:50px"><table id="decided"></table></div>
+</section>
+</div>
+<div id="tip"></div>
+
+<script>
+const D = {"players/New to shooters":{"finished":1.0,"total":[11.8,15.6,20.4,27.1,35.3],"runs":[6,10,15],"win":[2.5,3.3,4.1],"cyc":[4,5,6],"gap":[31.4,57.2],"left":[7756.6],"items":[23],"fails":{"1":943,"2":859,"3":837,"4":530,"5":322,"6":190,"7":70,"8":11},"region":{"1":0.531,"2":0.219,"3":0.13,"4":0.095,"5":0.026}},"players/Average":{"finished":1.0,"total":[5.9,8.2,10.8,14.9,17.8],"runs":[3,5,7],"win":[2.5,3.1,4.1],"cyc":[4,4,6],"gap":[30.9,49.9],"left":[6939.1],"items":[23],"fails":{"1":310,"2":302,"3":319,"4":220,"5":166,"6":117,"7":46,"8":13},"region":{"1":0.439,"2":0.24,"3":0.156,"4":0.125,"5":0.04}},"players/Experienced":{"finished":1.0,"total":[2.8,3.3,4.9,7.1,8.6],"runs":[1,2,3],"win":[2.5,3.0,4.1],"cyc":[4,4,6],"gap":[30.6,50.1],"left":[8028.2],"items":[23],"fails":{"1":62,"2":46,"3":51,"4":45,"5":56,"6":31,"7":26,"8":1},"region":{"1":0.29,"2":0.243,"3":0.209,"4":0.176,"5":0.081}},"crew/2":{"finished":1.0,"total":[6.0,8.1,10.5,13.5,16.0],"runs":[2,4,6],"win":[2.5,3.0,3.9],"cyc":[4,4,5],"gap":[30.9,50.2],"left":[8489.8],"items":[22],"fails":{"1":138,"2":175,"3":213,"4":123,"5":141,"6":70,"7":23,"8":3},"region":{"1":0.407,"2":0.216,"3":0.171,"4":0.159,"5":0.048}},"crew/3":{"finished":1.0,"total":[6.3,7.9,10.6,13.0,15.9],"runs":[2,4,5],"win":[2.6,3.1,4.0],"cyc":[3,4,5],"gap":[34.1,49.7],"left":[8528.3],"items":[21],"fails":{"1":138,"2":171,"3":167,"4":133,"5":156,"6":74,"7":7},"region":{"1":0.376,"2":0.229,"3":0.171,"4":0.167,"5":0.057}},"crew/4":{"finished":1.0,"total":[6.3,8.0,10.5,13.6,16.3],"runs":[2,4,5],"win":[2.6,3.2,4.2],"cyc":[3,4,5],"gap":[33.9,52.2],"left":[10007.3],"items":[20],"fails":{"1":108,"2":123,"3":167,"4":154,"5":145,"6":67,"7":4},"region":{"1":0.363,"2":0.245,"3":0.172,"4":0.159,"5":0.062}},"oldcrew/2":{"finished":1.0,"total":[6.2,8.1,10.8,13.4,16.0],"runs":[3,4,6],"win":[2.7,3.0,4.1],"cyc":[4,4,5],"gap":[31.5,51.5],"left":[8222.8],"items":[22],"fails":{"1":120,"2":147,"3":154,"4":86,"5":89,"6":50,"7":9},"region":{"1":0.414,"2":0.231,"3":0.162,"4":0.144,"5":0.048}},"oldcrew/3":{"finished":1.0,"total":[6.3,8.8,11.7,14.6,18.3],"runs":[3,4,6],"win":[2.3,3.1,4.0],"cyc":[3,4,5],"gap":[34.6,63.8],"left":[8592.4],"items":[21],"fails":{"1":108,"2":151,"3":156,"4":112,"5":101,"6":44,"7":8},"region":{"1":0.396,"2":0.234,"3":0.167,"4":0.15,"5":0.052}},"oldcrew/4":{"finished":1.0,"total":[7.2,9.0,11.7,15.5,19.2],"runs":[3,4,6],"win":[2.4,3.0,4.0],"cyc":[3,4,5],"gap":[33.0,52.5],"left":[10150.4],"items":[20],"fails":{"1":104,"2":151,"3":165,"4":121,"5":98,"6":44,"7":4},"region":{"1":0.399,"2":0.24,"3":0.164,"4":0.146,"5":0.052}},"without/no bill":{"finished":1.0,"total":[4.4,5.8,7.1,9.2,11.8],"runs":[2,3,5],"win":[2.5,3.1,3.6],"cyc":[4,5,5],"gap":[30.4,46.8],"left":[6388.0],"items":[23],"fails":{"1":125,"2":200,"3":145,"4":82,"5":49,"6":13,"7":2},"region":{"1":0.416,"2":0.227,"3":0.162,"4":0.125,"5":0.07}},"without/flat tiers":{"finished":0.028,"total":[11.9,28.1,37.6,46.3,49.6],"runs":[5,13,18],"win":[2.7,3.2,3.5],"cyc":[4,4,5],"gap":[44.8,45.9],"left":[3180.7],"items":[18],"fails":{"1":8,"2":5,"3":14,"4":39,"5":13,"6":1},"region":{"1":0.832,"2":0.167,"3":0.001}},"without/hearts 1500":{"finished":1.0,"total":[3.1,4.4,6.2,7.9,10.2],"runs":[1,2,4],"win":[2.1,2.7,3.6],"cyc":[3,4,5],"gap":[31.1,57.7],"left":[6263.2],"items":[23],"fails":{"1":141,"2":61,"3":31,"4":37,"5":49,"6":48,"7":23,"8":6},"region":{"1":0.259,"2":0.146,"3":0.23,"4":0.268,"5":0.097}},"without/old quota":{"finished":1.0,"total":[8.9,12.7,17.5,23.4,30.4],"runs":[6,11,17],"win":[2.3,2.9,3.7],"cyc":[3,4,5],"gap":[31.4,48.2],"left":[7189.2],"items":[23],"fails":{"1":1171,"2":670,"3":365,"4":189,"5":112,"6":80,"7":18},"region":{"1":0.622,"2":0.171,"3":0.105,"4":0.079,"5":0.023}},"without/no licence fee":{"finished":1.0,"total":[2.6,3.5,4.5,5.9,7.4],"runs":[1,2,5],"win":[2.0,2.6,3.3],"cyc":[3,4,5],"gap":[27.7,44.4],"left":[6599.0],"items":[19],"fails":{"1":161,"2":112,"3":76,"4":32,"5":13,"6":1},"region":{"1":0.365,"2":0.237,"3":0.143,"4":0.124,"5":0.131}},"without/final notice":{"finished":1.0,"total":[6.0,8.3,11.3,14.6,17.8],"runs":[2,3,5],"win":[2.5,3.3,4.4],"cyc":[4,5,6],"gap":[31.6,57.7],"left":[7158.3],"items":[23],"fails":{"2":18,"3":75,"4":147,"5":118,"6":100,"7":71,"8":35,"9":5},"region":{"1":0.408,"2":0.241,"3":0.179,"4":0.134,"5":0.038}},"guess/Hunting 25% faster":{"finished":1.0,"total":[4.5,5.6,7.6,10.0,13.0],"runs":[2,3,5],"win":[2.5,3.2,4.1],"cyc":[4,5,6],"gap":[31.0,47.1],"left":[7776.7],"items":[24],"fails":{"1":89,"2":80,"3":89,"4":93,"5":58,"6":47,"7":25,"8":6},"region":{"1":0.363,"2":0.234,"3":0.186,"4":0.15,"5":0.066}},"guess/Hunting 25% slower":{"finished":1.0,"total":[8.1,11.2,14.5,19.1,25.0],"runs":[4,7,10],"win":[2.5,3.1,4.2],"cyc":[4,5,6],"gap":[31.7,55.7],"left":[7135.2],"items":[23],"fails":{"1":366,"2":325,"3":337,"4":227,"5":125,"6":91,"7":25,"8":6},"region":{"1":0.491,"2":0.233,"3":0.151,"4":0.097,"5":0.027}},"guess/25% fewer deaths":{"finished":1.0,"total":[5.9,7.8,10.5,13.6,17.1],"runs":[3,4,7],"win":[2.5,3.1,4.1],"cyc":[4,5,6],"gap":[31.8,61.5],"left":[7352.5],"items":[23],"fails":{"1":184,"2":183,"3":190,"4":128,"5":99,"6":50,"7":23,"8":10},"region":{"1":0.426,"2":0.239,"3":0.165,"4":0.131,"5":0.039}},"guess/25% more deaths":{"finished":1.0,"total":[7.0,9.1,12.4,15.3,19.3],"runs":[3,5,8],"win":[2.5,3.3,4.0],"cyc":[4,5,6],"gap":[31.3,48.6],"left":[7717.1],"items":[23],"fails":{"1":207,"2":216,"3":231,"4":157,"5":108,"6":74,"7":31,"8":7},"region":{"1":0.449,"2":0.223,"3":0.169,"4":0.119,"5":0.041}},"guess/Buggy bed holds 6":{"finished":1.0,"total":[6.0,7.8,10.5,12.9,15.6],"runs":[3,4,6],"win":[2.5,3.2,4.2],"cyc":[4,5,6],"gap":[31.6,55.3],"left":[8077.6],"items":[23],"fails":{"1":165,"2":193,"3":185,"4":111,"5":86,"6":52,"7":32,"8":10},"region":{"1":0.431,"2":0.223,"3":0.164,"4":0.136,"5":0.046}},"guess/Buggy bed holds 3":{"finished":1.0,"total":[6.0,9.2,13.0,16.5,20.6],"runs":[3,5,8],"win":[2.5,3.2,4.1],"cyc":[4,5,6],"gap":[31.6,53.0],"left":[7077.8],"items":[23],"fails":{"1":216,"2":213,"3":255,"4":167,"5":129,"6":79,"7":31,"8":6},"region":{"1":0.447,"2":0.233,"3":0.164,"4":0.121,"5":0.035}},"guess/Organs pay 25% more":{"finished":1.0,"total":[4.0,5.5,7.2,9.6,11.9],"runs":[2,3,5],"win":[2.3,3.2,4.0],"cyc":[3,5,6],"gap":[30.2,46.8],"left":[9548.7],"items":[23],"fails":{"1":100,"2":106,"3":109,"4":76,"5":51,"6":31,"7":17,"8":5,"9":2},"region":{"1":0.397,"2":0.23,"3":0.154,"4":0.154,"5":0.065}},"guess/Organs pay 25% less":{"finished":0.972,"total":[11.9,15.8,23.8,32.9,41.1],"runs":[6,10,16],"win":[2.6,3.4,4.2],"cyc":[4,5,6],"gap":[33.0,56.9],"left":[6763.6],"items":[23],"fails":{"1":423,"2":453,"3":527,"4":423,"5":261,"6":145,"7":41,"8":2},"region":{"1":0.494,"2":0.253,"3":0.145,"4":0.09,"5":0.018}},"run/plan":{"rows":[{"c":1,"share":1.0,"quota":250,"lo":783,"mid":1141,"hi":1669,"spent":355,"left":681,"region":1},{"c":2,"share":0.9205,"quota":700,"lo":1690,"mid":2570,"hi":4027,"spent":1500,"left":1537,"region":2},{"c":3,"share":0.846,"quota":1600,"lo":2904,"mid":5083,"hi":7630,"spent":2700,"left":3320,"region":3},{"c":4,"share":0.727,"quota":3500,"lo":3857,"mid":6482,"hi":9364,"spent":2960,"left":5502,"region":4},{"c":5,"share":0.453,"quota":7000,"lo":3904,"mid":6586,"hi":9909,"spent":1550,"left":8060,"region":4},{"c":6,"share":0.196,"quota":11200,"lo":5086,"mid":7554,"hi":11314,"spent":0,"left":10600,"region":4},{"c":7,"share":0.0665,"quota":17920,"lo":6370,"mid":8639,"hi":11830,"spent":0,"left":12500,"region":4}],"items":[{"item":"Flashlight","share":0.9895,"cycle":1,"t":0.22522708664670704,"price":40,"payback":0.3712463130656999,"money":0.14802165099499867},{"item":"Crossbow","share":0.96,"cycle":1,"t":0.22522708664670704,"price":90,"payback":1.3704296064897872,"money":0.3098970186814012},{"item":"Patch Kit","share":0.9865,"cycle":1,"t":0.22522708664670704,"price":25,"payback":1.0358966729947003,"money":0.13939101501712006},{"item":"Animal Call","share":0.9365,"cycle":1,"t":0.22522708664670704,"price":80,"payback":1.6447879590662988,"money":0.3062518733275771},{"item":"Plate Vest","share":0.9355,"cycle":1,"t":0.4711729390530724,"price":120,"payback":1.353748600505077,"money":0.3368040613951582},{"item":"Skinning Knife","share":0.8525,"cycle":2,"t":0.7468750905357725,"price":120,"payback":2.3970604755923572,"money":0.36484241850877347},{"item":"Waders","share":0.8235,"cycle":2,"t":0.7468750905357725,"price":200,"payback":0.7909990566474266,"money":0.43222247189191415},{"item":"Licence: Bloomfen","share":0.869,"cycle":2,"t":0.7491443261616347,"price":400,"payback":1.4537035985439977,"money":0.5697740055921029},{"item":"Bed Rails","share":0.7825,"cycle":2,"t":0.9900106727276998,"price":220,"payback":2.0257651288150518,"money":0.33475930479402444},{"item":"Survey Tablet","share":0.798,"cycle":2,"t":0.9916015313791544,"price":180,"payback":1.9419116169159638,"money":0.2862318734747881},{"item":"Service Pistol","share":0.781,"cycle":2,"t":0.9977028058482454,"price":350,"payback":1.0667911390253326,"money":0.3967687372321199},{"item":"Bear Trap","share":0.7255,"cycle":2,"t":1.2452581993036027,"price":180,"payback":3.8990795636422484,"money":0.2925819311032383},{"item":"Licence: The Ribs","share":0.702,"cycle":3,"t":1.4952519977741057,"price":1000,"payback":2.4874685180016765,"money":0.5529731157839766},{"item":"Winch","share":0.6935,"cycle":3,"t":1.5169721253428121,"price":600,"payback":0.8385206722505769,"money":0.46219892706797905},{"item":"SMG","share":0.67,"cycle":3,"t":1.7382068170613816,"price":500,"payback":2.3345314620914546,"money":0.3345659264491653},{"item":"Suppressor","share":0.65,"cycle":3,"t":1.7635317981218552,"price":300,"payback":5.3550005465220245,"money":0.2750032038630899},{"item":"Field Pack","share":0.6425,"cycle":3,"t":1.7729549101626396,"price":60,"payback":7.505712902987881,"money":0.11463232783889013},{"item":"Quiet Boots","share":0.61,"cycle":3,"t":2.011720527496859,"price":700,"payback":1.700618458060868,"money":0.33949786059622034},{"item":"Licence: Glass Dunes","share":0.574,"cycle":3,"t":2.027879308064355,"price":2200,"payback":7.520595412335707,"money":0.535692219108325},{"item":"Sniper Rifle","share":0.521,"cycle":4,"t":2.296742307321859,"price":1400,"payback":2.7882921757925607,"money":0.4606558942318243},{"item":"Gas Mask","share":0.4445,"cycle":4,"t":2.5557830237482997,"price":1400,"payback":2.5758750594940536,"money":0.38759618082303426},{"item":"Licence: The Canopy","share":0.4475,"cycle":4,"t":2.569431738165491,"price":4000,"payback":2.8244731997482693,"money":0.551662612239322},{"item":"Assault Rifle","share":0.227,"cycle":4,"t":2.8122895243416477,"price":2600,"payback":4.777223854021857,"money":0.4688925258841975},{"item":"Ship Floodlights","share":0.4855,"cycle":4,"t":2.8164043063280304,"price":150,"payback":7.5760374629249085,"money":0.07361803246160922}],"won":0.429,"wish":{"1":2.3816466850732008,"2":2.6641584544746,"3":1.9628099616837515,"4":1.5818558067102013,"5":1.2171502282475244,"6":1.073453386270556,"7":0.9609949896175725},"end_credits":2347.267735986016,"end_cycle":4,"end_hours":3.063049498100965},"run/today":{"rows":[{"c":1,"share":1.0,"quota":650,"lo":1549,"mid":3089,"hi":3456,"spent":270,"left":2819,"region":1},{"c":2,"share":0.8595,"quota":1235,"lo":893,"mid":1383,"hi":2289,"spent":0,"left":4168,"region":1},{"c":3,"share":0.477,"quota":2346,"lo":865,"mid":1238,"hi":1652,"spent":0,"left":5764,"region":1}],"items":[{"item":"Crossbow","share":0.2015,"cycle":1,"t":0.22522708664670704,"price":60,"payback":1.2958133990560283,"money":0.09641703217508775},{"item":"Flashlight","share":0.866,"cycle":1,"t":0.4489444913863664,"price":25,"payback":0.37162658397318077,"money":0.01561002513653341},{"item":"Patch Kit","share":0.865,"cycle":1,"t":0.4489444913863664,"price":25,"payback":0.34517210510124235,"money":0.015363639718149528},{"item":"Plate Vest","share":0.857,"cycle":1,"t":0.4489444913863664,"price":100,"payback":1.268055918831071,"money":0.06604911561134046},{"item":"Service Pistol","share":0.838,"cycle":1,"t":0.4489444913863664,"price":120,"payback":0.48759198156994826,"money":0.06786789045386435},{"item":"Survey Tablet","share":0.336,"cycle":2,"t":0.9738014522615359,"price":80,"payback":1.545873951493154,"money":0.02376193370231804}],"won":0.0,"wish":{"1":0.43563841084981564,"2":0.024435281784318266,"3":0.016183934246560075},"end_credits":4496.328249732786,"end_cycle":2,"end_hours":1.5028148210170262},"keep/New to shooters":{"finished":1.0,"total":[8.7,10.7,13.5,16.8,18.8],"runs":[4,7,10],"win":[1.9,2.6,3.6],"cyc":[3,4,5],"gap":[30.1,54.7],"left":[7481.9],"items":[21],"fails":{"1":546,"2":490,"3":361,"4":218,"5":129,"6":66,"7":31,"8":6,"9":1},"region":{"1":0.403,"2":0.225,"3":0.152,"4":0.165,"5":0.056}},"keep/Average":{"finished":1.0,"total":[5.5,6.6,8.4,10.5,12.0],"runs":[2,4,5],"win":[1.9,2.7,3.6],"cyc":[3,4,5],"gap":[29.9,47.2],"left":[6947.1],"items":[22],"fails":{"1":222,"2":162,"3":194,"4":92,"5":88,"6":55,"7":25,"8":2},"region":{"1":0.332,"2":0.224,"3":0.199,"4":0.173,"5":0.072}},"keep/Experienced":{"finished":1.0,"total":[2.8,3.3,4.3,6.5,7.3],"runs":[1,2,2],"win":[2.0,2.8,3.7],"cyc":[3,4,5],"gap":[29.7,47.9],"left":[6927.1],"items":[22],"fails":{"1":32,"2":26,"3":28,"4":32,"5":31,"6":28,"7":13,"8":3},"region":{"1":0.227,"2":0.23,"3":0.232,"4":0.214,"5":0.097}}};
+const $ = id => document.getElementById(id), NS = "http://www.w3.org/2000/svg", fmt = n => Math.round(n).toLocaleString("en-US");
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+function el(parent, tag, attrs = {}, text) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; parent.appendChild(e); return e; }
+function svg(id, w, h, label) { const s = document.createElementNS(NS, "svg"); s.setAttribute("viewBox", `0 0 ${w} ${h}`); s.setAttribute("role", "img"); s.setAttribute("aria-label", label); $(id).appendChild(s); return s; }
+const tip = $("tip");
+function hover(node, title, lines) {
+  node.setAttribute("tabindex", 0); node.setAttribute("aria-label", title + ". " + lines.join(". "));
+  const show = (x, y) => { tip.textContent = ""; const b = document.createElement("b"); b.textContent = title; tip.appendChild(b); lines.forEach(l => { const d = document.createElement("div"); d.textContent = l; tip.appendChild(d); }); tip.style.opacity = 1; tip.style.left = Math.max(8, Math.min(x + 14, innerWidth - tip.offsetWidth - 10)) + "px"; tip.style.top = Math.max(8, Math.min(y + 14, innerHeight - tip.offsetHeight - 10)) + "px"; };
+  node.addEventListener("pointermove", e => show(e.clientX, e.clientY)); node.addEventListener("pointerleave", () => tip.style.opacity = 0);
+  node.addEventListener("focus", () => { const r = node.getBoundingClientRect(); show(r.left + r.width / 2, r.top); }); node.addEventListener("blur", () => tip.style.opacity = 0);
+}
+function table(id, head, rows, numeric = []) { const t = $(id).tagName === "TABLE" ? $(id) : $(id).appendChild(document.createElement("table"));
+  const tr = t.appendChild(document.createElement("thead")).appendChild(document.createElement("tr")); head.forEach((h, i) => { const c = document.createElement("th"); c.textContent = h; if (numeric.includes(i)) c.className = "n"; tr.appendChild(c); });
+  const b = t.appendChild(document.createElement("tbody")); rows.forEach(r => { const tr = b.appendChild(document.createElement("tr")); r.forEach((v, i) => { const c = tr.appendChild(document.createElement("td")); c.textContent = v; if (numeric.includes(i)) c.className = "n"; }); }); return t; }
+
+const P = ["New to shooters", "Average", "Experienced"], base = p => D["players/" + p], keep = p => D["keep/" + p];
+[["Average player", "Average"], ["Experienced with shooters", "Experienced"], ["New to shooters", "New to shooters"]].forEach(([t, p]) => { const d = document.createElement("div"); d.className = "tile"; const b = document.createElement("b"), s = document.createElement("span");
+  b.textContent = "about " + Math.round(base(p).total[2]) + " hours"; s.textContent = `${t}. 8 out of 10 finish in ${Math.round(base(p).total[0])} to ${Math.round(base(p).total[4])} hours.`; d.append(b, s); $("tiles").appendChild(d); });
+
+/* money per cycle */
+document.querySelectorAll("[data-money]").forEach(l => l.innerHTML = '<span><i style="background:var(--s1)"></i>Earned</span><span><i style="background:var(--s2)"></i>In the bank on pay day</span><span><i class="tick"></i>Quota</span>');
+function money(id, rows, note) {
+  const W = 480, H = 290, L = 48, B = 34, T = 14, max = 8000, s = svg(id, W, H, note), y = v => T + (H - T - B) * (1 - v / max), slot = (W - L) / 5;
+  for (let v = 0; v <= max; v += 2000) { el(s, "line", { x1: L, x2: W, y1: y(v), y2: y(v), stroke: css("--grid") }); el(s, "text", { x: L - 8, y: y(v) + 5, "text-anchor": "end" }, fmt(v)); }
+  rows.slice(0, 5).forEach((r, i) => { const x = L + slot * i + slot / 2, w = 22;
+    [["mid", "--s1", -w - 1], ["left", "--s2", 1]].forEach(([k, c, dx]) => { const h = y(0) - y(r[k]); el(s, "path", { d: `M${x + dx},${y(0)}v${-(h - 4)}q0,-4 4,-4h${w - 8}q4,0 4,4v${h - 4}z`, fill: css(c) }); });
+    el(s, "line", { x1: x - w - 6, x2: x + w + 6, y1: y(r.quota), y2: y(r.quota), stroke: "#fff", "stroke-width": 6 }); el(s, "line", { x1: x - w - 6, x2: x + w + 6, y1: y(r.quota), y2: y(r.quota), stroke: css("--t1"), "stroke-width": 3 });
+    el(s, "text", { x, y: H - 12, "text-anchor": "middle" }, "Cycle " + r.c);
+    hover(el(s, "rect", { x: x - slot / 2, y: T, width: slot, height: H - T - B, class: "hit" }), "Cycle " + r.c, ["Earned " + fmt(r.mid), "In the bank on pay day " + fmt(r.left), "Quota " + fmt(r.quota), Math.round(r.share * 100) + "% of runs get this far"]); });
+  if (rows.length < 5) { const x0 = L + slot * rows.length; el(s, "text", { x: x0 + (W - x0) / 2, y: T + 100, "text-anchor": "middle" }, "Under 5% of runs"); el(s, "text", { x: x0 + (W - x0) / 2, y: T + 118, "text-anchor": "middle" }, "get this far"); }
+}
+const RT = D["run/today"], RP = D["run/plan"];
+money("today", RT.rows, "Old rules: earned, banked and quota per cycle"); money("plan", RP.rows, "New rules: earned, banked and quota per cycle");
+table("moneyTable", ["Rules", "Cycle", "Quota", "Earned", "Spent in the shop", "In the bank on pay day", "Runs that get here"], [["Old", RT], ["New", RP]].flatMap(([n, r]) => r.rows.slice(0, 5).map(x => [n, x.c, fmt(x.quota), fmt(x.mid), fmt(x.spent), fmt(x.left), Math.round(x.share * 100) + "%"])), [1, 2, 3, 4, 5, 6]);
+
+/* items: [name, price, today's price or null, new?, what problem it answers, personal] */
+const ITEMS = [
+ ["Start: 0 credits, a Combat Knife and the company buggy with one full tank"],
+ ["Flashlight", 40, 25, 0, "You can't see at night, and night pays more", 1], ["Hand Sled", 60, 20, 0, "You carry one body at a time. This takes two", 0], ["Patch Kit", 25, 25, 0, "One mistake ends your day", 1],
+ ["Plate Vest", 120, 100, 0, "You die to things you could have survived", 1], ["Animal Call", 80, null, 4, "You spend the day walking to herds. This brings one to you", 0], ["Skinning Knife", 120, null, 4, "Your cuts ruin organs. This forgives small slips", 0],
+ ["Jerry Can", 25, 25, 0, "You ran dry a long way out", 0], ["Repair Kit", 60, 60, 0, "Something hit the buggy", 0],
+ ["Walkie-Talkie", 40, 40, 0, "Your crew splits up", 1],
+ ["After your first kill"], ["Crossbow", 90, 60, 0, "Herds run before you reach them", 1], ["Bolts ×6", 10, 10, 0, "Crossbow supply", 1],
+ ["After your first night"], ["Glow Sticks ×5", 10, 10, 0, "You lose your way back", 1], ["Signal Flares ×3", 30, 30, 0, "The Stalker has you pinned", 1],
+ ["After your first quota"], ["Bed Rails", 220, null, 4, "The buggy bed is full and the herd isn't. Holds two more", 0], ["Survey Tablet", 180, 80, 0, "You drive around looking for animals", 0], ["Field Pack", 60, 100, 0, "You run out of kits and ammo far from the ship", 1],
+ ["Ship Floodlights", 150, 150, 0, "The last walk to the ship is the deadliest", 0],
+ ["After the Flats boss"], ["Licence: Bloomfen", 400, null, 2, "The Flats no longer cover the quota", 0], ["Service Pistol", 350, 120, 0, "The next boss outlasts your bolts", 1], ["Rounds ×12", 20, 20, 0, "Pistol supply", 1], ["Waders", 200, null, 4, "Deep mud slows you and gets you killed", 1], ["Bear Trap", 180, null, 4, "Animals get away wounded", 0],
+ ["After the Bloomfen boss"], ["Licence: The Ribs", 1000, null, 2, "Bigger animals, bigger organs", 0], ["Winch", 600, null, 4, "A 380 kg body won't go in the bed by hand", 0], ["SMG", 500, 450, 4, "Packs reach you faster than you can aim", 1], ["Suppressor", 300, null, 4, "One shot scares off the whole herd", 1],
+ ["After the Ribs boss"], ["Licence: Glass Dunes", 2200, null, 2, "Pays badly until you own Quiet Boots, so plan for both", 0], ["Quiet Boots", 700, null, 1, "Prism Eels hear your footsteps", 1], ["Sniper Rifle", 1400, 900, 3, "Open sand: they see you long before you're close", 1],
+ ["After the Glass Dunes boss"], ["Licence: The Canopy", 4000, null, 2, "The richest region and the last boss", 0], ["Gas Mask", 1400, null, 1, "Spores hurt you all day", 1], ["Assault Rifle", 2600, 1600, 3, "The last boss is a long fight", 1] ];
+const TAG = { 1: "planned", 2: "new fee", 3: "planned", 4: "new" };
+{ const t = $("items"), sim = Object.fromEntries(RP.items.map(i => [i.item, i]));
+  t.innerHTML = '<thead><tr><th>Item</th><th class="n">Price</th><th class="n">Old price</th><th>The problem it solves</th><th class="n">Of your money</th><th class="n">Pays back</th></tr></thead>'; const b = t.appendChild(document.createElement("tbody"));
+  ITEMS.forEach(r => { const tr = b.appendChild(document.createElement("tr")); if (r.length === 1) { tr.className = "grp"; const c = tr.appendChild(document.createElement("td")); c.colSpan = 6; c.textContent = r[0]; return; }
+    const m = sim[r[0]], cells = [r[0], fmt(r[1]), r[2] == null ? "" : fmt(r[2]), r[4], m ? Math.round(m.money * 100) + "%" : "", m ? m.payback.toFixed(1) + " days" : ""];
+    cells.forEach((v, i) => { const c = tr.appendChild(document.createElement("td")); c.textContent = v; if ([1, 2, 4, 5].includes(i)) c.className = "n"; if (i === 0 && r[3]) { const s = document.createElement("span"); s.className = "new"; s.textContent = TAG[r[3]]; c.appendChild(s); } }); }); }
+
+/* rules */
+{ const w = k => D["without/" + k], f = o => o.total[2] == null ? ["never", "", ""] : [Math.round(o.total[2]) + " h", o.runs[1], Math.round(o.region["1"] * 100) + "%"], A = base("Average");
+  table("rules", ["Rule", "What it does", "Hours, average player", "Runs needed", "Time in the Flats"], [
+   ["The rules you chose", "This is the plan", ...f(A)],
+   ["Without: pay day takes the quota out of your credits", "Leftover money would stack up, and shopping stops hurting", ...f(w("no bill"))],
+   ["Without: a licence fee for each region", "Bosses could be chained one a day, skipping the climb", ...f(w("no licence fee"))],
+   ["Without: smaller boss payouts (250 up to 2,000)", "1,500 each, as before: the first boss pays for everything", ...f(w("hearts 1500"))],
+   ["Without: the new quota curve", "650 ×1.9, as before: most runs die in the Flats", ...f(w("old quota"))],
+   ["Without: region multipliers", "Every region pays the same, as before", ...f(w("flat tiers"))],
+   ["Turned down: Final Notice", "The first missed quota takes your credits and best item instead of ending the run", ...f(w("final notice"))],
+   ["Turned down: licences that carry over", "A region you have paid for stays open in later runs", ...f(keep("Average"))] ], [2, 3, 4]); }
+
+/* ranges */
+function ranges(id, rows, max, label) { const rowH = 30, L = 200, R = 60, W = 1000; let y = 10; const H = rows.reduce((a, r) => a + r.series.length * rowH + 14, 0) + 40, s = svg(id, W, H, label), x = v => L + (W - L - R) * v / max;
+  for (let v = 0; v <= max; v += 5) { el(s, "line", { x1: x(v), x2: x(v), y1: 4, y2: H - 28, stroke: css("--grid") }); el(s, "text", { x: x(v), y: H - 8, "text-anchor": "middle" }, v + " h"); }
+  rows.forEach(r => { el(s, "text", { x: L - 14, y: y + r.series.length * rowH / 2 + 5, "text-anchor": "end", class: "v" }, r.name);
+    r.series.forEach(q => { const c = y + rowH / 2; el(s, "line", { x1: x(q.v[0]), x2: x(q.v[4]), y1: c, y2: c, stroke: css(q.c), "stroke-width": 2, "stroke-linecap": "round" }); el(s, "circle", { cx: x(q.v[2]), cy: c, r: 6, fill: css(q.c), stroke: "#fff", "stroke-width": 2 });
+      el(s, "text", { x: x(q.v[4]) + 10, y: c + 5, class: "v" }, Math.round(q.v[2]) + " h"); hover(el(s, "rect", { x: L, y, width: W - L, height: rowH, class: "hit" }), r.name + ": " + q.v[2] + " hours", [q.n, "8 out of 10: " + q.v[0] + " to " + q.v[4] + " hours"].filter(Boolean)); y += rowH; }); y += 14; }); }
+ranges("hours", P.slice().reverse().map(p => ({ name: p, series: [{ v: base(p).total, c: "--s1" }] })), 45, "Hours to finish by player type");
+table("hoursTable", ["Player", "Crew", "Middle", "8 out of 10", "Runs needed"], [...P.map(p => [p, "Solo", base(p)]), ...[2, 3, 4].map(c => ["Average", c, D["crew/" + c]])].map(([a, b, o]) => [a, b, o.total[2] + " h", o.total[0] + " to " + o.total[4] + " h", o.runs[1]]), [2, 3, 4]);
+$("runs").textContent = base("Average").runs[1];
+
+/* regions */
+const RN = ["The Flats", "Bloomfen", "The Ribs", "Glass Dunes", "The Canopy"], RC = ["--s1", "--s2", "--s3", "--s4", "--s5"];
+RN.forEach((n, i) => { const s = document.createElement("span"), k = document.createElement("i"); k.style.background = `var(${RC[i]})`; s.append(k, n); $("regLegend").appendChild(s); });
+{ const s = svg("regions", 460, 64, "Share of hours per region"); [["Average player", base("Average")]].forEach(([n, o], j) => { const y = 24 + j * 62; el(s, "text", { x: 0, y: y - 7, class: "v" }, n); let x = 0;
+   RN.forEach((r, i) => { const v = o.region[i + 1], w = 460 * v - 2; el(s, "rect", { x, y, width: w, height: 28, rx: 4, fill: css(RC[i]) }); if (w > 40) el(s, "text", { x: x + 8, y: y + 19, class: i === 3 ? "k" : "w" }, Math.round(v * 100) + "%"); hover(el(s, "rect", { x, y, width: w + 2, height: 28, class: "hit" }), Math.round(v * 100) + "%", [r, n]); x += w + 2; }); });
+  table("regTable", ["Region", "Share of hours"], RN.map((r, i) => [r, Math.round(base("Average").region[i + 1] * 100) + "%"]), [1]); }
+$("gap").textContent = `about ${Math.round(base("Average").gap[0])} minutes in a typical run, and over ${Math.round(base("Average").gap[1])} minutes in one run out of ten`;
+
+/* sensitivity */
+const G = Object.keys(D).filter(k => k.startsWith("guess/"));
+ranges("sens", [{ name: "The model as it is", series: [{ v: base("Average").total, c: "--s1" }] }, ...G.map(k => ({ name: k.slice(6), series: [{ v: D[k].total, c: "--s1" }] }))], 55, "Hours if a guess is wrong");
+table("sensTable", ["If", "Middle", "8 out of 10"], [["The model as it is", base("Average")], ...G.map(k => [k.slice(6), D[k]])].map(([n, o]) => [n, o.total[2] + " h", o.total[0] + " to " + o.total[4] + " h"]), [1, 2]);
+
+/* decisions */
+table("decided", ["Question", "Your answer"], [["Pay day", "The quota comes out of your credits"], ["Quota, solo, cycles 1 to 5", "250 / 700 / 1,600 / 3,500 / 7,000"], ["Licence for the next region", "400 / 1,000 / 2,200 / 4,000"], ["Boss heart, by region", "250 / 450 / 750 / 1,250 / 2,000"], ["Final Notice", "No. One missed quota ends the run"], ["Licences in later runs", "No. Every run starts with only the Flats"], ["Quota for 2, 3 and 4 players", "×1.6 / ×2.1 / ×2.5"], ["Items and names", "The list above"]]);
+</script>
+</body>
+</html>

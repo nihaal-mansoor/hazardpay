@@ -13,11 +13,21 @@ namespace HazardPay.Core
         public bool Pack;
         /// <summary>Buried at an ambush point (Pipe Lurkers).</summary>
         public bool Ambush;
-        /// <summary>Hunts the player on sight.</summary>
+        /// <summary>Legacy flag, ignored by the creature AI (temperament decides).</summary>
         public bool Aggressive;
+        /// <summary>Spawns asleep: stays put and senses a quarter as well until something wakes it (the cold-store Rustback).</summary>
+        public bool Sleeping;
+        /// <summary>Fierce: notices you three times as fast and goes straight for you once aware (the Nest's brood at night).</summary>
+        public bool Fierce;
+        /// <summary>Spawned as a grazing herd of 5 to 9 (Kiters); Count is how many animals the site keeps in all.</summary>
+        public bool Herd;
 
-        public Resident(CreatureData data, int count, bool pack = false, bool ambush = false, bool aggressive = false)
+        public Resident(CreatureData data, int count, bool pack = false, bool ambush = false, bool aggressive = false,
+            bool sleeping = false, bool fierce = false, bool herd = false)
         {
+            Herd = herd;
+            Sleeping = sleeping;
+            Fierce = fierce;
             Data = data;
             Count = count;
             Pack = pack;
@@ -45,6 +55,8 @@ namespace HazardPay.Core
         public (ItemData Item, int Min, int Max)[] Salvage = new (ItemData, int, int)[0];
         /// <summary>The open land between sites: never announced, residents roam anywhere.</summary>
         public bool Hidden;
+        /// <summary>Region id when this is a region-wide resident entry (the spawner spreads them around the contractors), else 0.</summary>
+        public int Region;
         /// <summary>When the site may next refill one creature (set by the spawner).</summary>
         public float NextRefill;
 

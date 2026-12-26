@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using HazardPay.Core;
 using UnityEngine;
 
@@ -105,8 +106,8 @@ namespace HazardPay.World
             using var surface = Use(Surface.Painted);
             Mesh prism = LowPoly.Prism(8);
             Piece(r, prism, new Vector3(0f, 0.55f, 0f), new Vector3(0.7f, 1.1f, 0.7f), colour);
-            Piece(r, prism, new Vector3(0f, 0.3f, 0f), new Vector3(0.74f, 0.06f, 0.74f), colour * 0.7f);
-            Piece(r, prism, new Vector3(0f, 0.8f, 0f), new Vector3(0.74f, 0.06f, 0.74f), colour * 0.7f);
+            Piece(r, prism, new Vector3(0f, 0.3f, 0f), new Vector3(0.714f, 0.06f, 0.714f), colour * 0.7f); // narrower than the 0.72 m cluster spacing
+            Piece(r, prism, new Vector3(0f, 0.8f, 0f), new Vector3(0.714f, 0.06f, 0.714f), colour * 0.7f);
             if (hazardBand) Piece(r, prism, new Vector3(0f, 0.55f, 0f), new Vector3(0.72f, 0.16f, 0.72f), HazardYellow);
             if (solid) Solid(r, new Vector3(0f, 0.55f, 0f), new Vector3(0.7f, 1.1f, 0.7f));
             return r;
@@ -253,6 +254,7 @@ namespace HazardPay.World
         public static Transform SupplyPod(Transform parent, Vector3 pos, float yaw, bool open = false)
         {
             Transform r = Root(parent, "SupplyPod", pos, yaw);
+            if (FromModel(r, open ? "supply_pod_open" : "supply_pod")) return r;
             using var surface = Use(Surface.Painted);
             Mesh body = LowPoly.Prism(8);
             Piece(r, body, new Vector3(0f, 1.05f, 0f), new Vector3(1.35f, 1.7f, 1.35f), new Color(0.82f, 0.8f, 0.74f));
@@ -279,6 +281,7 @@ namespace HazardPay.World
         public static Transform RenderVat(Transform parent, Vector3 pos, float yaw)
         {
             Transform r = Root(parent, "RenderVat", pos, yaw);
+            if (FromModel(r, "render_vat")) return r;
             using var surface = Use(Surface.Metal);
             Mesh tank = LowPoly.Prism(12);
             Piece(r, tank, new Vector3(0f, 2.2f, 0f), new Vector3(3.2f, 3.2f, 3.2f), Steel * 0.9f);
@@ -301,6 +304,7 @@ namespace HazardPay.World
         public static Transform Skull(Transform parent, Vector3 pos, float yaw, float scale = 1f)
         {
             Transform r = Root(parent, "Skull", pos, yaw);
+            if (FromModel(r, "skull", scale)) return r;
             using var surface = Use(Surface.Bone);
             float s = scale;
             Piece(r, LowPoly.Blob(9, 5, 0.08f, 11), new Vector3(0f, 0.9f, 0f) * s, new Vector3(2.2f, 1.8f, 2.6f) * s, Bone);
@@ -333,6 +337,11 @@ namespace HazardPay.World
         public static Transform FloodlightTower(Transform parent, Vector3 pos, float yaw)
         {
             Transform r = Root(parent, "Floodlight", pos, yaw);
+            if (FromModel(r, "floodlight_tower"))
+            {
+                FloodLight(r);
+                return r;
+            }
             using var surface = Use(Surface.Metal);
             Mesh pole = LowPoly.Prism(4);
             foreach (float x in new[] { -0.3f, 0.3f })
@@ -346,6 +355,13 @@ namespace HazardPay.World
                 Block(r, new Vector3(x, 7.36f, 0.26f), new Vector3(0.34f, 0.34f, 0.04f), new Color(1f, 0.96f, 0.85f), new Vector3(25f, 0f, 0f), true);
             }
             Block(r, new Vector3(0f, 0.3f, 0f), new Vector3(1.2f, 0.6f, 1.2f), Steel * 0.7f); // ballast
+            FloodLight(r);
+            Solid(r, new Vector3(0f, 3.6f, 0f), new Vector3(1.2f, 7.2f, 1.2f));
+            return r;
+        }
+
+        private static void FloodLight(Transform r)
+        {
             var go = new GameObject("FloodLight");
             go.transform.SetParent(r, false);
             go.transform.localPosition = new Vector3(0f, 7.2f, 0.4f);
@@ -357,14 +373,26 @@ namespace HazardPay.World
             light.spotAngle = 75f;
             light.intensity = 6f;
             light.shadows = LightShadows.None;
-            Solid(r, new Vector3(0f, 3.6f, 0f), new Vector3(1.2f, 7.2f, 1.2f));
-            return r;
+        }
+
+        /// <summary>
+        /// Uses the Blender model (batch 1/2, Core/Models) for this prop when it is in the library: it goes under the
+        /// prop's root with its own collision boxes. False if there's no such model (the code-built version is used).
+        /// </summary>
+        private static bool FromModel(Transform root, string name, float scale = 1f)
+        {
+            if (!Models.Has(name)) return false;
+            Transform m = Models.Spawn(name, root, Vector3.zero, 0f);
+            if (m == null) return false;
+            if (!Mathf.Approximately(scale, 1f)) m.localScale = Vector3.one * scale;
+            return true;
         }
 
         /// <summary>A corporate warning sign on a post. The board is out of reach above head height.</summary>
         public static Transform HazardSign(Transform parent, Vector3 pos, float yaw)
         {
             Transform r = Root(parent, "HazardSign", pos, yaw);
+            if (FromModel(r, "hazard_sign")) return r;
             using var surface = Use(Surface.Painted);
             Piece(r, LowPoly.Prism(6), new Vector3(0f, 1.2f, 0f), new Vector3(0.12f, 2.4f, 0.12f), DarkSteel);
             Block(r, new Vector3(0f, 2.3f, 0.07f), new Vector3(1.3f, 0.9f, 0.05f), HazardYellow);
@@ -379,9 +407,10 @@ namespace HazardPay.World
         public static Transform Barrier(Transform parent, Vector3 pos, float yaw)
         {
             Transform r = Root(parent, "Barrier", pos, yaw);
+            if (FromModel(r, "concrete_barrier")) return r;
             using var surface = Use(Surface.Grime);
             Block(r, new Vector3(0f, 0.55f, 0f), new Vector3(2.2f, 1.1f, 0.6f), new Color(0.62f, 0.6f, 0.56f));
-            Block(r, new Vector3(0f, 0.2f, 0f), new Vector3(2.22f, 0.4f, 0.75f), new Color(0.55f, 0.53f, 0.5f));
+            Block(r, new Vector3(0f, 0.2f, 0f), new Vector3(2.16f, 0.4f, 0.75f), new Color(0.55f, 0.53f, 0.5f)); // inside the ends: flush barriers never overlap
             for (int i = 0; i < 4; i++)
                 Block(r, new Vector3(-0.82f + i * 0.55f, 0.8f, 0f), new Vector3(0.26f, 0.3f, 0.62f), i % 2 == 0 ? CompanyOrange : Color.white, new Vector3(0f, 0f, 35f));
             Solid(r, new Vector3(0f, 0.55f, 0f), new Vector3(2.2f, 1.1f, 0.75f));
@@ -392,6 +421,7 @@ namespace HazardPay.World
         public static Transform CableSpool(Transform parent, Vector3 pos, float yaw)
         {
             Transform r = Root(parent, "CableSpool", pos, yaw);
+            if (FromModel(r, "cable_spool")) return r;
             using var surface = Use(Surface.Wood);
             Mesh disc = LowPoly.Prism(10);
             Piece(r, disc, new Vector3(-0.42f, 0.7f, 0f), new Vector3(1.4f, 0.1f, 1.4f), Wood, new Vector3(0f, 0f, 90f));
@@ -405,6 +435,7 @@ namespace HazardPay.World
         public static Transform FuelTank(Transform parent, Vector3 pos, float yaw)
         {
             Transform r = Root(parent, "FuelTank", pos, yaw);
+            if (FromModel(r, "fuel_tank")) return r;
             using var surface = Use(Surface.Painted);
             Mesh tank = LowPoly.Prism(10);
             Piece(r, tank, new Vector3(0f, 0.95f, 0f), new Vector3(1.6f, 4f, 1.6f), FadedTeal, new Vector3(90f, 0f, 0f));
@@ -423,6 +454,7 @@ namespace HazardPay.World
         public static Transform ShipWreck(Transform parent, Vector3 pos, float yaw)
         {
             Transform r = Root(parent, "ShipWreck", pos, yaw);
+            if (FromModel(r, "ship_wreck")) return r;
             using var surface = Use(Surface.Metal);
             Color hull = new Color(0.46f, 0.47f, 0.5f);
             Block(r, new Vector3(0f, 1.9f, 0f), new Vector3(9f, 3.6f, 12f), hull, new Vector3(-6f, 0f, 4f));
@@ -441,11 +473,15 @@ namespace HazardPay.World
             return r;
         }
 
-        /// <summary>A flat decal-like patch on the ground (oil stain, dust). No collision.</summary>
+        /// <summary>
+        /// A flat stain or dusty patch on the ground (visual only). Painted into the ground mask (no geometry, so patches
+        /// can overlap each other and the roads without flicker): dark colours go to the stain channel, light ones to dust.
+        /// </summary>
         public static void GroundPatch(Transform parent, Vector3 pos, float size, Color colour, float yaw)
         {
-            using var surface = Use(Surface.Ground);
-            Piece(parent, LowPoly.Prism(7), pos + Vector3.up * 0.01f, new Vector3(size, 0.02f, size * 0.7f), colour, new Vector3(0f, yaw, 0f));
+            Vector3 world = parent != null ? parent.TransformPoint(pos) : pos;
+            float lum = colour.r * 0.3f + colour.g * 0.59f + colour.b * 0.11f;
+            Core.GroundMask.Ellipse(world.x, world.z, size * 0.5f, size * 0.35f, yaw, Mathf.Max(0.5f, size * 0.3f), lum < 0.25f ? 1 : 3);
         }
     }
 }

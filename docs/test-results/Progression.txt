@@ -1,0 +1,8 @@
+﻿RESULT: started 10 tests (Progression.Report for the result)
+--- console ---
+[12:49:41] [bridge] exec HazardPay.EditorTools.ProgressionCommands.Run all -> started 10 tests (Progression.Report for the result)
+[12:49:41] [Log] [Progression] PASS  Store: 15 items: hidden until their deed, each deed opens only its own, sled/flashlight/medkit open from the start, hidden items can't be bought, New tag shows once
+[12:49:41] [Log] [Progression] PASS  Deeds: earned once (event x1), a real kill earns FirstKill True, 13 deeds all with a line and label True, bits unique True
+[12:49:41] [Log] [Progression] PASS  Quota: one credit short earns nothing True; at the quota FirstQuota + BuggyEarned True; store opens True; spending it all keeps them True
+[12:49:41] [Log] [Progression] PASS  Cut: nicked/burst/empty cuts earn nothing True, an all-intact cut earns FirstCleanCut True; a Rare doesn't earn FirstLegendaryOrgan True, a Legendary does True
+

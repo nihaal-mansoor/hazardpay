@@ -1,0 +1,5 @@
+﻿RESULT: [done]
+PASS  MenuContinue: Continue from the main menu restored cycle 2 day 2, credits, quota, regions, deeds, buggy fuel, sled, armour, Stalker stage, bag size and contents, and rebuilt one body in the hold, with no kill counted
+--- console ---
+[12:54:35] [bridge] exec HazardPay.EditorTools.SaveCommands.Report -> [done]
+

@@ -1,0 +1,23 @@
+RESULT: PASS  12-minute day: 720 s (dawn 45, day 330, dusk 60, night 285)
+PASS  base quota 650 (650); crew of 4: 1950 (1950)
+PASS  re-issue fee cycle 1: 52 (52 = 8% of 650)
+PASS  cycle 1: the bought lure is hidden. Rack: HandSled, Flashlight, Medkit, Walkie, Armor, Bag
+PASS  flares follow the night deed, floodlights follow the quota deed
+PASS  pistol 120, lure 300
+PASS  buy Pistol: Bought Service Pistol  (-120 credits, also off this cycle's quota)
+PASS  buy Flashlight: Bought Flashlight  (-25 credits, also off this cycle's quota)
+PASS  buy GlowSticks: Bought Glow Sticks x5  (-10 credits, also off this cycle's quota)
+PASS  buy Tablet: Bought Survey Tablet  (-80 credits, also off this cycle's quota)
+PASS  spent 235; quota progress 1000 -> 765 (spending counts against it)
+PASS  flashlight in a quick slot: hotbar = Combat Knife | Service Pistol | Flashlight | Glow Sticks x5
+PASS  flashlight wanted on (IsOn updates next frame; charge 1.00)
+PASS  glow stick dropped: 5 -> 4 in hand; lit markers 0 -> 1 (spawns next frame)
+PASS  tablet carried: the compass shows
+PASS  death spill: hotbar now Combat Knife | - | - | -; world items 1 -> 5
+PASS  pistol on the ground: yes
+PASS  picked the pistol back up: hotbar Combat Knife | Service Pistol | - | -
+PASS  left behind: lost [Service Pistol], kept the knife
+SKIP  Boss window: the lure pad is replaced by the vat's lures (T9); see VatCommands LureWindow
+
+--- console ---
+[14:28:48] [bridge] exec HazardPay.EditorTools.EquipmentCommands.Run all -> PASS  12-minute day: 720 s (dawn 45, day 330, dusk 60, night 285)

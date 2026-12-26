@@ -1,0 +1,4 @@
+﻿RESULT: started (CarryCommands.Report for the result)
+--- console ---
+[12:28:58] [bridge] exec HazardPay.EditorTools.CarryCommands.Run all -> started (CarryCommands.Report for the result)
+

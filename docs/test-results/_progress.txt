@@ -1,0 +1,66 @@
+﻿
+12:21:07 run begins (Vehicle already done)
+12:21:08 start Systems
+12:21:16 end Systems
+12:21:16 start Carry
+12:21:24 end Carry
+12:21:24 report Carry
+12:21:25 start Sled
+12:21:32 end Sled
+12:21:33 report Sled
+12:21:33 start Organ
+12:21:41 end Organ
+12:21:41 report Organ
+12:21:42 start Vat
+12:25:07 CRASH: Unity crashed at 12:21:44 after play (Organ run, Vat not started). Restarted Unity; rerunning Carry, Sled, Organ, Vat onward.
+--- rerun after crash: Carry onward, Vehicle and Systems kept (synchronous, complete)
+12:25:27 start Carry
+12:28:58 start Carry
+12:29:40 end Carry
+12:29:48 start Sled
+12:30:31 end Sled
+12:30:38 start Organ
+12:31:42 end Organ
+12:31:49 start Vat
+12:33:35 end Vat
+12:33:43 start Crossbow
+12:33:54 end Crossbow
+12:34:01 start Map
+12:34:02 end Map
+12:34:10 start Brain
+12:38:44 end Brain
+12:38:52 start Stalker
+12:46:57 end Stalker
+12:47:04 start Region1
+12:49:32 end Region1
+12:49:40 start Progression
+12:50:12 end Progression
+12:50:20 start Save
+12:50:31 end Save
+12:50:39 start Equipment
+12:50:39 end Equipment
+12:50:47 start Mechanics
+12:50:48 end Mechanics
+12:50:55 start CoopOffline
+12:51:06 end CoopOffline
+12:51:06 SCRIPT_DONE (solo suites)
+--- phase 2: Systems + CoopOffline reports, Save menu, AiPlaytest
+12:51:40 start Systems
+12:52:34 end Systems
+12:52:42 start CoopOffline
+12:54:17 end CoopOffline
+12:54:19 start SaveMenu all
+12:54:35 end SaveMenu all
+12:54:37 start SaveMenu solo
+12:54:53 end SaveMenu solo
+12:55:01 start AiPlaytest
+12:57:39 end AiPlaytest
+12:57:39 SCRIPT_DONE (final)
+12:58:02 Unity restarted cleanly before the build
+12:58:35 smoke test started (pid 32048)
+13:01:01 coop: editor playing, hosting locally
+13:01:08 coop: probe copy started pid 15964
+13:01:19 coop: crew=2
+13:01:21 coop: Online all started/finished
+13:08:44 coop: report done
+13:08:44 COOP_DONE

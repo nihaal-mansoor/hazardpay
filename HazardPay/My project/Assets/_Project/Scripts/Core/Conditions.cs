@@ -30,8 +30,27 @@ namespace HazardPay.Core
             Forecast = r < 0.5f ? DayCondition.Clear : r < 0.7f ? DayCondition.DustStorm : r < 0.9f ? DayCondition.Calm : DayCondition.Eclipse;
         }
 
+        /// <summary>The same roll, but fixed by a seed (resuming a save: quitting can't re-roll tomorrow's weather).</summary>
+        public static void RollForecast(int dayIndex, int seed)
+        {
+            if (dayIndex <= 1)
+            {
+                Forecast = DayCondition.Clear;
+                return;
+            }
+            float r = (float)new System.Random(seed * 7919 + dayIndex).NextDouble();
+            Forecast = r < 0.5f ? DayCondition.Clear : r < 0.7f ? DayCondition.DustStorm : r < 0.9f ? DayCondition.Calm : DayCondition.Eclipse;
+        }
+
         public static void Arrive() => Current = Forecast;
         public static void Leave() => Current = DayCondition.Clear;
+
+        /// <summary>Crewmates copy the host's forecast and current condition.</summary>
+        public static void Mirror(DayCondition forecast, DayCondition current)
+        {
+            Forecast = forecast;
+            Current = current;
+        }
 
         public static void Reset()
         {

@@ -1,0 +1,11 @@
+﻿RESULT: [done]
+PASS  Unlock: hidden before the first kill True, listed after True
+PASS  Buy: crossbow bought True, loaded 1, bag bolts 5 (+1 loaded = 6), pack of 6 -> 11, spent 70
+PASS  Shot: drop at 40 m = 1.63 m (expected 1.2 to 2.0; v 70 m/s, g 9.8)
+PASS  Kill: scuttler 40 hp -> dead (creature); kiter 60 hp: one body bolt -> 26 hp alive True, two -> dead True
+PASS  Quiet: at 15 m facing away: before Unaware, after a crossbow shot Unaware (radius 6 m), after a pistol shot Suspicious (radius 40 m); before the pistol it had turned 3 degrees and sensed Player 0.00 (see 0.00 hear 0.00 smell 0.00 feel 0.00 = 0.00)
+PASS  Bolts: world bolt item True, picked up True; killing bolt sits on the carcass True, comes back with the pick-up True; a second one into the body True, back when cut True
+PASS  Burst: over 2000 torso hits: crossbow bursts 9.6 % (about 10%), pistol 24.1 % (about 25%); weapon data True; creature records each hit's chance True (0.1,0.25)
+--- console ---
+[12:33:54] [bridge] exec HazardPay.EditorTools.CrossbowCommands.Report -> [done]
+

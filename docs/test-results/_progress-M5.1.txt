@@ -1,0 +1,84 @@
+Vehicle: PASS=9 FAIL=0 (counted as PASS-prefixed lines incl RESULT)
+=== Systems start 13:41:28
+=== Systems end 13:41:37
+=== Systems polled to end 13:50:37 after 50 tries
+=== Carry start 13:50:53
+=== Carry end 13:51:44 tries=6
+=== Sled start 13:51:52
+=== Sled end 14:00:35 tries=60
+=== Organ start 14:00:35
+=== Organ end 14:01:43 tries=8
+Sled: PASS=6 FAIL=0 (report prints [done]; regex fixed)
+=== Vat start 14:03:34
+=== Vat end 14:05:26 tries=13
+=== Crossbow start 14:05:26
+=== Crossbow end 14:05:43 tries=2
+Crossbow run1: PASS=6 FAIL=1 (Quiet) saved as M5.1-Crossbow-run1.txt; rerun next
+=== Crossbow rerun start 14:05:49
+=== Crossbow rerun end 14:06:05 tries=2
+Crossbow rerun: PASS=7 FAIL=0
+=== Map start 14:06:08
+=== Map end 14:06:17 tries=
+Map Run all: PASS=27 FAIL=0
+=== Map Drive start 14:06:19
+=== Map Drive end 14:06:27 tries=
+Map Drive tries=1
+Map Drive: PASS=1 FAIL=0
+=== Brain start 14:07:19
+=== Brain end 14:16:01 tries=60
+=== Stalker start 14:16:01
+Brain: report prints [idle] when done (regex fixed to accept idle)
+=== Stalker end 14:24:11 tries=57
+Stalker: PASS=15 FAIL=0 (done)
+=== Region1 start 14:24:23
+=== Region1 end 14:26:51 tries=17
+Region1: PASS=20 FAIL=0
+=== Progression start 14:26:53
+=== Progression end 14:27:37 tries=5
+Progression: PASS=10 FAIL=0
+=== Save start 14:27:43
+=== Save end 14:28:00 tries=2
+Save: PASS=6 FAIL=0
+=== Save Menu all start 14:28:03
+=== Save Menu all end 14:28:20 tries=2
+=== Save Menu solo start 14:28:20
+=== Save Menu solo end 14:28:37 tries=2
+Save Menu all: PASS=1 FAIL=0; Save Menu solo: PASS=1 FAIL=0
+=== Equipment start 14:28:40
+=== Equipment end 14:28:48 tries=
+=== Mechanics start 14:28:48
+=== Mechanics end 14:28:56 tries=
+Equipment: PASS=19 FAIL=0 SKIP=1; Mechanics: PASS=34 FAIL=0
+=== Coop Offline start 14:28:59
+=== Coop Offline end 14:30:43 tries=12
+=== DevCommands start 14:30:43
+=== DevCommands end 14:31:09 tries=3
+Coop Offline: PASS=20 FAIL=0; DevCommands: PASS=37 FAIL=0 (Report counts)
+=== AiPlaytest start 14:31:14
+=== AiPlaytest end 14:34:08 tries=20
+AiPlaytest RunAll+Report: PASS=7 FAIL=0 ([idle] at end)
+=== ShipWalk start 14:34:11
+=== ShipWalk end 14:34:19 tries=
+ShipWalk: PASS=1 FAIL=0
+=== StuckScan start 14:34:27
+=== StuckScan end 14:34:35 tries=
+=== TextScan start 14:34:35
+=== TextScan end 14:34:43 tries=
+StuckScan 400: clean=236 wall=6 low-ledge=2 SNAG=0; TextScan: 14 texts, 0 overflowing, 0 without box
+=== ZFightScan start 14:34:47
+=== ZFightScan end 14:37:55 tries=
+ZFightScan run1 (bridge timed out at 180 s, console: 3 pairs, 214575 tris); rerun with -TimeoutSec 600 for details -> M5.1-ZFightScan-detail.txt
+ZFightScan detail (rerun, 14:43): 3 pairs, all CutTable: Top x Rim at (-3.45,2.03,-43.52) and (-2.55,2.01,-43.52); Top x Tray at (-2.85,2.03,-42.95). Output: docs/test-results/M5.1-ZFightScan-detail.txt
+Unity restarted clean at 14:43:49 (PID 25040); old editor closed
+=== BUILD start 14:43:56
+=== BUILD end 14:44:03
+=== SMOKE (no -dev) start 14:44:11
+smoke no-dev: exceptions 0, icu 0, Orbit, dev=False devMenu=False credits=0 (log copied to M5.1-smoke-nodev-Player.log)
+=== SMOKE (-dev) start 14:46:01
+=== two-copy Online: stop/play/CoopHostLocal, build probe, wait for crew=2
+probe copy started pid 33980 14:48:07
+crew=2 reached; BeginAndLand + Online all started 14:48:22
+Coop Online: tries=56 ended 14:56:18
+Two-copy Online: PASS=76 FAIL=0; probe 33980 closed, play stopped 14:56:34
+milestone copy + zip refreshed 14:57:08
+M5.1 finished: report written, lock removed 14:57:50

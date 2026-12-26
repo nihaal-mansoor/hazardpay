@@ -7,6 +7,8 @@ namespace HazardPay.World
     public class ContractMonitor : MonoBehaviour
     {
         public TextMesh Screen;
+        /// <summary>The slogan line under the main text (smaller, its own box).</summary>
+        public TextMesh Footer;
 
         private float nextUpdate;
 
@@ -29,18 +31,23 @@ namespace HazardPay.World
             if (gm == null) return;
 
             string status = gm.State == RunState.Landed
-                ? $"ON {Names.Planet1.ToUpper()}  {gm.DayCycle.ClockText}  ·  LAUNCH AT 04:00"
-                : gm.BossDefeated ? $"IN ORBIT  ·  NAV TABLE: {Names.Planet2.ToUpper()} UNLOCKED" : "IN ORBIT  ·  HOLD E ON THE LEVER TO LAND";
+                ? $"{Names.Planet1.ToUpper()}  {gm.DayCycle.ClockText}  ·  LAUNCH 04:00"
+                : gm.BossDefeated ? $"IN ORBIT  ·  {Names.Planet2.ToUpper()} UNLOCKED" : "IN ORBIT  ·  LEVER TO LAND";
             status += gm.State == RunState.Landed
                 ? $"  ·  {Conditions.Name(Conditions.Current).ToUpper()}"
                 : $"  ·  FORECAST: {Conditions.Name(Conditions.Forecast).ToUpper()}";
 
             Screen.text =
-                $"QUOTA  {gm.QuotaPaid} / {gm.Quota} {Names.CurrencyUpper}\n" +
-                $"DAY {gm.Day}/{gm.DaysPerCycle}   ·   {gm.Credits} {Names.CurrencyUpper} ON HAND\n" +
-                $"{status}\n" +
-                $"\"{Slogans[(gm.Day + gm.Cycle * 3) % Slogans.Length]}\"";
-            Screen.color = gm.QuotaPaid >= gm.Quota ? new Color(0.35f, 1f, 0.55f) : new Color(1f, 0.8f, 0.35f);
+                $"CREDITS  {gm.Credits} / {gm.Quota} DUE\n" +
+                $"DAY {gm.Day}/{gm.DaysPerCycle}  ·  IN THE HOLD {gm.HoldValue}\n" +
+                status;
+            Screen.color = gm.Credits >= gm.Quota ? new Color(0.35f, 1f, 0.55f) : new Color(1f, 0.8f, 0.35f);
+            TextFit.Refit(Screen);
+            if (Footer != null)
+            {
+                Footer.text = $"\"{Slogans[(gm.Day + gm.Cycle * 3) % Slogans.Length]}\"";
+                TextFit.Refit(Footer);
+            }
         }
     }
 }

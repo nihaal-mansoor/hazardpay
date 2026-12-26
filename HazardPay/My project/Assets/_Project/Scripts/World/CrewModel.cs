@@ -21,7 +21,10 @@ namespace HazardPay.World
 
         public Transform Hips, Spine, Head, ShoulderL, ShoulderR, ElbowL, ElbowR, ThighL, ThighR, KneeL, KneeR;
 
-        public static readonly Color Suit = new Color(0.55f, 0.47f, 0.32f);
+        /// <summary>Company mustard (#C8962E): the solo crew colour and the first co-op slot.</summary>
+        public static readonly Color Suit = new Color(0.784f, 0.588f, 0.18f);
+        /// <summary>The four co-op coveralls: mustard, burnt orange, teal, cream (docs/art/COMPANY-STYLE.md).</summary>
+        public static readonly Color[] SlotSuits = { Suit, new Color(0.769f, 0.384f, 0.176f), new Color(0.231f, 0.518f, 0.494f), new Color(0.863f, 0.796f, 0.643f) };
         public static readonly Color Rig = new Color(0.2f, 0.21f, 0.22f);
         public static readonly Color Visor = new Color(0.05f, 0.07f, 0.09f);
 
@@ -35,6 +38,36 @@ namespace HazardPay.World
             root.localPosition = position;
             root.localRotation = Quaternion.Euler(0f, yaw, 0f);
             var crew = root.gameObject.AddComponent<CrewModel>();
+
+            // The company contractor (tools/blender/company/crew_company.py, visor helmet, no face): rigid segments on the same joint names and
+            // positions, so every pose and the walk cycle below drive it unchanged.
+            if (Models.Has("crew_Hips"))
+            {
+                crew.Hips = Joint(root, "Hips", new Vector3(0f, 0.92f, 0f));
+                crew.Spine = Joint(crew.Hips, "Spine", new Vector3(0f, 0.1f, 0f));
+                crew.Head = Joint(crew.Spine, "Head", new Vector3(0f, 0.6f, 0f));
+                crew.ThighL = Joint(crew.Hips, "ThighL", new Vector3(-0.11f, -0.02f, 0f));
+                crew.ThighR = Joint(crew.Hips, "ThighR", new Vector3(0.11f, -0.02f, 0f));
+                crew.KneeL = Joint(crew.ThighL, "KneeL", new Vector3(0f, -0.44f, 0f));
+                crew.KneeR = Joint(crew.ThighR, "KneeR", new Vector3(0f, -0.44f, 0f));
+                crew.ShoulderL = Joint(crew.Spine, "ShoulderL", new Vector3(-0.28f, 0.5f, 0f));
+                crew.ShoulderR = Joint(crew.Spine, "ShoulderR", new Vector3(0.28f, 0.5f, 0f));
+                crew.ElbowL = Joint(crew.ShoulderL, "ElbowL", new Vector3(0f, -0.32f, 0f));
+                crew.ElbowR = Joint(crew.ShoulderR, "ElbowR", new Vector3(0f, -0.32f, 0f));
+                Color tint = (suit ?? SlotSuits[Mathf.Abs(seed) % 4]) * 1.25f; // the _suit meshes are neutral grey (0.8): x1.25 puts the colour back
+                tint.a = 1f;
+                Material suitMat = SuitMaterial(tint);
+                foreach (Transform joint in new[] { crew.Hips, crew.Spine, crew.Head, crew.ThighL, crew.ThighR, crew.KneeL, crew.KneeR,
+                                                    crew.ShoulderL, crew.ShoulderR, crew.ElbowL, crew.ElbowR })
+                {
+                    Transform seg = Models.Attach("crew_" + joint.name, joint, Vector3.zero, Vector3.zero);
+                    if (seg == null) continue;
+                    foreach (Renderer r in seg.GetComponentsInChildren<Renderer>(true))
+                        if (r.name.EndsWith("_suit")) r.sharedMaterial = suitMat;
+                }
+                crew.SetPose(pose, seed);
+                return crew;
+            }
 
             Mesh limb = LowPoly.Limb(6, 0.85f);
             Mesh blob = LowPoly.Blob(8, 4);
@@ -92,6 +125,83 @@ namespace HazardPay.World
 
             crew.SetPose(pose, seed);
             return crew;
+        }
+
+        private static readonly System.Collections.Generic.Dictionary<Color, Material> suitMaterials = new System.Collections.Generic.Dictionary<Color, Material>();
+
+        /// <summary>The model's vertex-colour toon material with a crew member's suit colour (the _suit meshes are neutral grey).</summary>
+        internal static Material SuitMaterial(Color tint)
+        {
+            if (suitMaterials.TryGetValue(tint, out Material m) && m != null) return m;
+            m = new Material(Models.VertexMaterial) { name = "HP_Suit" };
+            m.SetColor("_BaseColor", tint);
+            suitMaterials[tint] = m;
+            return m;
+        }
+
+        private float walkPhase;
+
+        /// <summary>
+        /// Procedural walk/run/crouch cycle (crewmates over the network, and your own shadow body).
+        /// speed in m/s; headPitch in degrees (looking down positive).
+        /// </summary>
+        public void Walk(float speed, float dt, bool crouch, bool sprint, bool hands, float headPitch, bool pinned)
+        {
+            float stride = Mathf.Clamp01(speed / 4f);
+            walkPhase += dt * (3f + speed * 1.6f) * (speed > 0.2f ? 1f : 0f);
+
+            float s = Mathf.Sin(walkPhase);
+            float swing = s * 32f * stride;
+            float thighBase = crouch ? -55f : 0f, kneeBase = crouch ? 85f : 0f;
+
+            Hips.localPosition = new Vector3(0f, (crouch ? 0.6f : 0.92f) + Mathf.Abs(s) * 0.035f * stride, 0f);
+            ThighL.localRotation = Quaternion.Euler(thighBase - swing, 0f, 0f);
+            ThighR.localRotation = Quaternion.Euler(thighBase + swing, 0f, 0f);
+            KneeL.localRotation = Quaternion.Euler(kneeBase + Mathf.Max(0f, Mathf.Sin(walkPhase + 1.3f)) * 50f * stride, 0f, 0f);
+            KneeR.localRotation = Quaternion.Euler(kneeBase + Mathf.Max(0f, Mathf.Sin(walkPhase + 1.3f + Mathf.PI)) * 50f * stride, 0f, 0f);
+
+            ShoulderL.localRotation = hands ? Quaternion.Euler(-70f, 0f, -10f) : Quaternion.Euler(swing * 0.8f, 0f, -6f);
+            ShoulderR.localRotation = hands ? Quaternion.Euler(-70f, 0f, 10f) : Quaternion.Euler(-swing * 0.8f, 0f, 6f);
+            ElbowL.localRotation = Quaternion.Euler(hands ? -40f : -12f, 0f, 0f);
+            ElbowR.localRotation = Quaternion.Euler(hands ? -40f : -12f, 0f, 0f);
+
+            float lean = (sprint ? 14f : 4f * stride) + (crouch ? 18f : 0f);
+            Spine.localRotation = Quaternion.Euler(lean, 0f, pinned ? Mathf.Sin(Time.time * 30f) * 8f : 0f);
+            Head.localRotation = Quaternion.Euler(Mathf.Clamp(headPitch - lean, -50f, 50f), 0f, 0f);
+        }
+
+        /// <summary>Height of the hips above the model's root while standing (seated crewmates put their hips on the seat's hip point).</summary>
+        public const float HipHeight = 0.92f;
+
+        /// <summary>
+        /// Sitting in a vehicle (crewmates over the network, S2): thighs forward, shins down, hands on the wheel for the driver.
+        /// The root goes <see cref="HipHeight"/> below the seat's hip point.
+        /// </summary>
+        public void Seated(bool driver, float steer, float headPitch)
+        {
+            Hips.localPosition = new Vector3(0f, HipHeight, 0f);
+            Hips.localRotation = Quaternion.identity;
+            ThighL.localRotation = Quaternion.Euler(-84f, -6f, 0f);
+            ThighR.localRotation = Quaternion.Euler(-84f, 6f, 0f);
+            KneeL.localRotation = Quaternion.Euler(78f, 0f, 0f);
+            KneeR.localRotation = Quaternion.Euler(78f, 0f, 0f);
+            Spine.localRotation = Quaternion.Euler(-6f, 0f, 0f);
+            float turn = Mathf.Clamp(steer / 30f, -1f, 1f) * 12f;
+            if (driver)
+            {
+                ShoulderL.localRotation = Quaternion.Euler(-58f + turn, 0f, -8f);
+                ShoulderR.localRotation = Quaternion.Euler(-58f - turn, 0f, 8f);
+                ElbowL.localRotation = Quaternion.Euler(-34f, 0f, 0f);
+                ElbowR.localRotation = Quaternion.Euler(-34f, 0f, 0f);
+            }
+            else
+            {
+                ShoulderL.localRotation = Quaternion.Euler(-24f, 0f, -10f);
+                ShoulderR.localRotation = Quaternion.Euler(-24f, 0f, 10f);
+                ElbowL.localRotation = Quaternion.Euler(-50f, 0f, 0f);
+                ElbowR.localRotation = Quaternion.Euler(-50f, 0f, 0f);
+            }
+            Head.localRotation = Quaternion.Euler(Mathf.Clamp(headPitch + 6f, -50f, 50f), 0f, 0f);
         }
 
         private static Transform Joint(Transform parent, string name, Vector3 local)

@@ -15,6 +15,7 @@ namespace HazardPay.Player
             GameManager gm = GameManager.Instance;
             if (!IsAlive || gm == null || gm.GodMode || gm.State != RunState.Landed) return;
             if (gm.HasArmor) amount *= 0.75f;
+            amount = Benefits.DamageTaken(amount);
 
             Current = Mathf.Max(0f, Current - amount);
             Sfx.Play2D(Sfx.Hurt, 0.8f);

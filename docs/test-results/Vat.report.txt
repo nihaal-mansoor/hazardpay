@@ -1,0 +1,15 @@
+﻿RESULT: [done]
+PASS  Mix rules: 14/14 recipes right, 4 without a legendary refused True; 
+PASS  Mix vat: started True, organs taken and busy True, a second mix refused True, Tallow brick worth 88 made True, encodes True, sold 88 and the burst organ stayed True
+PASS  Discover: unknown first True, recorded once True (1 event), saved: recipe mask 4, lures aboard 1 True
+PASS  Fuel: 3 ruined organs -> a fuel can True, carried True, poured True: tank 0.30 -> 0.70
+PASS  Panel: at (3.60, 1.16, -3.60): hold allowed True, opened True, showing True, closed True, space in front True []; 0 overflowing (27 labels checked)
+PASS  LureWindow: carried True; heat at 12:00 0.000, at 00:30 0.000, Bloomfen lure on The Flats at 19:00 0.000; said 'Mr. Wick: Not yet.'; arms stay full True
+PASS  LureFill: full after 90 s of walking (target 90; heat 0.33 after 30 s); standing still fills at 0.25 of that
+PASS  Drop: lying on the ground: 0.50 -> 0.400, 2.0% a second (2)
+PASS  Summon (plain): Bull Kiter x1.00 came up 42 m away, seen False, lure used up True, within 8 s closed to 4 m
+PASS  Summon (prime): Bull Kiter x1.34 came up 56 m away, seen False, lure used up True, within 8 s closed to 23 m
+PASS  Smell: smell range 10 -> 30 m carrying the lure; after 32 s new creatures: Chameleon, Scuttler
+--- console ---
+[12:33:35] [bridge] exec HazardPay.EditorTools.VatCommands.Report -> [done]
+

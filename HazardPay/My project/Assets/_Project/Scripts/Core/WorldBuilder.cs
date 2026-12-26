@@ -1,4 +1,4 @@
-using HazardPay.Player;
+﻿using HazardPay.Player;
 using HazardPay.World;
 using Unity.AI.Navigation;
 using UnityEngine;
@@ -15,13 +15,13 @@ namespace HazardPay.Core
     {
         public static readonly Vector3 ShipCenter = new Vector3(0f, 0f, -50f);
         public static readonly Vector3 PadCenter = new Vector3(0f, 0f, 62f);
-        public const float MapHalfSize = 88f;
+        public const float MapHalfSize = 200f; // legacy square used by gated old content; real bounds come from Regions
 
         private static WorldPalette pal;
         private static Transform world;
 
         private static readonly Color Ground = new Color(0.36f, 0.29f, 0.25f);
-        private static readonly Color Cliff = new Color(0.29f, 0.23f, 0.2f);
+        private static readonly Color Cliff = new Color(0.36f, 0.28f, 0.23f);
         private static readonly Color Rust = new Color(0.55f, 0.3f, 0.16f);
         private static readonly Color RustDark = new Color(0.4f, 0.22f, 0.13f);
         private static readonly Color Steel = new Color(0.42f, 0.44f, 0.47f);
@@ -30,8 +30,11 @@ namespace HazardPay.Core
         private static readonly Color Warning = new Color(0.85f, 0.65f, 0.1f);
         private static readonly Color RedGlow = new Color(1f, 0.15f, 0.1f);
 
+        public static float BuildMs;
+
         public static void Build(GameManager gm, WorldPalette palette)
         {
+            long buildT0 = System.Diagnostics.Stopwatch.GetTimestamp();
             pal = palette != null ? palette : gm.gameObject.AddComponent<WorldPalette>();
             world = new GameObject("World").transform;
 
@@ -39,23 +42,36 @@ namespace HazardPay.Core
             BuildTerrain();
             var rng = new System.Random(1234); // Same layout every time.
             BuildSites(gm, rng);              // named places first (docs/LEVEL-DESIGN.md); filler avoids them
+            BuildRoads();                     // the main road and the haul tracks to each pass (filler avoids them too)
+            Reserve(Vehicles.BuggyPad.Centre + new Vector3(-1.2f, 0f, 0f), 4.6f, 5.2f); // the buggy pad and its fuel pump (no filler on them)
             Physics.SyncTransforms();
-            BuildScrap(rng, gm);
+            if (Features.Scrap) BuildScrap(rng, gm);
             BuildLandmarks();
             gm.Pad = BuildSummoningPad();
             gm.Ship = BuildShip();
+            Vehicles.BuggyPad.Build(Group("BuggyPad")); // painted parking pad + fuel pump beside the ramp
             Physics.SyncTransforms(); // so scenery placement can check against what's already built
-            BuildDrossSet(rng);
+            if (Features.OldDrossSites)
+            {
+                BuildDrossSet(rng);
+                PlaceBatch2Props(Group("Batch2Props"), rng);
+            }
+            PlaceStory(Group("Story"), gm.Ship, rng); // Mr. Wick and the ship dressing always; the horror pack only behind Features.HorrorProps
+            if (Features.LoreNotes) PlaceFieldNotes(Group("FieldNotes"), rng);
+            if (Features.OldDrossSites) PlaceTracks(Group("Tracks"), rng);
+            BuildFlora(Group("Flora"));
             BuildScenery(rng);
+            GroundMask.Apply();
 
-            // Navigation mesh: lets creatures find paths around the scrap. Built with the ship door closed,
-            // so creatures can never path inside the ship.
-            var surface = world.gameObject.AddComponent<NavMeshSurface>();
-            surface.collectObjects = CollectObjects.Children;
-            surface.useGeometry = NavMeshCollectGeometry.PhysicsColliders;
-            surface.BuildNavMesh();
+            // Navigation mesh, one surface per region. Region 1 is baked now (with the ship door closed, so creatures can never
+            // path inside the ship); the others are baked when they are unlocked.
+            long navT0 = System.Diagnostics.Stopwatch.GetTimestamp();
+            BuildRegionNavMesh(1);
+            NavBuildMs = (System.Diagnostics.Stopwatch.GetTimestamp() - navT0) * 1000f / System.Diagnostics.Stopwatch.Frequency;
 
             gm.Player = BuildPlayer(gm.Ship);
+            BuildMs = (System.Diagnostics.Stopwatch.GetTimestamp() - buildT0) * 1000f / System.Diagnostics.Stopwatch.Frequency;
+            Debug.Log($"[World] built in {BuildMs:0} ms (land {Land.BuildMs:0}, navmesh {NavBuildMs:0}, flora {FloraMs:0})");
         }
 
         // ---------- Helpers ----------
@@ -82,14 +98,14 @@ namespace HazardPay.Core
 
         private static float R(System.Random rng, float min, float max) => (float)(rng.NextDouble() * (max - min) + min);
 
-        private static TextMesh Sign(Transform parent, string text, Vector3 localPos, Vector3 euler, float size, Color colour)
+        private static TextMesh Sign(Transform parent, string text, Vector3 localPos, Vector3 euler, float size, Color colour, Font font = null)
         {
             var go = new GameObject("Sign_" + text.Split('\n')[0]);
             go.transform.SetParent(parent, false);
             go.transform.localPosition = localPos;
             go.transform.localRotation = Quaternion.Euler(euler);
             var tm = go.AddComponent<TextMesh>();
-            tm.font = pal.hudFontBold != null ? pal.hudFontBold : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            tm.font = font != null ? font : SignFont;
             tm.text = text;
             tm.fontSize = 64;
             tm.characterSize = size;
@@ -116,8 +132,11 @@ namespace HazardPay.Core
 
         private static bool NearReservedArea(float x, float z, float margin)
         {
-            if (Mathf.Abs(x - ShipCenter.x) < 13f + margin && Mathf.Abs(z - ShipCenter.z) < 15f + margin) return true;
+            if (Mathf.Abs(x - ShipCenter.x) < 14f + margin && Mathf.Abs(z - ShipCenter.z) < 18f + margin) return true; // hull 19.6 x 21.3 m, ramp foot 12.4 m out
             if (new Vector2(x - PadCenter.x, z - PadCenter.z).magnitude < 12f + margin) return true;
+            if (InReservedBox(x, z, margin)) return true; // landmark models (crane, smelter)
+            if (NearRoad(x, z, margin)) return true;       // the haul roads
+            if (!Land.IsFlat(x, z, margin + 1f)) return true; // filler is placed at y = 0: only on flat ground (hills and rims are Land.cs)
             // The named sites (and the ribcage landmark) are designed spaces: filler stays out of them.
             foreach (SiteInfo s in Sites.All)
                 if (!s.Hidden && new Vector2(x - s.Centre.x, z - s.Centre.z).magnitude < s.Radius + 2f + margin) return true;
@@ -143,15 +162,30 @@ namespace HazardPay.Core
         private static void BuildTerrain()
         {
             Transform t = Group("Terrain");
-            float size = MapHalfSize * 2f + 4f;
+            Rect bounds = Regions.WorldBounds();
+            float maskHalf = Mathf.Ceil(Mathf.Max(Mathf.Abs(bounds.xMin), Mathf.Abs(bounds.xMax), Mathf.Abs(bounds.yMin), Mathf.Abs(bounds.yMax)) / Land.ChunkSize) * Land.ChunkSize;
+            GroundMask.Begin(maskHalf); // roads, patches and tracks are painted into this (filled in as the level builds)
+            Material groundMat, rockMat;
             using (PropKit.Use(Surface.Ground))
-            Box(t, "Ground", new Vector3(0f, -0.5f, 0f), new Vector3(size, 1f, size), Ground);
-            float edge = MapHalfSize + 2f;
-            using var rock = PropKit.Use(Surface.Rock);
-            Box(t, "Cliff_N", new Vector3(0f, 6f, edge), new Vector3(size + 8f, 12f, 4f), Cliff);
-            Box(t, "Cliff_S", new Vector3(0f, 6f, -edge), new Vector3(size + 8f, 12f, 4f), Cliff);
-            Box(t, "Cliff_E", new Vector3(edge, 6f, 0f), new Vector3(4f, 12f, size + 8f), Cliff);
-            Box(t, "Cliff_W", new Vector3(-edge, 6f, 0f), new Vector3(4f, 12f, size + 8f), Cliff);
+                groundMat = new Material(pal.Get(Regions.Get(1).GroundA, PropKit.CurrentSurface)) { name = "Ground (masked)" };
+            GroundMask.Bind(groundMat);
+            pal.Register(groundMat, Surface.Ground, GroundMask.Bind);
+            using (PropKit.Use(Surface.Rock))
+                rockMat = pal.Get(Cliff, PropKit.CurrentSurface);
+            Land.Build(t, groundMat, rockMat); // the sculpted land (Core/Land.cs): flat pads at y = 0, rising around them
+
+            // The edge of the world: invisible walls 40 m outside the outermost ridge (the ridges are the visible edge), tall enough that nobody walks over a crest.
+            Rect wall = Regions.WallBounds();
+            Vector2 mid = wall.center;
+            float w2 = wall.width + 8f, h2 = wall.height + 8f;
+            var walls = new[]
+            {
+                Box(t, "Cliff_N", new Vector3(mid.x, 30.03f, wall.yMax + 2f), new Vector3(w2, 60.06f, 4f), Cliff),
+                Box(t, "Cliff_S", new Vector3(mid.x, 30.03f, wall.yMin - 2f), new Vector3(w2, 60.06f, 4f), Cliff),
+                Box(t, "Cliff_E", new Vector3(wall.xMax + 2f, 30f, mid.y), new Vector3(4f, 60f, h2), Cliff),
+                Box(t, "Cliff_W", new Vector3(wall.xMin - 2f, 30f, mid.y), new Vector3(4f, 60f, h2), Cliff)
+            };
+            foreach (GameObject w in walls) w.GetComponent<Renderer>().enabled = false;
         }
 
         private static void BuildScrap(System.Random rng, GameManager gm)
@@ -180,7 +214,7 @@ namespace HazardPay.Core
             {
                 float x = R(rng, -MapHalfSize + 7f, MapHalfSize - 7f);
                 float z = R(rng, -MapHalfSize + 7f, MapHalfSize - 7f);
-                if (NearReservedArea(x, z, 2f) || Crowded(x, z, 16f)) continue;
+                if (NearReservedArea(x, z, 4.5f) || Crowded(x, z, 16f)) continue;
                 taken.Add(new Vector2(x, z));
 
                 Transform pile = Group("Pile_" + placed, scrap);
@@ -198,6 +232,11 @@ namespace HazardPay.Core
         /// </summary>
         private static void BuildJunkHeap(Transform pile, System.Random rng, Color[] colours)
         {
+            if (Models.Available)
+            {
+                BuildModelHeap(pile, rng); // the Blender kit (WorldBuilder.Kit.cs)
+                return;
+            }
             Color[] paint = { PropKit.FadedTeal, PropKit.FadedRed, PropKit.CompanyOrange * 0.85f, PropKit.Rust, PropKit.Steel };
             switch (rng.Next(5))
             {
@@ -332,6 +371,12 @@ namespace HazardPay.Core
         private static void BuildScenery(System.Random rng)
         {
             Transform scenery = Group("Scenery");
+            if (!Features.OldDrossSites)
+            {
+                Physics.SyncTransforms();
+                PlaceRoadLamps(scenery); // the rust-belt rocks, oil stains and backdrop belong to the old Dross; the Flats get their own flora (WorldBuilder.Regions.cs)
+                return;
+            }
 
             // Boulders, spaced out so they never form narrow gaps with each other.
             var placedRocks = new System.Collections.Generic.List<Vector2>();
@@ -346,25 +391,14 @@ namespace HazardPay.Core
                 if (crowded || Physics.CheckBox(new Vector3(x, 2f, z), new Vector3(4.5f, 1.5f, 4.5f))) continue;
                 placedRocks.Add(new Vector2(x, z));
                 float s = R(rng, 1.6f, 3.4f);
-                PropKit.Boulder(scenery, new Vector3(x, 0f, z), new Vector3(s * R(rng, 0.9f, 1.3f), s * R(rng, 0.7f, 1f), s), rng.Next(1000));
+                if (Models.Available) Models.Spawn("rocks", scenery, new Vector3(x, 0f, z), R(rng, 0f, 360f));
+                else PropKit.Boulder(scenery, new Vector3(x, 0f, z), new Vector3(s * R(rng, 0.9f, 1.3f), s * R(rng, 0.7f, 1f), s), rng.Next(1000));
             }
 
             Physics.SyncTransforms();
 
-            // Sodium lamps: landmarks that light the way at night (ship to summoning site, and a few strays).
-            var lamps = new[]
-            {
-                new Vector3(6.5f, 0f, -28f), new Vector3(6.5f, 0f, -6f), new Vector3(6.5f, 0f, 16f), new Vector3(6.5f, 0f, 38f),
-                new Vector3(40f, 0f, 18f), new Vector3(-40f, 0f, 22f), new Vector3(-30f, 0f, -45f), new Vector3(32f, 0f, -40f)
-            };
-            foreach (Vector3 lamp in lamps)
-            {
-                // Nudge sideways until the spot is clear of heaps.
-                Vector3 spot = lamp;
-                for (int tries = 0; tries < 6 && Physics.CheckBox(spot + Vector3.up * 2f, new Vector3(0.8f, 1.5f, 0.8f)); tries++)
-                    spot += new Vector3(2.5f, 0f, 0f);
-                PropKit.LampPost(scenery, spot, -90f);
-            }
+            // Sodium lamps along the haul roads: they light the way at night (follow them home), some of them failing.
+            PlaceRoadLamps(scenery);
 
             // Ground variety: oil stains and dusty patches (visual only).
             for (int i = 0; i < 45; i++)
@@ -372,6 +406,7 @@ namespace HazardPay.Core
                 float x = R(rng, -MapHalfSize + 3f, MapHalfSize - 3f);
                 float z = R(rng, -MapHalfSize + 3f, MapHalfSize - 3f);
                 bool oil = rng.NextDouble() < 0.5;
+                if (!Land.IsFlat(x, z, 7f)) continue; // decals lie flat: not on slopes
                 PropKit.GroundPatch(scenery, new Vector3(x, 0f, z), R(rng, 2f, 7f),
                     oil ? PropKit.Oil * 1.4f : new Color(0.45f, 0.37f, 0.3f), R(rng, 0f, 360f));
             }
@@ -382,7 +417,25 @@ namespace HazardPay.Core
                 float x = R(rng, -MapHalfSize + 2f, MapHalfSize - 2f);
                 float z = R(rng, -MapHalfSize + 2f, MapHalfSize - 2f);
                 float s = R(rng, 0.15f, 0.35f);
-                PropKit.Boulder(scenery, new Vector3(x, 0f, z), new Vector3(s, s * 0.6f, s), rng.Next(1000), false);
+                PropKit.Boulder(scenery, new Vector3(x, Land.Height(x, z) - s * 0.15f, z), new Vector3(s, s * 0.6f, s), rng.Next(1000), false);
+            }
+
+            // Outcrops on the hills and ridges (visual only, sunk into the slope: they give the land scale and a skyline).
+            {
+                var outcrops = new System.Collections.Generic.List<Vector2>();
+                for (int attempt = 0; attempt < 900 && outcrops.Count < 60; attempt++)
+                {
+                    float x = R(rng, -MapHalfSize + 2f, MapHalfSize - 2f);
+                    float z = R(rng, -MapHalfSize + 2f, MapHalfSize - 2f);
+                    float h = Land.Height(x, z);
+                    if (h < 2.5f) continue;
+                    bool crowded = false;
+                    foreach (Vector2 p in outcrops) if ((p - new Vector2(x, z)).magnitude < 7f) crowded = true;
+                    if (crowded) continue;
+                    outcrops.Add(new Vector2(x, z));
+                    float s = R(rng, 2.2f, 5.5f);
+                    PropKit.Boulder(scenery, new Vector3(x, h - s * 0.45f, z), new Vector3(s * R(rng, 0.9f, 1.4f), s * R(rng, 0.8f, 1.3f), s), rng.Next(1000), false);
+                }
             }
 
             // Distant mountains above the cliff walls, so the horizon isn't a flat line (visual only).
@@ -398,11 +451,7 @@ namespace HazardPay.Core
 
         private static void BuildLandmarks()
         {
-            // Signpost outside the ship pointing north to the summoning site.
-            Transform post = Group("Signpost");
-            post.localPosition = ShipCenter + new Vector3(4f, 0f, 14f);
-            Box(post, "Post", new Vector3(0f, 1.2f, 0f), new Vector3(0.2f, 2.4f, 0.2f), DarkSteel);
-            SignPlate(post, "BURROW CRATER  >>  NORTH", new Vector3(0f, 2.2f, -0.12f), Vector3.zero, 2.6f, 0.5f, Warning, Ink);
+            // (The old code-built signpost by the ramp is gone: roads lead to every site, and the compass + arrival banners guide.)
         }
 
         private static SummoningPad BuildSummoningPad()
@@ -442,7 +491,8 @@ namespace HazardPay.Core
             spawn.SetParent(root, false);
             spawn.localPosition = new Vector3(0f, 0f, 6f);
 
-            var pad = altarGroup.gameObject.AddComponent<SummoningPad>();
+            // With the old summon off (T9) the pad goes on the bare spawn marker: nothing to look at or use.
+            var pad = (Features.LurePad ? altarGroup : spawn).gameObject.AddComponent<SummoningPad>();
             pad.BossSpawnPoint = spawn;
             return pad;
         }
@@ -471,7 +521,7 @@ namespace HazardPay.Core
             var cam = camGo.AddComponent<Camera>();
             cam.fieldOfView = 75f;
             cam.nearClipPlane = 0.03f;
-            cam.farClipPlane = 400f;
+            cam.farClipPlane = 900f;
             cam.clearFlags = CameraClearFlags.SolidColor;
             camGo.AddComponent<AudioListener>();
 
@@ -483,6 +533,8 @@ namespace HazardPay.Core
             go.AddComponent<PlayerInteractor>();
             go.AddComponent<WeaponController>();
             go.AddComponent<PlayerFlashlight>();
+            go.AddComponent<PlayerShadowBody>();
+            go.AddComponent<AreaPickup>();
             inventory.Initialise();
             return refs;
         }

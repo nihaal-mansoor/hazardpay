@@ -65,3 +65,12 @@ desktop.ini
 
 # Claude <-> Unity bridge runtime files (commands, logs, screenshots)
 ClaudeBridge/
+
+# Local Claude settings and the sleep-after-reply flag
+.claude/settings.local.json
+tools/.sleep-when-done
+tools/.sleep-pending
+tools/.sleep-watch.log
+
+# Blender backup copies
+*.blend1

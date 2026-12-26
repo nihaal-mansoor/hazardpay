@@ -1,0 +1,4 @@
+﻿RESULT: started 6 tests (Sled.Report for the result)
+--- console ---
+[12:29:48] [bridge] exec HazardPay.EditorTools.SledCommands.Run all -> started 6 tests (Sled.Report for the result)
+

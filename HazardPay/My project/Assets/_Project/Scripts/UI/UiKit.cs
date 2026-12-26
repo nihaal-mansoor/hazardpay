@@ -7,9 +7,10 @@ namespace HazardPay.UI
     /// The UI theme and drawing helpers (Unity's immediate-mode GUI).
     /// Everything is laid out on a virtual 1080-pixel-tall screen and scaled to the real one.
     ///
-    /// Look (docs/art/STYLE-GUIDE.md, section 7): slate-blue bevelled buttons and rows, olive-yellow selection with a
-    /// white outline, dark navy translucent panels with thin light frames, white text with a dark shadow,
-    /// yellow for numbers that matter, one font family (Chakra Petch).
+    /// Look (docs/DESIGN-V2.md 13.2, the Resident Evil 2 reference): plain off-white and grey text with a soft shadow,
+    /// no solid panels (a faint dark wash at most), selection = a 1 px light outline + a 6% white fill.
+    /// Fonts: Roboto Condensed (body) and Oswald (headers). Only the small in-game overlays still use this (pings,
+    /// compass, quick chat, crew panel, cues, voice); the full screens are UI Toolkit (UiRoot, Theme.uss).
     /// </summary>
     public static class UiKit
     {
@@ -26,32 +27,33 @@ namespace HazardPay.UI
         public static float Height => RefHeight;
 
         // ---------- Palette ----------
-        // Surfaces (sampled from the reference screenshots).
-        public static readonly Color Slate = Hex(0x425261);
-        public static readonly Color SlateLight = Hex(0x55687A);
-        public static readonly Color SlateDark = Hex(0x323E4B);
-        public static readonly Color SlateEdge = Hex(0x6E7A86);
-        public static readonly Color Olive = Hex(0xB3B67D);
-        public static readonly Color OliveLight = Hex(0xC9CB95);
-        public static readonly Color Navy = new Color(0.04f, 0.05f, 0.09f, 0.95f);
-        public static readonly Color NavyBox = new Color(0.07f, 0.14f, 0.2f, 0.9f);
-        public static readonly Color Frame = new Color(0.78f, 0.8f, 0.84f, 0.55f);
+        // Surfaces: no solid panels; a faint dark wash where something must sit on a busy picture.
+        public static readonly Color Slate = new Color(0.07f, 0.09f, 0.085f, 0.55f);
+        public static readonly Color SlateLight = new Color(1f, 1f, 1f, 0.06f);
+        public static readonly Color SlateDark = new Color(0.03f, 0.04f, 0.04f, 0.6f);
+        public static readonly Color SlateEdge = new Color(0.902f, 0.886f, 0.847f, 0.85f);
+        public static readonly Color Olive = Hex(0xE6E2D8);
+        public static readonly Color OliveLight = Hex(0xE6E2D8);
+        public static readonly Color Navy = new Color(0.04f, 0.05f, 0.05f, 0.72f);
+        public static readonly Color NavyBox = new Color(0.04f, 0.05f, 0.05f, 0.55f);
+        public static readonly Color Frame = new Color(0.902f, 0.886f, 0.847f, 0.15f);
         public static readonly Color Shade = new Color(0f, 0f, 0f, 0.55f);
 
-        // Text and meaning.
-        public static readonly Color White = Color.white;
-        public static readonly Color Dim = new Color(0.78f, 0.8f, 0.84f, 0.75f);
-        public static readonly Color Yellow = Hex(0xF2EB78);       // numbers that matter, highlights
-        public static readonly Color Green = Hex(0x62B032);        // health, OK
-        public static readonly Color GreenText = Hex(0x8EDB5E);
-        public static readonly Color Teal = Hex(0x8BC2BD);         // XP
-        public static readonly Color TealDark = Hex(0x294F58);
-        public static readonly Color Blue = Hex(0x74A9EC);         // item and equipment names
-        public static readonly Color Red = Hex(0xE8524A);          // danger
-        public static readonly Color Amber = Hex(0xF0A030);        // attention
+        // Text and meaning (docs/DESIGN-V2.md 13.2). The old names stay so the overlays keep compiling.
+        public static readonly Color White = Hex(0xE6E2D8);        // selected / important text
+        public static readonly Color Dim = Hex(0x9A9E9C);          // everything else
+        public static readonly Color Off = Hex(0x5E6462);          // disabled
+        public static readonly Color Yellow = Hex(0xE6E2D8);       // "you" and highlights: the off-white
+        public static readonly Color Green = Hex(0x6BCB77);
+        public static readonly Color GreenText = Hex(0x6BCB77);
+        public static readonly Color Teal = Hex(0x8FB3AE);
+        public static readonly Color TealDark = Hex(0x26393A);
+        public static readonly Color Blue = Hex(0x9FB6C6);
+        public static readonly Color Red = Hex(0xD9534F);
+        public static readonly Color Amber = Hex(0xE0A84A);
         public static readonly Color Cyan = new Color(0.35f, 1f, 0.9f);   // weak point
-        public static readonly Color Gold = Hex(0xFFC640);         // valuable (gilded loot)
-        public static readonly Color Brand = Hex(0xE8742A);        // Tallow & Sons orange (world only, used sparingly here)
+        public static readonly Color Gold = Hex(0xE0A84A);         // loot pings
+        public static readonly Color Brand = Hex(0xE8742A);        // Tallow & Sons orange (world only)
 
         public static Color Hex(int rgb, float a = 1f) =>
             new Color(((rgb >> 16) & 255) / 255f, ((rgb >> 8) & 255) / 255f, (rgb & 255) / 255f, a);
@@ -69,10 +71,9 @@ namespace HazardPay.UI
         {
             if (Label != null && regular != null && circle != null) return;
 
-            WorldPalette palette = WorldPalette.Instance;
-            regular = palette != null && palette.hudFont != null ? palette.hudFont : Font.CreateDynamicFontFromOSFont(new[] { "Bahnschrift", "Arial" }, 22);
-            semiBold = palette != null && palette.hudFontSemiBold != null ? palette.hudFontSemiBold : regular;
-            bold = palette != null && palette.hudFontBold != null ? palette.hudFontBold : semiBold;
+            regular = Resources.Load<Font>("HazardPayUI/Fonts/RobotoCondensed-Regular") ?? Font.CreateDynamicFontFromOSFont(new[] { "Bahnschrift", "Arial" }, 22);
+            semiBold = Resources.Load<Font>("HazardPayUI/Fonts/RobotoCondensed-Medium") ?? regular;
+            bold = Resources.Load<Font>("HazardPayUI/Fonts/Oswald-Medium") ?? semiBold;
 
             Label = Make(regular, 22, TextAnchor.UpperLeft);
             LabelBold = Make(semiBold, 22, TextAnchor.UpperLeft);
@@ -139,10 +140,15 @@ namespace HazardPay.UI
 
         // ---------- Shapes ----------
 
+        /// <summary>Multiplies the alpha of everything drawn (the HUD fades sections in with it). Reset to 1 after use.</summary>
+        public static float Alpha = 1f;
+
+        private static Color Faded(Color c) => Alpha >= 0.999f ? c : new Color(c.r, c.g, c.b, c.a * Alpha);
+
         public static void Rect(Rect r, Color c)
         {
             Color old = GUI.color;
-            GUI.color = c;
+            GUI.color = Faded(c);
             GUI.DrawTexture(r, Texture2D.whiteTexture);
             GUI.color = old;
         }
@@ -158,7 +164,7 @@ namespace HazardPay.UI
         public static void Circle(Rect r, Color c)
         {
             Color old = GUI.color;
-            GUI.color = c;
+            GUI.color = Faded(c);
             GUI.DrawTexture(r, circle);
             GUI.color = old;
         }
@@ -197,39 +203,53 @@ namespace HazardPay.UI
         public static void Panel(Rect r)
         {
             Rect(r, Navy);
-            Border(r, Frame, 2f);
         }
 
-        /// <summary>A small HUD box (scrip, clock, objective): darker navy, thin frame.</summary>
+        /// <summary>A small box: a faint dark wash with a hairline edge.</summary>
         public static void Box(Rect r, Color? fill = null)
         {
             Rect(r, fill ?? NavyBox);
-            Border(r, new Color(0.55f, 0.6f, 0.68f, 0.5f), 1f);
+            Border(r, Frame, 1f);
         }
 
         /// <summary>A slate bar with a bevel: buttons, list rows, section headers.</summary>
-        public static void Bevel(Rect r, bool hot)
+        public static void Bevel(Rect r, bool hot) => Bevel(r, hot ? 1f : 0f);
+
+        /// <summary>
+        /// A slate bar. <paramref name="glow"/> (0..1, animated by <see cref="HoverGlow"/>) lightens it and slides in a
+        /// yellow accent bar from the left edge: the game's "this one" marker.
+        /// </summary>
+        public static void Bevel(Rect r, float glow)
         {
-            if (hot)
-            {
-                Rect(r, Color.white);
-                var inner = new Rect(r.x + 3f, r.y + 3f, r.width - 6f, r.height - 6f);
-                Rect(inner, Olive);
-                Rect(new Rect(inner.x, inner.y, inner.width, 2f), OliveLight);
-                return;
-            }
-            Rect(r, SlateEdge);
-            var body = new Rect(r.x + 1f, r.y + 1f, r.width - 2f, r.height - 2f);
-            Rect(body, SlateLight);
-            Rect(new Rect(body.x, body.y + 2f, body.width, body.height - 4f), Slate);
-            Rect(new Rect(body.x, body.yMax - 3f, body.width, 3f), SlateDark);
+            // A row: a faint wash; selected = a 1 px light outline and a 6% white fill (the reference's selected row).
+            Rect(r, new Color(0.04f, 0.05f, 0.05f, 0.45f));
+            if (glow <= 0.01f) return;
+            Rect(r, new Color(1f, 1f, 1f, 0.06f * glow));
+            Border(r, new Color(0.902f, 0.886f, 0.847f, 0.85f * glow), 1f);
+        }
+
+        private static readonly System.Collections.Generic.Dictionary<long, float> hoverGlow = new System.Collections.Generic.Dictionary<long, float>();
+
+        /// <summary>
+        /// Smooth 0..1 hover amount for a rect (eases in and out over ~0.12 s). Plays a soft tick when the pointer
+        /// arrives, unless <paramref name="quiet"/> (e.g. a tab that's simply selected).
+        /// </summary>
+        public static float HoverGlow(Rect r, bool hot, bool quiet = false)
+        {
+            long key = ((long)Mathf.RoundToInt(r.x) * 73856093L) ^ ((long)Mathf.RoundToInt(r.y) * 19349663L) ^ ((long)Mathf.RoundToInt(r.width) * 83492791L);
+            hoverGlow.TryGetValue(key, out float t);
+            if (Event.current.type != EventType.Repaint) return t;
+            if (hot && t <= 0f && !quiet) HazardPay.Core.Sfx.Play2D(HazardPay.Core.Sfx.UiTick, 0.3f);
+            t = Mathf.MoveTowards(t, hot ? 1f : 0f, Time.unscaledDeltaTime * 8f);
+            hoverGlow[key] = t;
+            return t;
         }
 
         /// <summary>A section header: a slate bar with a centred title.</summary>
         public static void Header(Rect r, string title)
         {
-            Bevel(r, false);
-            Shadow(r, title, HeaderStyle(r.height), White);
+            Shadow(r, title.ToUpper(), HeaderStyle(r.height), White);
+            Rect(new Rect(r.x + 12f, r.yMax - 1f, r.width - 24f, 1f), new Color(0.902f, 0.886f, 0.847f, 0.35f));
         }
 
         private static GUIStyle HeaderStyle(float height) => height >= 56f ? BigCenter : CenterBold;
@@ -237,12 +257,14 @@ namespace HazardPay.UI
         /// <summary>A bevelled button. Hovering or <paramref name="selected"/> turns it olive with a white outline.</summary>
         public static bool Button(Rect r, string label, bool selected = false, GUIStyle style = null, bool enabled = true)
         {
-            bool hot = enabled && (selected || Hover(r));
-            Bevel(r, hot);
+            bool hover = enabled && Hover(r);
+            float glow = HoverGlow(r, enabled && (selected || hover), !hover);
+            Bevel(r, glow);
             GUIStyle s = style ?? CenterBold;
+            float nudge = 8f * glow; // the label slides right a little on hover
             var textRect = s.alignment == TextAnchor.MiddleLeft || s.alignment == TextAnchor.UpperLeft
-                ? new Rect(r.x + 14f, r.y, r.width - 28f, r.height) : r;
-            Shadow(textRect, label, s, enabled ? White : Dim);
+                ? new Rect(r.x + 14f + nudge, r.y, r.width - 28f, r.height) : new Rect(r.x + nudge * 0.5f, r.y, r.width, r.height);
+            Shadow(textRect, label, s, enabled ? Color.Lerp(Dim, White, glow) : Off);
             return enabled && GUI.Button(r, GUIContent.none, GUIStyle.none);
         }
 
@@ -250,8 +272,8 @@ namespace HazardPay.UI
         public static void KeyChip(Rect r, string key, Color? colour = null)
         {
             Color c = colour ?? White;
-            Rect(r, new Color(0.08f, 0.1f, 0.14f, 0.9f));
-            Border(r, c, 2f);
+            Rect(r, new Color(0.06f, 0.07f, 0.07f, 0.6f));
+            Border(r, new Color(c.r, c.g, c.b, 0.75f), 1f);
             Text(r, key, Chip, c);
         }
 
@@ -297,7 +319,7 @@ namespace HazardPay.UI
         public static void Text(Rect r, string text, GUIStyle style, Color colour)
         {
             Color old = style.normal.textColor;
-            style.normal.textColor = colour;
+            style.normal.textColor = Faded(colour);
             GUI.Label(r, text, style);
             style.normal.textColor = old;
         }

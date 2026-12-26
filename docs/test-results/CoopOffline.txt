@@ -1,0 +1,4 @@
+﻿RESULT: started 8 tests (Coop.Report for the result)
+--- console ---
+[12:52:42] [bridge] exec HazardPay.EditorTools.CoopCommands.Offline all -> started 8 tests (Coop.Report for the result)
+

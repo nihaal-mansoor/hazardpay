@@ -1,0 +1,487 @@
+﻿/*
+  Hazard Pay UI: the whole look in one stylesheet (docs/DESIGN-V2.md 13.2).
+  Reference: the user's Resident Evil 2 screenshots. Plain words on a darkened live scene, no panels.
+  Built for a 1920x1080 reference canvas (PanelSettings scales with the screen height).
+
+  Web analogy: this is the site's CSS. Elements are built in C# (UI/Ui.cs helpers) and get these classes.
+
+  Colours
+    off-white  #E6E2D8  selected / important text, rules
+    grey       #9A9E9C  everything else
+    disabled   #5E6462
+    status     #6BCB77 green, #E0A84A amber, #D9534F red (vitals only)
+*/
+
+:root {
+    --hi: #E6E2D8;
+    --grey: #9A9E9C;
+    --off: #5E6462;
+    --rule: rgba(230, 226, 216, 0.35);
+    --sep: rgba(230, 226, 216, 0.15);
+    --green: #6BCB77;
+    --amber: #E0A84A;
+    --red: #D9534F;
+    --blue-room: #4C6E86;
+    --red-room: #8E3A33;
+}
+
+/* ---------- Base ---------- */
+
+.hp-root {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+    -unity-font-definition: url("Fonts/RobotoCondensed-Regular.ttf");
+    font-size: 24px;
+    color: var(--grey);
+}
+
+.hp-layer {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+}
+
+.unity-label, .unity-text-element {
+    -unity-font-definition: url("Fonts/RobotoCondensed-Regular.ttf");
+    margin: 0;
+    padding: 0;
+    -unity-text-align: middle-left;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+}
+
+.hidden { display: none; }
+.fill { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+.row-dir { flex-direction: row; }
+
+.hi { color: var(--hi); }
+.grey { color: var(--grey); }
+.off { color: var(--off); }
+.green { color: var(--green); }
+.amber { color: var(--amber); }
+.red { color: var(--red); }
+
+.f-head { -unity-font-definition: url("Fonts/Oswald-Medium.ttf"); }
+.f-head-light { -unity-font-definition: url("Fonts/Oswald-Regular.ttf"); }
+.f-strong { -unity-font-definition: url("Fonts/RobotoCondensed-Medium.ttf"); }
+.f-type { -unity-font-definition: url("/Assets/_Project/UI/Fonts/World/SpecialElite-Regular.ttf"); }
+
+/* ---------- Backgrounds ---------- */
+
+/* Menus: the live scene, darkened (the vignette and grain images are set from code). */
+.scrim { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background-color: rgba(6, 9, 9, 0.26); }
+.scrim-game { background-color: rgba(8, 14, 12, 0.62); }
+.scrim-solid { background-color: rgb(4, 5, 5); }
+.vignette { position: absolute; left: 0; top: 0; right: 0; bottom: 0; -unity-background-scale-mode: stretch-to-fill; }
+.grain { position: absolute; left: 0; top: 0; right: 0; bottom: 0; opacity: 0.035; }
+
+/* The darker band behind the description line at the bottom of every screen. */
+.desc-band {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 128px;
+    -unity-background-scale-mode: stretch-to-fill;
+}
+.desc-text {
+    position: absolute; left: 0; right: 0; bottom: 70px; height: 34px;
+    -unity-text-align: middle-center;
+    font-size: 26px;
+    color: var(--hi);
+    white-space: nowrap;
+}
+
+/* ---------- Page layout (Options, Lobby, Store, reports) ---------- */
+
+.page { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+.page-head { position: absolute; left: 172px; top: 112px; flex-direction: row; align-items: center; }
+.back {
+    width: 28px; height: 70px;
+    font-size: 30px;
+    color: var(--hi);
+    -unity-text-align: middle-left;
+    -unity-font-definition: url("Fonts/Oswald-Regular.ttf");
+}
+.page-title {
+    font-size: 52px;
+    height: 70px;
+    letter-spacing: 3px;
+    color: var(--hi);
+    -unity-font-definition: url("Fonts/Oswald-Medium.ttf");
+}
+.page-rule { position: absolute; left: 200px; right: 300px; top: 186px; height: 1px; background-color: var(--rule); }
+
+/* Left column of plain words. Selected: brighter and nudged 16 px right. */
+.side-list { position: absolute; left: 200px; top: 207px; width: 380px; }
+.li {
+    height: 52px;
+    font-size: 31px;
+    color: var(--grey);
+    -unity-text-align: middle-left;
+    white-space: nowrap;
+    translate: 0 0;
+    transition-property: translate, color;
+    transition-duration: 0.12s, 0.12s;
+    transition-timing-function: ease-out-cubic, linear;
+}
+.li.sel { color: var(--hi); translate: 16px 0; }
+.li.disabled { color: var(--off); }
+
+.page-body { position: absolute; left: 620px; right: 300px; top: 207px; bottom: 150px; }
+
+/* ---------- Rows (Options, tables) ---------- */
+
+.row {
+    flex-direction: row;
+    align-items: center;
+    height: 60px;
+    padding-left: 30px;
+    padding-right: 26px;
+    border-width: 1px;
+    border-color: rgba(0, 0, 0, 0);
+    flex-shrink: 0;
+}
+.row.sel {
+    border-color: rgba(230, 226, 216, 0.85);
+    background-color: rgba(255, 255, 255, 0.06);
+}
+.row.disabled .row-label { color: var(--off); }
+.row-label { flex-grow: 1; font-size: 25px; color: var(--grey); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row.sel .row-label { color: var(--hi); }
+.row-sub { width: 250px; font-size: 25px; color: var(--grey); white-space: nowrap; }
+.row-head {
+    height: 34px; font-size: 21px; color: var(--grey);
+    -unity-font-definition: url("Fonts/Oswald-Regular.ttf");
+    letter-spacing: 1px;
+    padding-left: 30px;
+    margin-top: 10px;
+    border-bottom-width: 1px;
+    border-bottom-color: var(--sep);
+}
+
+/* "<  value  >" */
+.choice { width: 420px; flex-direction: row; align-items: center; flex-shrink: 0; }
+.chev { width: 26px; font-size: 26px; color: var(--grey); -unity-text-align: middle-center; -unity-font-definition: url("Fonts/Oswald-Regular.ttf"); }
+.row.sel .chev { color: var(--hi); }
+.choice-value { flex-grow: 1; font-size: 25px; color: var(--grey); -unity-text-align: middle-center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row.sel .choice-value { color: var(--hi); }
+
+/* Sliders drawn as tick marks (painted from code). */
+.ticks { flex-grow: 1; height: 30px; margin-left: 8px; margin-right: 8px; }
+.tick-value { width: 64px; font-size: 22px; color: var(--grey); -unity-text-align: middle-right; }
+.row.sel .tick-value { color: var(--hi); }
+
+/* Key binding chip on the right of a row. */
+.bind { flex-direction: row; justify-content: flex-end; width: 260px; }
+
+.sep { height: 1px; background-color: var(--sep); flex-shrink: 0; }
+
+/* Table header (lobby, reports). */
+.th { height: 40px; flex-direction: row; align-items: flex-end; padding-left: 18px; padding-right: 18px; border-bottom-width: 1px; border-bottom-color: var(--rule); }
+.th-cell { font-size: 22px; color: var(--grey); -unity-font-definition: url("Fonts/Oswald-Regular.ttf"); letter-spacing: 1px; white-space: nowrap; }
+.tr {
+    height: 80px; flex-direction: row; align-items: center; padding-left: 18px; padding-right: 18px;
+    border-width: 1px; border-color: rgba(0, 0, 0, 0);
+    border-bottom-color: var(--sep);
+    flex-shrink: 0;
+}
+.tr.short { height: 56px; }
+.tr.sel { border-color: rgba(230, 226, 216, 0.85); background-color: rgba(255, 255, 255, 0.06); }
+.td { font-size: 25px; color: var(--grey); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tr.sel .td { color: var(--hi); }
+.td.hi { color: var(--hi); }
+.td.red { color: var(--red); }
+.td.green { color: var(--green); }
+.td.amber { color: var(--amber); }
+.td.off { color: var(--off); }
+.td-right { -unity-text-align: middle-right; }
+.td-big { font-size: 30px; color: var(--hi); -unity-font-definition: url("Fonts/Oswald-Regular.ttf"); }
+.nodata { color: var(--off); }
+
+/* ---------- Prompts (bottom right) ---------- */
+
+.prompts { position: absolute; right: 96px; bottom: 26px; height: 44px; flex-direction: row; align-items: center; }
+.prompt { flex-direction: row; align-items: center; margin-left: 38px; }
+.chip {
+    min-width: 32px; height: 30px;
+    padding-left: 7px; padding-right: 7px;
+    border-width: 1px; border-radius: 4px;
+    border-color: rgba(230, 226, 216, 0.75);
+    background-color: rgba(16, 18, 18, 0.55);
+    color: var(--hi);
+    font-size: 17px;
+    -unity-font-definition: url("Fonts/RobotoCondensed-Medium.ttf");
+    -unity-text-align: middle-center;
+    text-shadow: 0 0 0 rgba(0, 0, 0, 0);
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+.chip.small { min-width: 24px; height: 24px; font-size: 14px; padding-left: 5px; padding-right: 5px; }
+.chip.dim { border-color: rgba(154, 158, 156, 0.6); color: var(--grey); }
+.prompt-label { margin-left: 12px; font-size: 26px; color: rgba(230, 226, 216, 0.88); white-space: nowrap; }
+
+/* ---------- Main menu ---------- */
+
+.menu-list { position: absolute; left: 200px; top: 207px; }
+.menu-sub { position: absolute; left: 470px; top: 207px; }
+.menu-version { position: absolute; left: 40px; top: 26px; font-size: 16px; color: var(--off); }
+.menu-profile { position: absolute; right: 96px; top: 40px; font-size: 20px; color: var(--grey); -unity-text-align: middle-right; }
+.code-field-wrap { flex-direction: row; align-items: center; height: 52px; margin-top: 6px; }
+.code-box {
+    width: 300px; height: 52px;
+    border-width: 1px; border-color: rgba(230, 226, 216, 0.85);
+    background-color: rgba(255, 255, 255, 0.06);
+    font-size: 30px; color: var(--hi);
+    -unity-font-definition: url("Fonts/Oswald-Regular.ttf");
+    letter-spacing: 6px;
+    -unity-text-align: middle-center;
+}
+
+/* ---------- HUD ---------- */
+
+.hud { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+.objective {
+    position: absolute; left: 0; top: 212px; width: 640px; height: 46px;
+    flex-direction: row; align-items: center;
+    border-top-width: 1px; border-bottom-width: 1px;
+    border-top-color: rgba(230, 226, 216, 0.12); border-bottom-color: rgba(230, 226, 216, 0.12);
+    -unity-background-scale-mode: stretch-to-fill;
+    opacity: 1;
+    transition-property: opacity;
+    transition-duration: 0.4s;
+}
+.objective.gone { opacity: 0; }
+.obj-mark { margin-left: 78px; width: 20px; font-size: 22px; color: var(--hi); -unity-font-definition: url("Fonts/Oswald-Regular.ttf"); }
+.obj-text { font-size: 26px; color: var(--hi); white-space: nowrap; }
+
+.clock {
+    position: absolute; left: 0; right: 0; top: 26px; height: 34px;
+    -unity-text-align: middle-center;
+    font-size: 28px; color: rgba(230, 226, 216, 0.82);
+    -unity-font-definition: url("Fonts/Oswald-Regular.ttf");
+    letter-spacing: 2px;
+}
+.clock.static { color: var(--off); }
+.clock-sub { position: absolute; left: 0; right: 0; top: 60px; height: 22px; -unity-text-align: middle-center; font-size: 17px; color: var(--grey); letter-spacing: 1px; }
+.clock-sub.warn { color: var(--red); }
+
+.ammo { position: absolute; right: 96px; bottom: 60px; flex-direction: row; align-items: flex-end; opacity: 1; transition-property: opacity; transition-duration: 0.2s; }
+.ammo.gone { opacity: 0; }
+.ammo-mag { font-size: 54px; color: var(--hi); -unity-font-definition: url("Fonts/Oswald-Regular.ttf"); height: 64px; -unity-text-align: lower-right; }
+.ammo-mag.low { color: var(--amber); }
+.ammo-mag.empty { color: var(--red); }
+.ammo-res { font-size: 28px; color: var(--grey); margin-left: 8px; margin-bottom: 8px; -unity-font-definition: url("Fonts/Oswald-Regular.ttf"); }
+.ammo-note { position: absolute; right: 96px; bottom: 34px; font-size: 18px; color: var(--grey); -unity-text-align: middle-right; letter-spacing: 1px; }
+.ammo-note.warn { color: var(--amber); }
+.ammo-note.bad { color: var(--red); }
+
+.quick-cross { position: absolute; width: 300px; height: 300px; }
+.quick-cross.hud-mode { right: 60px; bottom: 150px; scale: 0.62 0.62; transform-origin: right bottom; opacity: 1; transition-property: opacity; transition-duration: 0.3s; }
+.quick-cross.gone { opacity: 0; }
+
+.vitals { position: absolute; left: 0; bottom: 150px; width: 620px; height: 170px; opacity: 1; transition-property: opacity; transition-duration: 0.5s; }
+.vitals.gone { opacity: 0; }
+.vitals-word { position: absolute; left: 98px; bottom: 26px; font-size: 34px; -unity-font-definition: url("Fonts/Oswald-Regular.ttf"); letter-spacing: 1px; }
+.vitals-word.fit { color: var(--green); }
+.vitals-word.hurt { color: var(--amber); }
+.vitals-word.critical { color: var(--red); }
+.overweight {
+    position: absolute; left: 250px; bottom: 32px; height: 28px;
+    padding-left: 10px; padding-right: 10px;
+    border-width: 1px; border-color: var(--amber);
+    font-size: 18px; color: var(--amber);
+    -unity-font-definition: url("Fonts/RobotoCondensed-Medium.ttf");
+    letter-spacing: 2px;
+    -unity-text-align: middle-center;
+}
+
+.prompt-world { position: absolute; left: 0; right: 0; top: 590px; align-items: center; }
+.pw-title { font-size: 24px; color: var(--hi); height: 32px; white-space: nowrap; }
+.pw-line { flex-direction: row; align-items: center; height: 36px; }
+.pw-action { margin-left: 10px; font-size: 24px; color: rgba(230, 226, 216, 0.9); white-space: nowrap; }
+.pw-reason { font-size: 22px; color: rgba(230, 226, 216, 0.9); white-space: nowrap; text-shadow: 0 1px 6px rgba(0, 0, 0, 1); }
+.pw-detail { font-size: 21px; color: rgba(240, 236, 226, 0.95); white-space: nowrap; margin-top: 4px; padding: 1px 10px 2px 10px; background-color: rgba(12, 10, 8, 0.5); text-shadow: 0 1px 4px rgba(0, 0, 0, 1); }
+.pw-hold { width: 220px; height: 2px; margin-top: 6px; background-color: rgba(230, 226, 216, 0.15); }
+.pw-hold-fill { height: 2px; background-color: var(--hi); width: 0; }
+
+.captions { position: absolute; left: 0; right: 0; bottom: 150px; align-items: center; }
+.caption {
+    font-size: 26px; color: var(--hi);
+    white-space: normal; max-width: 1100px;
+    -unity-text-align: middle-center;
+    padding-left: 18px; padding-right: 18px; padding-top: 3px; padding-bottom: 3px;
+    background-color: rgba(4, 6, 6, 0.45);
+    margin-top: 6px;
+    opacity: 1;
+    transition-property: opacity;
+    transition-duration: 0.3s;
+}
+.caption.gone { opacity: 0; }
+
+.banner { position: absolute; left: 0; right: 0; top: 250px; align-items: center; opacity: 0; transition-property: opacity; transition-duration: 0.6s; }
+.banner.show { opacity: 1; }
+.banner-title { font-size: 52px; color: var(--hi); letter-spacing: 6px; -unity-font-definition: url("Fonts/Oswald-Regular.ttf"); }
+.banner-rule { width: 520px; height: 1px; background-color: var(--rule); margin-top: 6px; margin-bottom: 8px; }
+.banner-line { font-size: 24px; color: var(--grey); }
+
+.alarm { position: absolute; left: 0; right: 0; top: 90px; -unity-text-align: middle-center; font-size: 30px; color: var(--red); -unity-font-definition: url("Fonts/Oswald-Regular.ttf"); letter-spacing: 4px; }
+.hands { position: absolute; left: 0; right: 0; bottom: 104px; -unity-text-align: middle-center; font-size: 22px; color: var(--grey); }
+.pinned { position: absolute; left: 0; right: 0; top: 380px; align-items: center; }
+.pinned-title { font-size: 46px; color: var(--red); letter-spacing: 8px; -unity-font-definition: url("Fonts/Oswald-Medium.ttf"); }
+
+/* Death / spectate: a black fade, then minimal prompts in the bottom right. */
+.down { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+.down-black { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background-color: rgb(0, 0, 0); opacity: 0; }
+.down-word { position: absolute; left: 200px; top: 150px; font-size: 52px; color: var(--hi); letter-spacing: 6px; -unity-font-definition: url("Fonts/Oswald-Medium.ttf"); }
+.down-line { position: absolute; left: 200px; top: 222px; font-size: 24px; color: var(--grey); }
+
+/* ---------- Inventory ---------- */
+
+.inv-tabs { position: absolute; right: 271px; top: 108px; width: 370px; height: 70px; flex-direction: row; align-items: center; justify-content: space-between; }
+.tab { width: 76px; align-items: center; }
+.tab-label { font-size: 17px; color: var(--grey); -unity-font-definition: url("Fonts/Oswald-Regular.ttf"); letter-spacing: 2px; -unity-text-align: middle-center; height: 26px; }
+.tab.sel .tab-label { color: var(--hi); }
+.tab.disabled .tab-label { color: var(--off); }
+.tab-dot { width: 5px; height: 5px; border-radius: 3px; background-color: rgba(154, 158, 156, 0.45); margin-top: 12px; }
+.tab.sel .tab-dot { background-color: var(--hi); }
+.inv-rule { position: absolute; right: 236px; top: 214px; width: 440px; height: 1px; background-color: var(--rule); }
+
+.grid-wrap { position: absolute; right: 236px; top: 236px; }
+.tile {
+    position: absolute;
+    background-color: rgba(18, 22, 21, 0.72);
+    border-width: 1px;
+    border-color: rgba(230, 226, 216, 0.22);
+}
+.tile.sel { border-color: rgba(230, 226, 216, 0.95); background-color: rgba(60, 66, 64, 0.72); }
+.tile.drop-ok { background-color: rgba(107, 203, 119, 0.22); }
+.tile.drop-bad { background-color: rgba(217, 83, 79, 0.25); }
+.tile.ghost { opacity: 0.85; }
+.tile.faded { opacity: 0.3; }
+.tile-icon { position: absolute; left: 4px; top: 4px; right: 4px; bottom: 4px; -unity-background-scale-mode: scale-to-fit; }
+.tile-count { position: absolute; right: 6px; bottom: 1px; font-size: 22px; color: var(--hi); -unity-text-align: lower-right; }
+.tile-count.ammo { color: #8FCB7A; }
+.tile-e { position: absolute; left: 0; top: 0; width: 22px; height: 22px; font-size: 16px; color: var(--hi); -unity-text-align: middle-center; -unity-font-definition: url("Fonts/Oswald-Medium.ttf"); background-color: rgba(230, 226, 216, 0.16); }
+.tile-num { position: absolute; left: 0; top: 0; width: 18px; height: 18px; font-size: 13px; color: var(--hi); -unity-text-align: middle-center; background-color: rgba(10, 12, 12, 0.7); }
+.tile-bar { position: absolute; left: 8px; right: 8px; bottom: 5px; height: 3px; background-color: rgba(230, 226, 216, 0.14); }
+.tile-bar-fill { height: 3px; background-color: var(--green); }
+
+.details { position: absolute; right: 0; top: 0; width: 680px; }
+.det-rule { height: 1px; background-color: var(--sep); }
+.det-name { font-size: 28px; color: var(--hi); height: 40px; margin-left: 14px; margin-top: 8px; }
+.det-cat { font-size: 20px; color: var(--grey); height: 26px; margin-left: 14px; margin-bottom: 8px; }
+.det-desc { font-size: 23px; color: var(--hi); margin-left: 14px; margin-right: 160px; margin-top: 12px; margin-bottom: 14px; white-space: normal; letter-spacing: 1px; -unity-text-align: upper-left; }
+.det-note { font-size: 20px; color: var(--grey); margin-left: 14px; margin-bottom: 10px; }
+
+.item-menu { position: absolute; width: 282px; background-color: rgba(14, 17, 16, 0.86); padding-top: 6px; padding-bottom: 6px; }
+.im-row { height: 54px; flex-direction: row; align-items: center; padding-left: 16px; border-width: 1px; border-color: rgba(0, 0, 0, 0); }
+.im-row.sel { border-color: rgba(230, 226, 216, 0.85); background-color: rgba(255, 255, 255, 0.10); }
+.im-icon { width: 28px; height: 28px; }
+.im-label { margin-left: 14px; font-size: 26px; color: var(--grey); }
+.im-row.sel .im-label { color: var(--hi); }
+.im-row.disabled .im-label { color: var(--off); }
+
+.inv-left { position: absolute; left: 0; top: 0; bottom: 0; width: 700px; }
+.money { position: absolute; left: 98px; bottom: 112px; font-size: 21px; color: var(--grey); }
+
+.offer { position: absolute; align-items: center; }
+.offer-label { font-size: 17px; color: var(--amber); letter-spacing: 2px; -unity-font-definition: url("Fonts/Oswald-Regular.ttf"); height: 28px; }
+.offer-hint { font-size: 18px; color: var(--grey); margin-top: 6px; }
+
+.examine { position: absolute; left: 0; top: 0; right: 0; bottom: 0; align-items: center; justify-content: center; background-color: rgb(6, 7, 7); }
+.examine-view { width: 600px; height: 600px; -unity-background-scale-mode: scale-to-fit; }
+.examine-name { font-size: 30px; color: var(--hi); margin-top: 6px; }
+
+/* Map */
+.map-area-tabs { position: absolute; left: 840px; right: 96px; top: 176px; height: 40px; flex-direction: row; align-items: center; }
+.area-tab { font-size: 26px; color: var(--grey); margin-right: 52px; -unity-font-definition: url("Fonts/RobotoCondensed-Regular.ttf"); }
+.area-tab.sel { color: var(--hi); }
+.map-canvas { position: absolute; left: 840px; right: 140px; top: 226px; bottom: 190px; }
+.floors { position: absolute; right: 62px; top: 470px; width: 56px; }
+.floor { height: 40px; font-size: 26px; color: var(--grey); -unity-text-align: middle-center; -unity-font-definition: url("Fonts/Oswald-Regular.ttf"); border-width: 1px; border-color: rgba(0, 0, 0, 0); }
+.floor.sel { color: var(--hi); border-color: rgba(230, 226, 216, 0.8); background-color: rgba(255, 255, 255, 0.06); }
+.legend { position: absolute; left: 840px; right: 140px; bottom: 150px; height: 30px; flex-direction: row; justify-content: center; align-items: center; }
+.legend-sw { width: 18px; height: 18px; margin-left: 30px; border-width: 1px; border-color: rgba(230, 226, 216, 0.4); }
+.legend-label { margin-left: 10px; font-size: 22px; color: var(--grey); }
+.map-room-label { position: absolute; font-size: 16px; color: var(--hi); -unity-text-align: middle-center; white-space: normal; }
+.map-empty { position: absolute; left: 840px; right: 140px; top: 470px; -unity-text-align: middle-center; font-size: 26px; color: var(--grey); }
+
+/* Files */
+.files-list { position: absolute; left: 760px; top: 236px; width: 380px; }
+.file-head { font-size: 18px; color: var(--grey); letter-spacing: 2px; -unity-font-definition: url("Fonts/Oswald-Regular.ttf"); height: 34px; margin-top: 12px; }
+.file-item { height: 42px; font-size: 24px; color: var(--grey); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; translate: 0 0; transition-property: translate, color; transition-duration: 0.12s, 0.12s; }
+.file-item.sel { color: var(--hi); translate: 12px 0; }
+.file-item.locked { color: var(--off); }
+.file-page { position: absolute; left: 1190px; right: 96px; top: 236px; bottom: 170px; padding: 34px 40px 30px 40px; background-color: rgba(212, 203, 178, 0.9); }
+.file-title { font-size: 28px; color: rgb(40, 33, 28); margin-bottom: 18px; white-space: normal; text-shadow: 0 0 0 rgba(0, 0, 0, 0); -unity-text-align: upper-left; }
+.file-body { font-size: 21px; color: rgb(50, 42, 36); white-space: normal; text-shadow: 0 0 0 rgba(0, 0, 0, 0); -unity-text-align: upper-left; }
+.file-sign { font-size: 20px; color: rgb(84, 52, 40); margin-top: 22px; -unity-text-align: upper-right; text-shadow: 0 0 0 rgba(0, 0, 0, 0); }
+
+/* ---------- Store ---------- */
+
+.store-greet { position: absolute; left: 200px; top: 196px; height: 30px; font-size: 22px; color: var(--grey); white-space: nowrap; }
+.store-money { position: absolute; right: 300px; top: 130px; font-size: 24px; color: var(--grey); -unity-text-align: middle-right; }
+.price { width: 150px; font-size: 26px; color: var(--hi); -unity-text-align: middle-right; -unity-font-definition: url("Fonts/Oswald-Regular.ttf"); }
+.price.cant { color: var(--off); }
+.tr.sel .price.cant { color: var(--grey); }
+.tag-new { margin-left: 12px; font-size: 15px; color: var(--amber); border-width: 1px; border-color: var(--amber); padding-left: 5px; padding-right: 5px; height: 22px; -unity-text-align: middle-center; letter-spacing: 1px; }
+
+/* ---------- Loading ---------- */
+
+.load-still { position: absolute; left: 0; top: 0; right: 0; bottom: 0; -unity-background-scale-mode: scale-and-crop; }
+.load-notes { position: absolute; left: 200px; top: 290px; width: 640px; }
+.load-title { font-size: 26px; color: var(--hi); height: 44px; -unity-font-definition: url("/Assets/_Project/UI/Fonts/World/SpecialElite-Regular.ttf"); }
+.load-text { font-size: 23px; color: var(--hi); white-space: normal; -unity-text-align: upper-left; -unity-font-definition: url("/Assets/_Project/UI/Fonts/World/SpecialElite-Regular.ttf"); }
+.load-corner { position: absolute; left: 196px; bottom: 76px; flex-direction: row; align-items: flex-end; }
+.load-candle { width: 72px; height: 84px; }
+.load-col { margin-left: 12px; margin-bottom: 8px; }
+.load-word { font-size: 22px; color: var(--hi); letter-spacing: 2px; -unity-font-definition: url("/Assets/_Project/UI/Fonts/World/SpecialElite-Regular.ttf"); }
+.load-bar { width: 180px; height: 2px; background-color: rgba(230, 226, 216, 0.2); margin-top: 3px; }
+.load-bar-fill { height: 2px; background-color: var(--hi); width: 0; }
+.load-pct { font-size: 20px; color: var(--hi); margin-top: 4px; -unity-font-definition: url("/Assets/_Project/UI/Fonts/World/SpecialElite-Regular.ttf"); }
+
+/* ---------- Brightness calibration ---------- */
+
+.calib-panel { position: absolute; width: 500px; height: 360px; align-items: center; justify-content: center; }
+.calib-caption { position: absolute; width: 500px; font-size: 22px; color: var(--grey); -unity-text-align: middle-center; }
+
+.row.compact { height: 46px; }
+/* An item sitting in the grid covers the empty cells under it. */
+.tile.item { background-color: rgba(22, 26, 25, 0.96); }
+.tile.item.sel { background-color: rgba(64, 70, 68, 0.96); }
+
+/* ---------- Employee benefits (docs/MECHANICS-PROPOSALS.md 2): three cards, the crew picks one ---------- */
+
+.bn-lead { position: absolute; left: 200px; top: 207px; font-size: 27px; color: var(--grey); }
+.bn-timer { position: absolute; right: 300px; top: 118px; font-size: 44px; color: var(--hi); -unity-font-definition: url("Fonts/Oswald-Regular.ttf"); letter-spacing: 3px; -unity-text-align: middle-right; }
+.bn-timer.warn { color: var(--red); }
+.bn-row { position: absolute; left: 186px; right: 286px; top: 262px; height: 500px; flex-direction: row; }
+.bn-card {
+    flex-grow: 1; flex-basis: 0; margin-left: 14px; margin-right: 14px; padding: 26px 28px 22px 28px;
+    border-width: 1px; border-color: rgba(230, 226, 216, 0.25); background-color: rgba(10, 14, 13, 0.55);
+    translate: 0 0;
+    transition-property: border-color, background-color, translate; transition-duration: 0.12s;
+}
+.bn-card.sel { border-color: rgba(230, 226, 216, 0.9); background-color: rgba(255, 255, 255, 0.08); translate: 0 -6px; }
+.bn-card.mine { border-color: var(--amber); }
+.bn-top { flex-direction: row; justify-content: space-between; align-items: center; height: 34px; }
+.bn-rarity { font-size: 17px; color: var(--grey); letter-spacing: 3px; -unity-font-definition: url("Fonts/Oswald-Regular.ttf"); }
+.bn-rarity.exec { color: var(--amber); }
+.bn-name { font-size: 44px; color: var(--hi); margin-top: 20px; white-space: normal; -unity-font-definition: url("Fonts/Oswald-Medium.ttf"); }
+.bn-rule { height: 1px; background-color: var(--rule); margin-top: 14px; margin-bottom: 18px; }
+.bn-quip { font-size: 23px; color: var(--grey); white-space: normal; }
+.bn-gap { flex-grow: 1; }
+.bn-effect-head { font-size: 17px; color: var(--off); letter-spacing: 3px; -unity-font-definition: url("Fonts/Oswald-Regular.ttf"); margin-bottom: 6px; }
+.bn-card.sel .bn-effect-head { color: var(--hi); }
+.bn-effect { font-size: 28px; color: var(--hi); white-space: normal; }
+.bn-status { height: 30px; margin-top: 18px; font-size: 20px; color: var(--amber); letter-spacing: 2px; -unity-font-definition: url("Fonts/Oswald-Regular.ttf"); }
+
+/* ---------- The vat's mix panel (T9) ---------- */
+.vt-list { position: absolute; left: 186px; top: 222px; width: 800px; }
+.vt-book { position: absolute; left: 1080px; top: 222px; width: 600px; }
+.vt-head { font-size: 18px; color: var(--off); letter-spacing: 3px; height: 38px; -unity-font-definition: url("Fonts/Oswald-Regular.ttf"); }
+.vt-row { flex-direction: row; height: 50px; align-items: center; padding-left: 14px; border-width: 1px; border-color: rgba(0, 0, 0, 0); }
+.vt-row.picked { background-color: rgba(224, 168, 74, 0.22); }
+.vt-row.sel { border-color: rgba(230, 226, 216, 0.9); }
+.vt-dot { width: 16px; height: 16px; margin-right: 16px; }
+.vt-name { font-size: 28px; color: var(--hi); flex-grow: 1; }
+.vt-tag { font-size: 17px; color: var(--grey); letter-spacing: 2px; margin-right: 18px; }
+.vt-recipe { font-size: 28px; color: var(--amber); margin-top: 12px; -unity-font-definition: url("Fonts/Oswald-Regular.ttf"); }
+.vt-note { font-size: 21px; color: var(--grey); white-space: normal; }
+.vt-mix { position: absolute; left: 186px; top: 772px; width: 260px; height: 56px; font-size: 32px; color: var(--hi); border-width: 1px; border-color: rgba(230, 226, 216, 0.6); -unity-text-align: middle-center; -unity-font-definition: url("Fonts/Oswald-Medium.ttf"); }
+.vt-mix.cant { color: var(--off); border-color: rgba(230, 226, 216, 0.2); }

@@ -1,0 +1,4 @@
+﻿RESULT: started Herd, Lift, Bladder, Chameleon, Boss (read with Region1Commands.Report)
+--- console ---
+[12:47:04] [bridge] exec HazardPay.EditorTools.Region1Commands.Run all -> started Herd, Lift, Bladder, Chameleon, Boss (read with Region1Commands.Report)
+

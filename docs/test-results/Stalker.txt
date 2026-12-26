@@ -1,0 +1,4 @@
+﻿RESULT: started 15 tests (StalkerCommands.Report for the result)
+--- console ---
+[12:38:52] [bridge] exec HazardPay.EditorTools.StalkerCommands.Run all -> started 15 tests (StalkerCommands.Report for the result)
+

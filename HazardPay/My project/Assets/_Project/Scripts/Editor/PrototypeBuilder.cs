@@ -1,4 +1,4 @@
-using System.IO;
+﻿using System.IO;
 using System.Linq;
 using HazardPay.Core;
 using HazardPay.UI;
@@ -72,6 +72,8 @@ namespace HazardPay.EditorTools
             palette.hudFontSemiBold = AssetDatabase.LoadAssetAtPath<Font>("Assets/_Project/UI/Fonts/ChakraPetch-SemiBold.ttf");
             palette.hudFontBold = AssetDatabase.LoadAssetAtPath<Font>("Assets/_Project/UI/Fonts/ChakraPetch-Bold.ttf");
             palette.outlineFeatures = EnsureOutlineFeatures();
+            EnsureNetPrefabs(palette, false);
+            AssignModels(palette);
             game.AddComponent<GameManager>();
             game.AddComponent<Hud>();
             game.AddComponent<TerminalUI>();
@@ -86,7 +88,170 @@ namespace HazardPay.EditorTools
             PlayerSettings.productName = "Hazard Pay";
             // Keep running when the window loses focus (needed for co-op, and so alt-tab doesn't freeze the game).
             PlayerSettings.runInBackground = true;
+            PlayerSettings.resizableWindow = true;              // windowed mode can be resized
+            PlayerSettings.fullScreenMode = FullScreenMode.FullScreenWindow;
             return "ok: built " + ScenePath;
+        }
+
+        // ---------- Blender models ----------
+
+        /// <summary>exec HazardPay.EditorTools.PrototypeBuilder.AssignModelsInScene: hands the palette every model.</summary>
+        public static string AssignModelsInScene()
+        {
+            var palette = Object.FindAnyObjectByType<WorldPalette>();
+            if (palette == null) return "error: no WorldPalette in the open scene";
+            AssignModels(palette);
+            EditorUtility.SetDirty(palette);
+            EditorSceneManager.SaveScene(palette.gameObject.scene);
+            return $"ok: {palette.models.Length} models, colliders={(palette.modelColliders != null)}/{(palette.modelColliders2 != null)}/{(palette.modelColliders3 != null)}, fonts={palette.signFont?.name}/{palette.screenFont?.name}/{palette.paperFont?.name}";
+        }
+
+        private static void AssignModels(WorldPalette palette)
+        {
+            var list = new System.Collections.Generic.List<GameObject>();
+            foreach (string guid in AssetDatabase.FindAssets("t:Model", new[] { "Assets/_Project/Art/Models" }))
+                list.Add(AssetDatabase.LoadAssetAtPath<GameObject>(AssetDatabase.GUIDToAssetPath(guid)));
+            palette.models = list.ToArray();
+            palette.modelColliders = AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/_Project/Art/Models/Dross/colliders.json");
+            palette.modelColliders2 = AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/_Project/Art/Models/Dross/colliders_batch2.json");
+            palette.modelColliders3 = AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/_Project/Art/Models/Dross/colliders_kit.json"); // horror kit + Mr. Wick
+            palette.modelColliders4 = AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/_Project/Art/Models/Company/colliders_company.json"); // the ship + stations
+            const string fonts = "Assets/_Project/UI/Fonts/World/";
+            palette.signFont = AssetDatabase.LoadAssetAtPath<Font>(fonts + "SairaStencilOne-Regular.ttf");
+            palette.screenFont = AssetDatabase.LoadAssetAtPath<Font>(fonts + "VT323-Regular.ttf"); // CRT terminal pixels: nothing like the UI font
+            palette.paperFont = AssetDatabase.LoadAssetAtPath<Font>(fonts + "SpecialElite-Regular.ttf");
+            palette.particleShader = AssetDatabase.LoadAssetAtPath<Shader>("Assets/_Project/Art/Shaders/Particle.shader");
+        }
+
+        // ---------- Co-op prefabs ----------
+
+        private const string NetFolder = "Assets/_Project/Prefabs/Net";
+
+        /// <summary>exec HazardPay.EditorTools.PrototypeBuilder.RebuildNetPrefabs: remakes the four network prefabs.</summary>
+        public static string RebuildNetPrefabs()
+        {
+            var palette = Object.FindAnyObjectByType<WorldPalette>();
+            EnsureNetPrefabs(palette, true);
+            if (palette != null)
+            {
+                EditorUtility.SetDirty(palette);
+                EditorSceneManager.SaveScene(palette.gameObject.scene);
+            }
+            return NetPrefabReport();
+        }
+
+        public static string NetPrefabReport()
+        {
+            var sb = new System.Text.StringBuilder();
+            foreach (string name in new[] { "NetGame", "NetPlayer", "NetCreature", "NetItem", "NetProp", "NetBuggy" })
+            {
+                var prefab = AssetDatabase.LoadAssetAtPath<GameObject>($"{NetFolder}/{name}.prefab");
+                var no = prefab != null ? prefab.GetComponent<Unity.Netcode.NetworkObject>() : null;
+                sb.AppendLine($"{name}: {(no == null ? "missing" : "hash " + no.PrefabIdHash)}");
+            }
+            return sb.ToString();
+        }
+
+        /// <summary>
+        /// The network prefabs (docs/COOP.md). They're nearly empty: a NetworkObject, the Net* script and, for things
+        /// that move, a NetworkTransform. Everything visible is built in code when they spawn, like the rest of the game.
+        /// Made once (their ids must stay the same for every copy of the game); pass rebuild to remake them.
+        /// </summary>
+        private static void EnsureNetPrefabs(WorldPalette palette, bool rebuild)
+        {
+            if (!AssetDatabase.IsValidFolder("Assets/_Project/Prefabs")) AssetDatabase.CreateFolder("Assets/_Project", "Prefabs");
+            if (!AssetDatabase.IsValidFolder(NetFolder)) AssetDatabase.CreateFolder("Assets/_Project/Prefabs", "Net");
+
+            GameObject game = NetPrefab("NetGame", rebuild, go => go.AddComponent<Networking.NetGame>());
+            GameObject player = NetPrefab("NetPlayer", rebuild, go =>
+            {
+                go.AddComponent<Networking.NetPlayer>();
+                go.AddComponent<Networking.NetVoice>(); // voice chat playback (a plain MonoBehaviour: VoiceHub adds it if missing)
+                Mover(go, Unity.Netcode.Components.NetworkTransform.AuthorityModes.Owner);
+            });
+            GameObject creature = NetPrefab("NetCreature", rebuild, go =>
+            {
+                go.AddComponent<Networking.NetCreature>();
+                go.AddComponent<Networking.NetCarryable>(); // its carcass is carried (S1); switches the transform to owner authority
+                Mover(go, Unity.Netcode.Components.NetworkTransform.AuthorityModes.Owner);
+            });
+            GameObject item = NetPrefab("NetItem", rebuild, go =>
+            {
+                go.AddComponent<Networking.NetItem>();
+                Mover(go, Unity.Netcode.Components.NetworkTransform.AuthorityModes.Server);
+            });
+            GameObject prop = NetPrefab("NetProp", rebuild, go =>
+            {
+                go.AddComponent<Networking.NetProp>();
+                go.AddComponent<Networking.NetCarryable>();
+                Mover(go, Unity.Netcode.Components.NetworkTransform.AuthorityModes.Owner, true);
+            });
+            GameObject buggy = NetPrefab("NetBuggy", rebuild, go =>
+            {
+                go.AddComponent<Networking.NetBuggy>(); // the Buggy itself is added in code on every machine (S2)
+                Mover(go, Unity.Netcode.Components.NetworkTransform.AuthorityModes.Owner, true);
+            });
+            EnsureCarryOnCreature(creature);
+
+            if (palette == null) return;
+            palette.netGame = game;
+            palette.netPlayer = player;
+            palette.netCreature = creature;
+            palette.netItem = item;
+            palette.netProp = prop;
+            palette.netBuggy = buggy;
+        }
+
+        /// <summary>S1: the creature prefab gains a NetCarryable in place (same asset, same network id), if it doesn't have one yet.</summary>
+        private static void EnsureCarryOnCreature(GameObject prefab)
+        {
+            if (prefab == null || prefab.GetComponent<Networking.NetCarryable>() != null) return;
+            string path = AssetDatabase.GetAssetPath(prefab);
+            GameObject root = PrefabUtility.LoadPrefabContents(path);
+            root.AddComponent<Networking.NetCarryable>();
+            PrefabUtility.SaveAsPrefabAsset(root, path);
+            PrefabUtility.UnloadPrefabContents(root);
+            AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate);
+        }
+
+        /// <summary>exec HazardPay.EditorTools.PrototypeBuilder.EnsureNetPrefabsInScene: adds missing network prefabs (S1: NetProp, the
+        /// creature's NetCarryable) without remaking the others, hands them to the scene's palette and saves the scene. Edit mode only.</summary>
+        public static string EnsureNetPrefabsInScene()
+        {
+            if (EditorApplication.isPlaying) return "error: stop Play mode first";
+            var palette = Object.FindAnyObjectByType<WorldPalette>();
+            if (palette == null) return "error: no WorldPalette in the open scene";
+            EnsureNetPrefabs(palette, false);
+            EditorUtility.SetDirty(palette);
+            EditorSceneManager.SaveScene(palette.gameObject.scene);
+            var creature = AssetDatabase.LoadAssetAtPath<GameObject>($"{NetFolder}/NetCreature.prefab");
+            return NetPrefabReport() + $"creature carry={(creature != null && creature.GetComponent<Networking.NetCarryable>() != null)}, palette.netProp={(palette.netProp != null ? palette.netProp.name : "null")}, palette.netBuggy={(palette.netBuggy != null ? palette.netBuggy.name : "null")}";
+        }
+
+        private static GameObject NetPrefab(string name, bool rebuild, System.Action<GameObject> setup)
+        {
+            string path = $"{NetFolder}/{name}.prefab";
+            var existing = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+            if (existing != null && !rebuild) return existing;
+
+            var go = new GameObject(name);
+            go.AddComponent<Unity.Netcode.NetworkObject>();
+            setup(go);
+            GameObject prefab = PrefabUtility.SaveAsPrefabAsset(go, path);
+            Object.DestroyImmediate(go);
+            AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate);
+            return AssetDatabase.LoadAssetAtPath<GameObject>(path) ?? prefab;
+        }
+
+        /// <summary>Position and yaw only (bodies tilt locally; physics props sync every axis); scale is never synced (it's rebuilt from the data).</summary>
+        private static void Mover(GameObject go, Unity.Netcode.Components.NetworkTransform.AuthorityModes authority, bool fullRotation = false)
+        {
+            var nt = go.AddComponent<Unity.Netcode.Components.NetworkTransform>();
+            nt.AuthorityMode = authority;
+            nt.SyncRotAngleX = fullRotation;
+            nt.SyncRotAngleZ = fullRotation;
+            nt.SyncScaleX = nt.SyncScaleY = nt.SyncScaleZ = false;
+            nt.Interpolate = true;
         }
 
         /// <summary>
@@ -186,6 +351,9 @@ namespace HazardPay.EditorTools
         public static string BuildWindows()
         {
             if (!File.Exists(ScenePath)) return "error: build the Prototype scene first";
+            PlayerSettings.fullScreenMode = FullScreenMode.FullScreenWindow; // starts full screen
+            PlayerSettings.resizableWindow = true;                           // windowed mode can be resized
+            PlayerSettings.runInBackground = true;
             string projectRoot = Path.GetDirectoryName(Application.dataPath);
             string output = Path.Combine(projectRoot, "Builds", "Windows", "HazardPay.exe");
 

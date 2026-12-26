@@ -1,0 +1,40 @@
+RESULT: [done]
+PASS  God mode on/off: God mode on.
+PASS  +500 credits: Credits: 500
+PASS  Pay the quota: Quota paid (650 / 650).
+PASS  Issue the buggy: The buggy is on its pad by the ramp.
+PASS  buggy exists: after Issue
+PASS  Refuel and repair the buggy: Tank full, repaired.
+PASS  Crossbow + bolts: Crossbow and 12 bolts.
+PASS  Flares: Flares given (quick slot, or the bag).
+PASS  Hand sled: The sled is beside the ramp.
+PASS  Go to the Region 2 gate: At the gate to Bloomfen.
+PASS  Go to the Region 2 gate (still there): at (205.00, 0.05, -50.00)
+PASS  Unlock Region 2 (Bloomfen): Region 2 is open.
+PASS  Go to Bloomfen: In Bloomfen (400 m east of the ship).
+PASS  Go to Bloomfen (still there): at (400.00, 0.05, -50.00)
+PASS  Go to the ship: Aboard.
+PASS  Go to the ship (still there): at (-2.00, 1.25, -49.50)
+PASS  Kiter herd 30 m ahead: 6 Kiters 30 m away.
+PASS  Chameleon 30 m ahead: A Chameleon is 30 m ahead. Look closely.
+PASS  Bull Kiter 30 m ahead: The Bull Kiter is here.
+PASS  Kill what I'm looking at: Killed: Scuttler.
+PASS  kill leaves a carcass: 1 -> 2
+PASS  Fresh carcass at my feet: A fresh Kiter carcass lies in front of you.
+PASS  Legendary organ in the next cut: The next body you cut holds a Legendary organ.
+PASS  legendary in the cut: Legendary: Heartstone, Common: Kiter liver, Common: Kiter lung, Uncommon: Bladder sac
+PASS  6 random organs to ship stock: 6 organs added to ship stock (6 there now).
+PASS  Lure for The Flats here: A lure for The Flats lies in front of you. It fills 18:00 to 24:00.
+PASS  lure exists: 0 -> 1
+PASS  Summon it now: It is out (stage 0). Step outside.
+PASS  Stage 0: Stalker stage 0.
+PASS  Stage 1: Stalker stage 1.
+PASS  Stage 2: Stalker stage 2.
+PASS  Stage 3 (armed): Stalker stage 3.
+PASS  Go to the ship: Aboard.
+PASS  Go to the ship (still there): at (-2.00, 1.25, -49.50)
+PASS  Skip to dusk: Skipped to dusk.
+PASS  Skip to 35 s before launch: The ship launches in 35 s. Get aboard.
+PASS  every button pressed: 27/27: missed
+--- console ---
+[14:31:09] [bridge] exec HazardPay.EditorTools.DevCommands.Report -> [done]

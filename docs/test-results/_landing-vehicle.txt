@@ -1,0 +1,10 @@
+﻿RESULT: error: use exec Namespace.Type.Method
+--- console ---
+[12:20:15] [bridge] ready
+[12:20:17] [Log] [Land] 77 chunks, 59136 triangles (LOD1), 75 ms, highest point 30.9 m
+[12:20:17] [Log] [Flora] 821 instances in 135 ms
+[12:20:17] [Log] [GroundMask] 2048x2048, rasterise 2 ms, road texels 2126 (916 m2)
+[12:20:17] [Log] [World] built in 677 ms (land 75, navmesh 353, flora 135)
+[12:20:18] [bridge] ready
+[12:20:18] [bridge] ready
+[12:20:19] [bridge] exec -> error: use exec Namespace.Type.Method

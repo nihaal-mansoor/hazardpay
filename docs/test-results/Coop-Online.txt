@@ -1,0 +1,7 @@
+﻿RESULT: started 34 tests (Coop.Report for the result)
+--- console ---
+[13:01:20] [bridge] exec HazardPay.EditorTools.CoopCommands.Online all -> started 34 tests (Coop.Report for the result)
+[13:01:20] [Log] [CoopProbe] client 1: pong 1
+[13:01:20] [Log] [Coop] PASS  Connect: probe answered 'pong 1', client id 1, crew 2, run Landed
+[13:01:20] [Log] [CoopProbe] client 1: state active=False item=- auth=False helper=False together=False factor=1.00 carcasses=0 inHold=0 shown=0 sled=False sledOwned=False fullWarned=False gameState=Landed cinematic=True credits=500 pos=-1.45,1.25,-49.50
+

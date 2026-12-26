@@ -1,0 +1,16 @@
+RESULT: [idle]
+PASS Herd/graze: 7 Kiters in 70 s: 4 lookouts (starts at 20, 30, 48, 67 s, gaps 10.4/18.2/19.1), at most 1 at once, neck raised to 1.00, grazed True, herd spread 8 m, drifted 4 m
+PASS Herd/downwind (shooter upwind): 6/6 fled, slowest 0.47 s, mean heading.wind 0.96, max heading toward shooter -0.83, moved 23.0 m along the wind and 23.4 m farther from the shooter in 6 s [Wander+path,Flee+path,Flee+path,Wander+path,Flee+path,Wander+path,Wander+path]
+PASS Herd/away (shooter downwind): 6/6 fled, slowest 0.50 s, mean heading.wind -0.81, max heading toward shooter -0.54, moved -16.6 m along the wind and 18.1 m farther from the shooter in 6 s [Wander+path,Wander+path,Wander+path,Wander+path,Wander+path,Wander+path,Wander+path]
+PASS Lift/shot: lifted 0.01 s after the shot, max 3.6 m up, bladder swell 1.00, 14.8 s aloft, drifted 33.2 m downwind, agent off aloft True, back on the navmesh True, alive True
+PASS Lift/cooldown: shot again 0.5 s after landing, lifts 1 -> 1
+PASS Lift/predator: a hostile Scuttler 7 m away, a Kiter lifted yes within 0.0 s
+PASS Bladder: 30/30 bladder shots killed at 1 damage, 6 floating ones dropped dead; the Bladder sac was on 9 carcasses and burst on 9; control (killed by a leg hit): sac on 15 of 30, burst on 0
+PASS Chameleon/blend: still for 4 s, blend 1.00, colour 0.032 off the ground (must be < 0.1)
+PASS Chameleon/flare: a flare 6 m off revealed it (True, colour 0.43 off the ground), it moved 12 m away
+PASS Chameleon/stare: stared at from 8 m, it gave up after 2.0 s and crept 18 m off (shimmering, blend 0.65), 0 pounces
+PASS Chameleon/pounce: a walker passing 2.5 m off was struck from 3.3 m (hit), 3.7 s after its eyes first swivelled to them, 1 pounce
+PASS Chameleon/prey: a Kiter 3 m away was taken in 0.5 s
+PASS Chameleon/night: 1 hunts, 1 pounces, 1 stalking bites, 1 Kiters taken in 15 s of night
+--- console ---
+[10:03:40] [bridge] exec HazardPay.EditorTools.Region1Commands.Report -> [idle]

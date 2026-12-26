@@ -1,0 +1,4 @@
+﻿RESULT: started 6 tests (Save.Report for the result)
+--- console ---
+[12:50:20] [bridge] exec HazardPay.EditorTools.SaveCommands.Run all -> started 6 tests (Save.Report for the result)
+

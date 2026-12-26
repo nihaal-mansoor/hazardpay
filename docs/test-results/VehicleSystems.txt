@@ -1,0 +1,16 @@
+RESULT: started (VehicleCommands.SystemsReport)
+PASS full throttle burns 0.1000 of a tank in 30 s (0.1 = 5 min tank)
+PASS idle burns 0.0125 in 30 s (0.0125 = one eighth)
+PASS at 0 fuel the engine cuts: speed 2.6 -> 0.1 m/s under full throttle (coasts, no push)
+PASS steering still works but weakly: lock 12.8 deg (normal 32)
+PASS hitting a wall at about 12 m/s costs 0.059 health (light)
+PASS damaged (0.2 health): top speed 11.5 m/s (healthy 18, now about 10.8)
+PASS wrecked: stays put (0.00 m/s), repaired to 0.50: drives again (11.3 m/s)
+PASS engine noise: idle 4 calls of radius 35 (35), full throttle 4 calls up to 60 (60), every 0.5 s
+PASS cargo: 3 loaded, 3 still in the bed after 10 bumps at about 10 m/s; spring sag 1.5 cm for 240 kg
+PASS weapon rays: standing outside they hit the buggy bed (1.90 m), seated they pass through to Chunk_0_-1 (3.10 m)
+PASS  Tow: 380 kg body followed 100 m (peak 7.2 m/s), rope length at most 2.81 m, at the end 2.77 m (limit 2.5, soft), ended 5.5 m behind; burned 0.0659; attached=True, still towed=True, released cleanly=True
+PASS  Snap: holds at 12 m/s=True; at 15 m/s the rope snaps=True (snapped fast)
+PASS  Snap: a caught body snaps the rope after 2.00 s of pulling (2 s, plus the slack taking up) (snapped stuck)
+--- console ---
+[10:50:38] [bridge] exec HazardPay.EditorTools.VehicleCommands.SystemsRun all -> started (VehicleCommands.SystemsReport)

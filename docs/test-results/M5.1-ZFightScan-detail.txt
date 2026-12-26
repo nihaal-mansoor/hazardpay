@@ -1,0 +1,7 @@
+RESULT: z-fighting object pairs: 3 (triangles checked: 214579)
+  CutTable/Top (0.90, 0.08, 1.70)  x  CutTable/Rim (0.04, 0.04, 1.70)  at (-3.45, 2.03, -43.52) facing (-1.0, 0.0, 0.0)
+  CutTable/Top (0.90, 0.08, 1.70)  x  CutTable/Rim (0.04, 0.04, 1.70)  at (-2.55, 2.01, -43.52) facing (1.0, 0.0, 0.0)
+  CutTable/Top (0.90, 0.08, 1.70)  x  CutTable/Tray (0.72, 0.03, 0.36)  at (-2.85, 2.03, -42.95) facing (0.0, 0.0, 1.0)
+
+--- console ---
+[14:43:12] [bridge] exec HazardPay.EditorTools.PlaytestCommands.ZFightScan -> z-fighting object pairs: 3 (triangles checked: 214579)

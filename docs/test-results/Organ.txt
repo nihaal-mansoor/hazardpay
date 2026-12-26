@@ -1,0 +1,4 @@
+﻿RESULT: started (OrganCommands.Report for the result)
+--- console ---
+[12:30:38] [bridge] exec HazardPay.EditorTools.OrganCommands.Run all -> started (OrganCommands.Report for the result)
+

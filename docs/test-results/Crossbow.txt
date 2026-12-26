@@ -1,0 +1,7 @@
+﻿RESULT: started 7 tests (Crossbow.Report for the result)
+--- console ---
+[12:33:43] [bridge] exec HazardPay.EditorTools.CrossbowCommands.Run all -> started 7 tests (Crossbow.Report for the result)
+[12:33:43] [Log] [Crossbow] PASS  Unlock: hidden before the first kill True, listed after True
+[12:33:43] [Log] [Crossbow] PASS  Buy: crossbow bought True, loaded 1, bag bolts 5 (+1 loaded = 6), pack of 6 -> 11, spent 70
+[12:33:43] [Log] [Crossbow] PASS  Shot: drop at 40 m = 1.63 m (expected 1.2 to 2.0; v 70 m/s, g 9.8)
+

@@ -24,14 +24,14 @@ namespace HazardPay.EditorTools
             var inv = p.Inventory;
             var sb = new StringBuilder();
             sb.AppendLine($"director={(GM.Director != null ? GM.Director.State + " intensity=" + GM.Director.Intensity.ToString("0.00") + " last=" + GM.Director.LastEvent : "-")} condition={Conditions.Current} forecast={Conditions.Forecast}");
-            sb.AppendLine($"state={GM.State} day={GM.Day}/{GM.DaysPerCycle} cycle={GM.Cycle} credits={GM.Credits} quota={GM.QuotaPaid}/{GM.Quota}");
+            sb.AppendLine($"state={GM.State} day={GM.Day}/{GM.DaysPerCycle} cycle={GM.Cycle} credits={GM.Credits} quota={GM.Quota}");
             sb.AppendLine($"phase={GM.DayCycle.Phase} clock={GM.DayCycle.ClockText} running={GM.DayCycle.Running} launchIn={GM.DayCycle.TimeUntilLaunch:0}s");
             sb.AppendLine($"player pos={p.transform.position} hp={p.Health.Current:0} inShip={GM.Ship.Contains(p.transform.position)} pinned={p.Movement.Pinned}");
             sb.AppendLine($"hotbar=[{string.Join(", ", inv.Hotbar.Select(s => s == null ? "-" : s.Name + (s.Count > 1 ? " x" + s.Count : "")))}] selected={inv.SelectedIndex} hands={(inv.HandsFull ? inv.Hands.Name : "-")}");
             sb.AppendLine($"bag={inv.Bag.Name} {inv.UsedSlots}/{inv.Bag.Slots} slots [{string.Join(", ", inv.BagItems.Select(e => e.Name + (e.Count > 1 ? " x" + e.Count : "") + $"({e.Size})"))}]");
             sb.AppendLine($"load={inv.TotalWeight:0.0}/{inv.Bag.ComfortableWeight:0}kg ratio={inv.LoadRatio:0.00} speed={inv.SpeedMultiplier:0.00} sprint={p.Movement.CanSprint}");
             sb.AppendLine($"creatures={Creature.Alive.Count} [{string.Join(", ", Creature.Alive.GroupBy(c => c.Data.displayName + (c.Variant != CreatureVariant.Normal ? "/" + c.Variant : "")).Select(g => g.Key + " x" + g.Count()))}]");
-            sb.AppendLine($"corpses={Corpse.All.Count} items={WorldItem.All.Count} kills={GM.Kills} boss={(GM.ActiveBoss != null ? "active" : GM.BossDefeated ? "dead" : "none")}");
+            sb.AppendLine($"corpses={Corpse.All.Count} carcasses={Carcass.All.Count} items={WorldItem.All.Count} kills={GM.Kills} boss={(GM.ActiveBoss != null ? "active" : GM.BossDefeated ? "dead" : "none")}");
             sb.Append($"target={(p.Interactor.Target != null ? p.Interactor.Info.Title + " | " + p.Interactor.Info.Action + (p.Interactor.Info.Allowed ? "" : " | BLOCKED: " + p.Interactor.Info.Reason) : "-")}");
             return sb.ToString();
         }
@@ -48,7 +48,24 @@ namespace HazardPay.EditorTools
             if (GM == null) return "error: not in Play mode";
             GM.BeginRun();
             GM.Land();
+            ShipCinematic.Skip(); // tests carry straight on (use LandWithCinematic to watch it)
             return Status();
+        }
+
+        /// <summary>Begins a run and lands, letting the landing cinematic play (for gameshots of it).</summary>
+        public static string LandWithCinematic()
+        {
+            if (GM == null) return "error: not in Play mode";
+            GM.BeginRun();
+            GM.Land();
+            return "landing cinematic playing=" + ShipCinematic.Playing;
+        }
+
+        /// <summary>Launches now (the launch cinematic plays).</summary>
+        public static string LaunchWithCinematic()
+        {
+            GM.LaunchNow();
+            return "launch cinematic playing=" + ShipCinematic.Playing;
         }
 
         /// <summary>Kills every creature with body hits, leaving carcasses.</summary>
@@ -61,7 +78,7 @@ namespace HazardPay.EditorTools
                 c.TakeHit(new HitInfo { Damage = 100000f, WeakMultiplier = 1f, Point = c.transform.position, Direction = Vector3.forward });
                 n++;
             }
-            return $"killed {n}, corpses now {Corpse.All.Count}";
+            return $"killed {n}, carcasses now {Carcass.All.Count}";
         }
 
         /// <summary>Harvests every carcass and picks up every loose item outside the ship (skipping hold times).</summary>
@@ -78,7 +95,7 @@ namespace HazardPay.EditorTools
             foreach (WorldItem item in WorldItem.All.ToArray())
             {
                 if (item == null || GM.Ship.Contains(item.transform.position)) continue;
-                p.Inventory.TryPickup(item);
+                item.Interact(p); // the real path (in co-op: a request to the host)
                 items++;
             }
             return $"harvest attempts {corpses}, pickup attempts {items}\n" + Status();
@@ -127,7 +144,7 @@ namespace HazardPay.EditorTools
         public static string LookAtNearestCorpse(string sidewaysMetres)
         {
             var p = GM.Player;
-            Corpse nearest = Corpse.All.Where(c => c != null)
+            Carcass nearest = Carcass.All.Where(c => c != null)
                 .OrderBy(c => Vector3.Distance(c.transform.position, p.transform.position)).FirstOrDefault();
             if (nearest == null) return "error: no corpses";
             float side = string.IsNullOrEmpty(sidewaysMetres) ? 0f : float.Parse(sidewaysMetres, CultureInfo.InvariantCulture);
@@ -183,6 +200,34 @@ namespace HazardPay.EditorTools
                 _ => GM.Spawner.SpawnAt(Content.Scuttler, pos, true, false, false, CreatureVariant.Normal),
             };
             return c != null ? $"spawned {c.name} at {Vector3.Distance(c.transform.position, p.transform.position):0.0} m, state {c.StateName}" : "error: spawn failed";
+        }
+
+        /// <summary>Spawns a calm creature ("rustback" or "scuttler") and drops the player onto its back. Check with OnTopResult.</summary>
+        public static string DropOnto(string what)
+        {
+            var p = GM.Player;
+            Vector3 pos = p.transform.position + p.transform.forward * 6f;
+            Creature c = GM.Spawner.SpawnAt(what == "rustback" ? Content.Rustback : Content.Scuttler, pos, false, false, false, CreatureVariant.Normal);
+            if (c == null) return "error: spawn failed";
+            Physics.SyncTransforms();
+            Bounds b = c.Solid != null ? c.Solid.bounds : new Bounds(c.transform.position, Vector3.one);
+            Vector3 drop = new Vector3(b.center.x, b.max.y + 0.6f, b.center.z);
+            TeleportTo($"{drop.x.ToString(CultureInfo.InvariantCulture)},{drop.y.ToString(CultureInfo.InvariantCulture)},{drop.z.ToString(CultureInfo.InvariantCulture)}");
+            onTop = c;
+            return $"dropped onto {c.name}: back at {b.max.y:0.00} m";
+        }
+
+        private static Creature onTop;
+
+        public static string OnTopResult()
+        {
+            var p = GM.Player;
+            if (onTop == null) return "error: no test creature";
+            Bounds b = onTop.Solid != null ? onTop.Solid.bounds : new Bounds(onTop.transform.position, Vector3.one);
+            Vector3 d = p.transform.position - onTop.transform.position;
+            d.y = 0f;
+            return $"player feet y={p.transform.position.y:0.00}, creature back {b.max.y:0.00}, horizontal offset {d.magnitude:0.00} m, " +
+                   $"creature moved {onTop.FrameDelta.magnitude / Mathf.Max(Time.deltaTime, 0.001f):0.0} m/s, grounded={p.Movement.IsGrounded}";
         }
 
         /// <summary>
@@ -349,9 +394,10 @@ namespace HazardPay.EditorTools
 
         public static string SellAll()
         {
-            int value = GM.Player.Inventory.SellCarried();
-            GM.AddEarnings(value);
-            return $"sold for {value}\n" + Status();
+            // The real Intake Chute (in co-op the host sells and the scrip arrives with the mirror).
+            var chute = Object.FindAnyObjectByType<DepositChute>();
+            bool ok = chute != null && chute.Interact(GM.Player);
+            return (ok ? "chute used\n" : "chute refused\n") + Status();
         }
 
         public static string SkipPhase()
@@ -447,6 +493,25 @@ namespace HazardPay.EditorTools
             return $"posed {n} rigs: {parsed}";
         }
 
+        /// <summary>Swings the knife now, optionally in slow motion (arg = time scale, e.g. 0.05); "1" restores normal time.</summary>
+        public static string SwingNow(string scale)
+        {
+            Time.timeScale = string.IsNullOrEmpty(scale) ? 1f : float.Parse(scale, CultureInfo.InvariantCulture);
+            if (Time.timeScale < 1f || scale == "swing") GM.Player.GetComponent<HazardPay.Player.WeaponController>().DebugSwing();
+            return $"timeScale={Time.timeScale}";
+        }
+
+        /// <summary>Live-tunes the knife hold: "px py pz  rx ry rz  hx hy hz" (guard position, guard rotation, hand rotation on the knife).</summary>
+        public static string KnifeTune(string args)
+        {
+            string[] p = args.Split(new[] { ' ', ',' }, System.StringSplitOptions.RemoveEmptyEntries);
+            float F(int i) => float.Parse(p[i], CultureInfo.InvariantCulture);
+            var pos = new Vector3(F(0), F(1), F(2)); var rot = new Vector3(F(3), F(4), F(5)); var hand = new Vector3(F(6), F(7), F(8));
+            HazardPay.Player.WeaponController.DebugTuneStatic(pos, rot, hand);
+            if (GM != null && GM.Player != null) GM.Player.GetComponent<HazardPay.Player.WeaponController>().DebugTune(pos, rot, hand);
+            return "ok";
+        }
+
         /// <summary>Freezes the knife at a moment of its swing (seconds, e.g. 0.04 wind-up, 0.13 strike); "off" releases it.</summary>
         public static string FreezeSwing(string seconds)
         {
@@ -481,9 +546,35 @@ namespace HazardPay.EditorTools
         /// <summary>Puts loot in the bag (for testing the Siphon): "carapace", "coil", "blackbox".</summary>
         public static string GiveLoot(string what)
         {
-            var item = what switch { "coil" => Content.CopperCoil, "blackbox" => Content.BlackBox, _ => Content.Carapace };
+            var item = what switch
+            {
+                "coil" => Content.CopperCoil, "blackbox" => Content.BlackBox, "shell" => Content.RustbackShell, "battery" => Content.BatteryPack,
+                "gland" => Content.LurkerGland, "brick" => Content.TallowBrick, _ => Content.Carapace
+            };
             GM.Player.Inventory.TryAddToBag(item, 1, item.sellValue, out string reason);
             return reason ?? Status();
+        }
+
+        /// <summary>Opens (or closes) the bag screen: "open" / "close".</summary>
+        public static string Bag(string state)
+        {
+            UIState.BagOpen = state != "close";
+            return "bag " + (UIState.BagOpen ? "open" : "closed");
+        }
+
+        /// <summary>Upgrades the bag to a tier (0-2) and repacks it.</summary>
+        public static string BagTier(string tier)
+        {
+            bool ok = GM.Player.Inventory.UpgradeBag(int.Parse(tier));
+            return ok ? Status() : "error: can't upgrade to that tier";
+        }
+
+        /// <summary>Re-issue the dead local player now (skips the wait): the R key's effect.</summary>
+        public static string Respawn()
+        {
+            typeof(GameManager).GetProperty("DiedAt").SetValue(GM, -99f);
+            GM.RequestRespawn();
+            return Status();
         }
 
         /// <summary>Teleports into the first interior room of a type (Lobby, Storage, Office, VatHall, Conveyor, Pipes, Nest), looking across it.</summary>
@@ -498,6 +589,48 @@ namespace HazardPay.EditorTools
                 return "in " + t.name;
             }
             return "error: no room " + type;
+        }
+
+        /// <summary>Helmet lamp on/off: "on" or "off".</summary>
+        public static string Lamp(string state)
+        {
+            GM.Player.Flashlight.SetOn(state != "off");
+            return "lamp " + (GM.Player.Flashlight.IsOn ? "on" : "off");
+        }
+
+        /// <summary>Uses whatever the interaction cone has picked (like tapping/holding E to completion).</summary>
+        public static string UseTarget()
+        {
+            Interactable it = GM.Player.Interactor.Target;
+            if (it == null) return "error: nothing targeted";
+            bool ok = it.Interact(GM.Player);
+            return $"{it.name} ({it.GetType().Name}): {ok}";
+        }
+
+        /// <summary>Looks at the nearest object of a component type (SlidingDoor, Valve, Locker, Note, BreakerSwitch, SteamVent), from 2.2 m away.</summary>
+        public static string FaceNearest(string type)
+        {
+            var p = GM.Player;
+            Transform best = null;
+            float bestD = float.MaxValue;
+            foreach (MonoBehaviour m in Object.FindObjectsByType<MonoBehaviour>())
+            {
+                if (m.GetType().Name != type) continue;
+                float d = Vector3.Distance(m.transform.position, p.transform.position);
+                if (d < bestD) { bestD = d; best = m.transform; }
+            }
+            if (best == null) return "error: none";
+            // Stand in front of it: along its facing (+Z) for things on walls, else beside it.
+            Vector3 front = best.forward;
+            front.y = 0f;
+            if (type == "Note") front = -p.transform.forward;
+            if (type == "SlidingDoor") front = best.forward;
+            Vector3 stand = best.position + front.normalized * 2.2f;
+            stand.y = best.root.position.y + 0.1f;
+            TeleportTo($"{stand.x.ToString(CultureInfo.InvariantCulture)},{stand.y.ToString(CultureInfo.InvariantCulture)},{stand.z.ToString(CultureInfo.InvariantCulture)}");
+            Vector3 look = best.position + (type == "SlidingDoor" ? Vector3.up * 1.4f : Vector3.zero);
+            Physics.SyncTransforms();
+            return LookAt($"{look.x.ToString(CultureInfo.InvariantCulture)},{look.y.ToString(CultureInfo.InvariantCulture)},{look.z.ToString(CultureInfo.InvariantCulture)}") + $" ({bestD:0} m away before)";
         }
 
         /// <summary>Sets the forecast for the next landing: clear, duststorm, calm, eclipse (test).</summary>
@@ -534,30 +667,55 @@ namespace HazardPay.EditorTools
             return $"removed {n}";
         }
 
-        /// <summary>Opens a screen for screenshots: bag, pause, settings[:tab], gameover, victory, none.</summary>
+        /// <summary>
+        /// Opens a screen for screenshots (gameshot): bag[:map|files|menu|examine|move], pause, options[:category[:rows]]
+        /// (alias settings), calibration, store[:all] (every deed done), store-page:n, report, loading, gameover, victory, menu[:play|join], none.
+        /// </summary>
         public static string ShowScreen(string which)
         {
             UIState.TerminalOpen = false;
             UIState.BagOpen = false;
             var hud = HazardPay.UI.Hud.Instance;
+            var ui = HazardPay.UI.UiRoot.Instance;
             hud.ShowSettings = false;
             if (UIState.Paused) hud.TogglePause();
-            string[] parts = which.Split(':');
+            string[] parts = (which ?? "none").Split(':');
+            string arg = parts.Length > 1 ? parts[1] : "";
             switch (parts[0])
             {
-                case "bag": UIState.BagOpen = true; break;
+                case "bag":
+                    UIState.BagOpen = true;
+                    ui.Inventory.Test(arg);
+                    break;
                 case "pause": hud.TogglePause(); break;
                 case "settings":
+                case "options":
                     hud.ShowSettings = true;
-                    if (parts.Length > 1)
-                        typeof(HazardPay.UI.Menus).GetField("tab", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)?
-                            .SetValue(null, System.Enum.ToObject(typeof(HazardPay.UI.Menus).GetNestedType("Tab", System.Reflection.BindingFlags.NonPublic), int.Parse(parts[1])));
+                    ui.Options.Test(arg, parts.Length > 2);
                     break;
+                case "calibration": HazardPay.UI.OptionsScreen.OpenCalibration(false); break;
+                case "store-page":
+                    UIState.TerminalOpen = true;
+                    ui.Store.Test(int.Parse(arg));
+                    break;
+                case "store":
+                    if (arg == "all") Deeds.SetForTest(-1);
+                    HazardPay.UI.TerminalUI.Instance.Open();
+                    HazardPay.UI.Hud.Toast("Bought. (test line)", 20f);
+                    break;
+                case "report": HazardPay.UI.DaySummary.Test(); break;
+                case "benefits": HazardPay.UI.BenefitsScreen.Test(arg); break;
+                case "loading": ui.Loading.Test(30f); break;
+                case "menu": ui.MainMenu.Test(arg); break;
                 case "gameover":
                 case "victory":
                     typeof(GameManager).GetProperty("State").SetValue(GM, parts[0] == "gameover" ? RunState.GameOver : RunState.Victory);
-                    typeof(GameManager).GetProperty("GameOverReason").SetValue(GM, $"Quota missed: {GM.QuotaPaid} / {GM.Quota} scrip paid.");
+                    typeof(GameManager).GetProperty("GameOverReason").SetValue(GM, $"Quota missed: you had {GM.Credits} of {GM.Quota} credits on pay day.");
                     UIState.OverlayOpen = true;
+                    break;
+                case "none":
+                    ui.Loading.Test(0f);
+                    HazardPay.UI.DaySummary.Dismiss();
                     break;
             }
             return "ok: " + which;
@@ -579,6 +737,329 @@ namespace HazardPay.EditorTools
                 float.Parse(parts[0], CultureInfo.InvariantCulture),
                 float.Parse(parts[1], CultureInfo.InvariantCulture),
                 float.Parse(parts[2], CultureInfo.InvariantCulture));
+        }
+
+        // ---------- Co-op tests (docs/COOP.md) ----------
+
+        /// <summary>Hosts on this PC (port 7777). A build started with -join-local can then join.</summary>
+        public static string CoopHostLocal()
+        {
+            if (GM == null) return "error: not in Play mode";
+            Networking.NetSession.Instance.HostLocal();
+            return CoopStatus();
+        }
+
+        /// <summary>Joins a host on this PC (a build started with -host-local).</summary>
+        public static string CoopJoinLocal(string ip)
+        {
+            if (GM == null) return "error: not in Play mode";
+            Networking.NetSession.Instance.JoinLocal(string.IsNullOrEmpty(ip) ? "127.0.0.1" : ip);
+            return CoopStatus();
+        }
+
+        /// <summary>Hosts online through Unity Relay (the crew code shows up in CoopStatus once it's ready).</summary>
+        public static string CoopHostOnline()
+        {
+            if (GM == null) return "error: not in Play mode";
+            Networking.NetSession.Instance.HostOnline();
+            return CoopStatus();
+        }
+
+        public static string CoopJoinOnline(string code)
+        {
+            if (GM == null) return "error: not in Play mode";
+            Networking.NetSession.Instance.JoinOnline(code);
+            return CoopStatus();
+        }
+
+        public static string CoopStatus()
+        {
+            var s = Networking.NetSession.Instance;
+            if (s == null) return "error: no session";
+            var sb = new StringBuilder();
+            sb.AppendLine($"session={s.State} code={s.JoinCode} local={s.IsLocal} error={s.Error}");
+            sb.AppendLine($"online={Networking.Net.IsOnline} server={Networking.Net.IsServer} localId={Networking.Net.LocalId} crew={Networking.Net.CrewCount} lootScale={Networking.Net.LootScale} netGame={(Networking.NetGame.Instance != null)}");
+            foreach (var p in Networking.NetPlayer.All)
+                if (p != null) sb.AppendLine($"  {p.DisplayName} owner={p.IsOwner} pos={p.transform.position} alive={p.IsAlive.Value} loot={p.Loot.Value}");
+            sb.Append($"creatures={Creature.Alive.Count} (replicas {Creature.Alive.Count(c => c != null && c.IsReplica)}) items={WorldItem.All.Count} corpses={Corpse.All.Count} carcasses={Carcass.All.Count} targets={Targets.All.Count}");
+            return sb.ToString();
+        }
+
+        public static string CoopLeave()
+        {
+            Networking.NetSession.Instance?.Leave();
+            return "ok";
+        }
+
+        /// <summary>
+        /// Looks for visible overlaps: every Blender model's mesh box (oriented, in its own space) against every other
+        /// model and every solid code-built prop. Ground contact and fence joints are expected and skipped.
+        /// </summary>
+        public static string OverlapScan()
+        {
+            var names = new System.Collections.Generic.HashSet<string>();
+            foreach (GameObject m in WorldPalette.Instance.models) if (m != null) names.Add(m.name);
+            var items = new System.Collections.Generic.List<(Transform t, Bounds local, bool model)>();
+            foreach (MeshFilter mf in Object.FindObjectsByType<MeshFilter>(FindObjectsSortMode.None))
+            {
+                if (mf.sharedMesh == null || mf.GetComponentInParent<Creatures.Creature>() != null) continue;
+                Transform t = mf.transform;
+                bool model = names.Contains(t.name);
+                if (!model && t.GetComponentInParent<Collider>() == null) continue;           // decoration only
+                if (t.name == "Ground" || (t.parent != null && t.parent.name == "Terrain")) continue;
+                if (mf.GetComponentInParent<Player.PlayerRefs>() != null) continue;
+                items.Add((t, mf.sharedMesh.bounds, model));
+            }
+
+            bool Overlap((Transform t, Bounds local, bool model) a, (Transform t, Bounds local, bool model) b, out Vector3 depth)
+            {
+                // Upright objects: separating axes in the ground plane (each box's x and z) plus height.
+                Vector3[] Corners((Transform t, Bounds local, bool model) o)
+                {
+                    Vector3 c = o.local.center, e = o.local.extents;
+                    var pts = new Vector3[8];
+                    for (int i = 0; i < 8; i++)
+                        pts[i] = o.t.TransformPoint(c + new Vector3((i & 1) == 0 ? -e.x : e.x, (i & 2) == 0 ? -e.y : e.y, (i & 4) == 0 ? -e.z : e.z));
+                    return pts;
+                }
+                Vector3[] pa = Corners(a), pb = Corners(b);
+                depth = Vector3.zero;
+                float minDepth = float.MaxValue;
+                foreach (Vector3 axis in new[] { a.t.right, a.t.forward, b.t.right, b.t.forward, Vector3.up })
+                {
+                    Vector3 ax = axis.normalized;
+                    float a0 = float.MaxValue, a1 = float.MinValue, b0 = float.MaxValue, b1 = float.MinValue;
+                    foreach (Vector3 p in pa) { float d = Vector3.Dot(p, ax); a0 = Mathf.Min(a0, d); a1 = Mathf.Max(a1, d); }
+                    foreach (Vector3 p in pb) { float d = Vector3.Dot(p, ax); b0 = Mathf.Min(b0, d); b1 = Mathf.Max(b1, d); }
+                    float overlap = Mathf.Min(a1, b1) - Mathf.Max(a0, b0);
+                    if (overlap < 0.03f) return false;
+                    minDepth = Mathf.Min(minDepth, overlap);
+                }
+                depth = Vector3.one * minDepth;
+                return true;
+            }
+
+            var sb = new StringBuilder();
+            int n = 0;
+            for (int i = 0; i < items.Count; i++)
+            {
+                if (!items[i].model) continue;
+                for (int j = 0; j < items.Count; j++)
+                {
+                    if (j == i || (items[j].model && j < i)) continue;
+                    var a = items[i];
+                    var b = items[j];
+                    if (b.t.IsChildOf(a.t) || a.t.IsChildOf(b.t)) continue;
+                    if (a.t.name.StartsWith("fence") && b.t.name.StartsWith("fence")) continue; // panels join at posts
+                    if (!Overlap(a, b, out Vector3 depth)) continue;
+                    n++;
+                    if (n <= 30) sb.AppendLine($"  {a.t.name} @ {a.t.position} overlaps {b.t.name} ({b.t.parent?.name}) by {depth.x:0.00} m");
+                }
+            }
+            return $"model overlaps (oriented boxes): {n}\n" + sb;
+        }
+
+        /// <summary>Drops a number of items at one spot in front of the player (they should spread out, not stack).</summary>
+        public static string DropPile(string count)
+        {
+            int n = int.TryParse(count, out int c) ? c : 12;
+            Transform p = GM.Player.transform;
+            Vector3 at = p.position + p.forward * 2.5f + Vector3.up * 0.8f;
+            for (int i = 0; i < n; i++) WorldItem.Spawn(i % 2 == 0 ? Content.Carapace : Content.CopperCoil, 1, 10, at);
+            return $"dropped {n} at {at}";
+        }
+
+        /// <summary>
+        /// Z-fighting anywhere in the level: triangles of two different objects in the same plane, facing the same way,
+        /// overlapping by more than a few millimetres. (Blender models are checked when they're built; their meshes
+        /// aren't readable here.) Lists each pair of objects once, with where it happens.
+        /// </summary>
+        public static string ZFightScan()
+        {
+            var tris = new System.Collections.Generic.List<(int owner, Vector3 a, Vector3 b, Vector3 c, Vector3 n, float d)>();
+            var owners = new System.Collections.Generic.List<Renderer>();
+            foreach (MeshFilter mf in Object.FindObjectsByType<MeshFilter>(FindObjectsSortMode.None))
+            {
+                Mesh mesh = mf.sharedMesh;
+                var r = mf.GetComponent<MeshRenderer>();
+                if (mesh == null || r == null || !r.enabled || !mesh.isReadable) continue;
+                if (mf.GetComponentInParent<Creatures.Creature>() != null || mf.GetComponentInParent<Player.PlayerRefs>() != null) continue;
+                int owner = owners.Count;
+                owners.Add(r);
+                Vector3[] v = mesh.vertices;
+                int[] t = mesh.triangles;
+                Matrix4x4 m = mf.transform.localToWorldMatrix;
+                for (int i = 0; i < t.Length; i += 3)
+                {
+                    Vector3 a = m.MultiplyPoint3x4(v[t[i]]), b = m.MultiplyPoint3x4(v[t[i + 1]]), c = m.MultiplyPoint3x4(v[t[i + 2]]);
+                    Vector3 cross = Vector3.Cross(b - a, c - a);
+                    if (cross.sqrMagnitude < 1e-8f) continue;
+                    if (cross.y < 0f && Mathf.Abs(cross.normalized.y) > 0.7f && Mathf.Max(a.y, Mathf.Max(b.y, c.y)) < 0.06f) continue; // undersides on the ground: never seen
+                    Vector3 n = cross.normalized;
+                    tris.Add((owner, a, b, c, n, Vector3.Dot(n, a)));
+                }
+            }
+
+            var buckets = new System.Collections.Generic.Dictionary<(int, int, int, int), System.Collections.Generic.List<int>>();
+            (int, int, int, int) Key(Vector3 n, float d, int shift) =>
+                (Mathf.RoundToInt(n.x * 100f), Mathf.RoundToInt(n.y * 100f), Mathf.RoundToInt(n.z * 100f), Mathf.FloorToInt(d / 0.003f) + shift);
+            for (int i = 0; i < tris.Count; i++)
+            {
+                var k = Key(tris[i].n, tris[i].d, 0);
+                if (!buckets.TryGetValue(k, out var list)) buckets[k] = list = new System.Collections.Generic.List<int>();
+                list.Add(i);
+            }
+
+            // Does triangle j cover the centre of triangle i (same plane, opposite facing)?
+            bool Covers(int j, int i)
+            {
+                var A = tris[j];
+                Vector3 p = (tris[i].a + tris[i].b + tris[i].c) / 3f;
+                if (Mathf.Abs(Vector3.Dot(A.n, p) - A.d) > 0.004f) return false;
+                Vector3 e0 = A.b - A.a, e1 = A.c - A.a, e2 = p - A.a;
+                float d00 = Vector3.Dot(e0, e0), d01 = Vector3.Dot(e0, e1), d11 = Vector3.Dot(e1, e1), d20 = Vector3.Dot(e2, e0), d21 = Vector3.Dot(e2, e1);
+                float den = d00 * d11 - d01 * d01;
+                if (Mathf.Abs(den) < 1e-12f) return false;
+                float v = (d11 * d20 - d01 * d21) / den, w2 = (d00 * d21 - d01 * d20) / den;
+                return v >= -0.001f && w2 >= -0.001f && v + w2 <= 1.001f;
+            }
+
+            bool Overlap(int i, int j)
+            {
+                var A = tris[i];
+                var B = tris[j];
+                if (Mathf.Abs(A.d - B.d) > 0.003f) return false;
+                Vector3 u = Vector3.Cross(A.n, Mathf.Abs(A.n.y) < 0.9f ? Vector3.up : Vector3.right).normalized, w = Vector3.Cross(A.n, u);
+                Vector2[] pa = { new Vector2(Vector3.Dot(A.a, u), Vector3.Dot(A.a, w)), new Vector2(Vector3.Dot(A.b, u), Vector3.Dot(A.b, w)), new Vector2(Vector3.Dot(A.c, u), Vector3.Dot(A.c, w)) };
+                Vector2[] pb = { new Vector2(Vector3.Dot(B.a, u), Vector3.Dot(B.a, w)), new Vector2(Vector3.Dot(B.b, u), Vector3.Dot(B.b, w)), new Vector2(Vector3.Dot(B.c, u), Vector3.Dot(B.c, w)) };
+                foreach (Vector2[] poly in new[] { pa, pb })
+                    for (int e = 0; e < 3; e++)
+                    {
+                        Vector2 edge = poly[(e + 1) % 3] - poly[e];
+                        Vector2 axis = new Vector2(-edge.y, edge.x).normalized;
+                        float a0 = float.MaxValue, a1 = float.MinValue, b0 = float.MaxValue, b1 = float.MinValue;
+                        foreach (Vector2 p in pa) { float x = Vector2.Dot(p, axis); a0 = Mathf.Min(a0, x); a1 = Mathf.Max(a1, x); }
+                        foreach (Vector2 p in pb) { float x = Vector2.Dot(p, axis); b0 = Mathf.Min(b0, x); b1 = Mathf.Max(b1, x); }
+                        if (Mathf.Min(a1, b1) - Mathf.Max(a0, b0) < 0.005f) return false;
+                    }
+                return true;
+            }
+
+            // A face pressed flat against another object's face (wall tops under a ceiling, a plate on a wall) can't be
+            // seen: mark those hidden so only flicker a player could actually see is reported.
+            var hidden = new bool[tris.Count];
+            for (int i = 0; i < tris.Count; i++)
+            {
+                Vector3 nn = -tris[i].n;
+                for (int s = -1; s <= 1 && !hidden[i]; s++)
+                {
+                    if (!buckets.TryGetValue(Key(nn, -tris[i].d, s), out var opposite)) continue;
+                    foreach (int j in opposite)
+                        if (tris[j].owner != tris[i].owner && Covers(j, i)) { hidden[i] = true; break; }
+                }
+            }
+
+            var pairs = new System.Collections.Generic.Dictionary<(int, int), Vector3>();
+            var normals = new System.Collections.Generic.Dictionary<(int, int), Vector3>();
+            foreach (var kv in buckets)
+            {
+                var near = new System.Collections.Generic.List<int>(kv.Value);
+                if (buckets.TryGetValue((kv.Key.Item1, kv.Key.Item2, kv.Key.Item3, kv.Key.Item4 + 1), out var next)) near.AddRange(next);
+                for (int x = 0; x < kv.Value.Count; x++)
+                    for (int y = 0; y < near.Count; y++)
+                    {
+                        int i = kv.Value[x], j = near[y];
+                        if (j <= i && y < kv.Value.Count) continue;
+                        if (tris[i].owner == tris[j].owner || hidden[i] || hidden[j]) continue;
+                        var key = (Mathf.Min(tris[i].owner, tris[j].owner), Mathf.Max(tris[i].owner, tris[j].owner));
+                        if (pairs.ContainsKey(key)) continue;
+                        if (Overlap(i, j)) { pairs[key] = (tris[i].a + tris[i].b + tris[i].c) / 3f; normals[key] = tris[i].n; }
+                    }
+            }
+
+            string Path(Renderer r) => (r.transform.parent != null ? r.transform.parent.name + "/" : "") + r.name;
+            var sb = new StringBuilder();
+            sb.AppendLine($"z-fighting object pairs: {pairs.Count} (triangles checked: {tris.Count})");
+            int shown = 0;
+            foreach (var kv in pairs)
+            {
+                if (shown++ >= 60) break;
+                sb.AppendLine($"  {Path(owners[kv.Key.Item1])} {owners[kv.Key.Item1].bounds.size:F2}  x  {Path(owners[kv.Key.Item2])} {owners[kv.Key.Item2].bounds.size:F2}  at {kv.Value:F2} facing {normals[kv.Key]:F1}");
+            }
+            return sb.ToString();
+        }
+
+        /// <summary>World text that doesn't fit its plate, sheet or screen (and text with no recorded box).</summary>
+        public static string TextScan()
+        {
+            var sb = new StringBuilder();
+            int bad = 0, unboxed = 0, total = 0;
+            foreach (TextMesh tm in Object.FindObjectsByType<TextMesh>(FindObjectsSortMode.None))
+            {
+                total++;
+                var box = tm.GetComponent<TextBox>();
+                if (box == null)
+                {
+                    unboxed++;
+                    sb.AppendLine($"  no box: {tm.transform.parent?.name}/{tm.name} \"{tm.text.Replace("\n", " | ")}\"");
+                    continue;
+                }
+                Vector2 size = box.RenderedSize; // as actually rendered
+                if (size.x > box.Width * 1.02f || size.y > box.Height * 1.02f)
+                {
+                    bad++;
+                    sb.AppendLine($"  overflows: {tm.transform.parent?.name}/{tm.name} renders {size.x:0.00} x {size.y:0.00} in a {box.Width:0.00} x {box.Height:0.00} box");
+                }
+            }
+            return $"world texts: {total}, overflowing: {bad}, without a box: {unboxed}\n" + sb;
+        }
+
+        /// <summary>Aggro radius check: three calm creatures close together, one gets hit, what do the others do?</summary>
+        public static string AggroTest()
+        {
+            Transform p = GM.Player.transform;
+            Vector3 at = p.position + p.forward * 12f;
+            var made = new System.Collections.Generic.List<Creature>();
+            for (int i = 0; i < 3; i++)
+            {
+                Creature c = GM.Spawner.SpawnAt(Content.Scuttler, at + new Vector3(i * 2.5f, 0f, 0f), aggressive: false, rare: false,
+                    variant: CreatureVariant.Normal);
+                if (c != null) made.Add(c);
+            }
+            Creature far = GM.Spawner.SpawnAt(Content.Scuttler, at + new Vector3(0f, 0f, 30f), aggressive: false, rare: false, variant: CreatureVariant.Normal);
+            var sb = new StringBuilder();
+            sb.AppendLine("before: " + string.Join(", ", made.Select(c => c.StateName)) + (far != null ? " | far: " + far.StateName : ""));
+            if (made.Count > 0)
+                made[0].TakeHit(new HitInfo { Damage = 5f, WeakMultiplier = 1f, Point = made[0].transform.position, Direction = p.forward, Melee = true });
+            sb.AppendLine("after:  " + string.Join(", ", made.Select(c => c.StateName)) + (far != null ? " | far (30 m): " + far.StateName : ""));
+            return sb.ToString();
+        }
+
+        /// <summary>Puts a weapon on the hotbar ("pistol") and selects it: for first-person screenshots.</summary>
+        public static string GiveWeapon(string which)
+        {
+            var inv = GM.Player.Inventory;
+            if (which == "pistol") inv.TryAddWeapon(Content.Pistol);
+            else if (which == "medkit") inv.TryAddHotbarItem(Content.Medkit, 1);
+            else if (which == "flashlight") { inv.TryAddHotbarItem(Content.Flashlight, 1); GM.Player.Flashlight.SetOn(true); }
+            else if (which == "carry") inv.TryCarryInHands(Content.BossTrophy, 100, out _);
+            return Status();
+        }
+
+        /// <summary>Tuning hook for the first-person arms: "ViewModels/Knife/fparm_r px py pz ex ey ez" (path under the camera) sets that
+        /// object's local position and euler angles; with just the path it prints them.</summary>
+        public static string SetLocal(string args)
+        {
+            string[] a = args.Split(' ', System.StringSplitOptions.RemoveEmptyEntries);
+            Transform t = GM.Player.Camera.transform.Find(a[0]);
+            if (t == null) return "not found: " + a[0];
+            if (a.Length >= 7)
+            {
+                var f = System.Globalization.CultureInfo.InvariantCulture;
+                t.localPosition = new Vector3(float.Parse(a[1], f), float.Parse(a[2], f), float.Parse(a[3], f));
+                t.localEulerAngles = new Vector3(float.Parse(a[4], f), float.Parse(a[5], f), float.Parse(a[6], f));
+            }
+            return $"{a[0]}: pos {t.localPosition} euler {t.localEulerAngles}";
         }
     }
 }

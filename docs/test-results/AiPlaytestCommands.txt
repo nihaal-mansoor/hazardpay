@@ -1,0 +1,10 @@
+RESULT: [idle]
+PASS DayFleeTest: lone day Scuttler fled=True after 2.5 s (closest 4.5 m), attacks=0
+PASS LeashTest: Rustback started Hostile/Tell/Charge; gave up after you ran 15 m (-3.8 s vs the 40 m mark), it was 18 m from its heap; 3 s later Calm/Wander, heap distance 16 -> 15 m
+PASS SwarmTest: 8 spawned; max tokens held 3/3, max striking at once 3, max stalking 5, attacks started 28 (7023 frames)
+PASS NightWalkTest: 36 s walk (no site on the road), site-resident attacks 0, open-ground roamer attacks 0 (allowed), max hostile residents 0, hunts 1 [pending], hunter attacks 0
+PASS NightIdleTest: 180 s at 50 m from the ship; hunts 1 (telegraphed 1) [x3 lead 10.0s, 43 m from you, 93 m from ship, hidden=True, killed], min telegraph lead 10.0 s, min hunt distance 43 m, creatures spawned 6, closest spawn 42 m, max tokens on you 3, hunters killed by the bot 6
+PASS BossBurrowTest (burrow): sac burst=True, Brood Sacs dropped 1 worth 66 (expected 1 x 66); sank at 02:15, gone at 02:30, ActiveBoss cleared=True; saved health 0.661 (expected 0.661), sacs mask 1
+PASS BossBurrowTest (resummon): health 0.661 (saved 0.661), sacs burst 1/3, mask 1 (saved 1)
+--- console ---
+[00:41:52] [bridge] exec HazardPay.EditorTools.AiPlaytestCommands.Report -> [idle]

@@ -1,0 +1,23 @@
+RESULT: [idle]
+PASS Herd/graze: 7 Kiters in 70 s: 4 lookouts (starts at 12, 29, 43, 61 s, gaps 16.4/14.3/18.2), at most 1 at once, neck raised to 1.00, grazed True, herd spread 8 m, drifted 4 m
+PASS Herd/downwind (shooter upwind): 6/6 fled, slowest 0.46 s, mean heading.wind 0.96, max heading toward shooter -0.88, moved 22.5 m along the wind and 22.8 m farther from the shooter in 6 s [Flee+path,Flee+path,Flee+path,Flee+path,Wander+path,Flee+path,Flee+path]
+PASS Herd/away (shooter downwind): 6/6 fled, slowest 0.49 s, mean heading.wind -0.88, max heading toward shooter -0.53, moved -17.8 m along the wind and 18.9 m farther from the shooter in 6 s [Watch-nopath,Wander+path,Wander-nopath,Wander+path,Wander-nopath,Wander+path,Wander+path]
+PASS Lift/shot: lifted 0.02 s after the shot, max 6.1 m up, bladder swell 1.00, 18.8 s aloft, drifted 40.4 m downwind, agent off aloft True, back on the navmesh True, alive True
+PASS Lift/cooldown: shot again 0.5 s after landing, lifts 1 -> 1
+PASS Lift/predator: a hostile Scuttler 7 m away, a Kiter lifted yes within 0.1 s
+PASS Bladder: 30/30 bladder shots killed at 1 damage, 6 floating ones dropped dead; the Bladder sac was on 13 carcasses and burst on 13; control (killed by a leg hit): sac on 17 of 30, burst on 0
+PASS Chameleon/blend: still for 4 s, blend 1.00, colour 0.032 off the ground (must be < 0.1)
+PASS Chameleon/flare: a flare 6 m off revealed it (True, colour 0.43 off the ground), it moved 12 m away
+PASS Chameleon/stare: stared at from 8 m, it gave up after 2.0 s and crept 20 m off (shimmering, blend 0.65), 0 pounces
+PASS Chameleon/pounce: a walker passing 2.5 m off was struck from 3.3 m (hit), 3.7 s after its eyes first swivelled to them, 1 pounce
+PASS Chameleon/prey: a Kiter 3 m away was taken in 0.5 s
+PASS Chameleon/night: 1 hunts, 1 pounces, 1 stalking bites, 1 Kiters taken in 13 s of night
+PASS Boss/lure: a full Flats lure called 'Bull Kiter', 5.7 m tall, 2 bladders, active boss True
+PASS Boss/updraft: bladders swelled to 1.00, ring True, telegraphed 1.20 s, knocked back 15.0 m/s out and 9.0 up, 18 damage
+PASS Boss/dodge: stepping out to 10.5 m during the swell, updraft seen True, hits 0
+PASS Boss/neck: drawn back to -75 deg, swung to 90, telegraphed 0.90 s, knocked 11.0 m/s sideways
+PASS Boss/charge: from 16 m, charge seen True, hit after 2.01 s, knocked 11.0 m/s, closest 2.7 m
+PASS Boss/carcass: Bull Kiter carcass, 900 kg, needs two or a drag True, heart 'Bull Kiter heart' Intact 1500 cr with 1 organs burst, no licence until it is home True
+PASS Boss/aboard: the licence hook fired 0 times outside and 1 time(s) once the carcass was in the hold; licence held True, region 2 unlocked True
+--- console ---
+[14:26:51] [bridge] exec HazardPay.EditorTools.Region1Commands.Report -> [idle]

@@ -39,6 +39,12 @@ namespace HazardPay.Creatures
             public bool LiftsOnTell;
             public Vector3 FootWorld, From, To;
             public float StepT = 1f;
+            /// <summary>The segments are finished models: never stretch them.</summary>
+            public bool Modelled;
+            /// <summary>Height of the ankle over the ground (the foot model hangs below it).</summary>
+            public float Ankle;
+            /// <summary>Set: the limb holds this point (root space) instead of walking on it (an arm that aims or grabs).</summary>
+            public Vector3? Hold;
         }
 
         public class Jaw
@@ -71,6 +77,10 @@ namespace HazardPay.Creatures
         public float StepThreshold = 0.3f;
         public float ChainSpacing = 0.35f;
         public float SwayAmount = 6f;
+        /// <summary>0..1: tucks the legs up under the body (the Kiter in lift-off).</summary>
+        public float Fold;
+        /// <summary>Its feet follow the ground, not the height it stands at (animals that live on slopes).</summary>
+        public bool OnSlopes;
 
         private readonly List<Vector3> rail = new List<Vector3>();
         private Quaternion headRest;
@@ -115,6 +125,36 @@ namespace HazardPay.Creatures
             return leg;
         }
 
+        /// <summary>A leg whose thigh, shin and foot get models hung on them (bones run up +y, the knee points to -z).</summary>
+        public Leg AddModelLeg(Transform hip, float upper, float lower, float ankle, Vector3 restLocal, Vector3 poleLocal, int group)
+        {
+            Transform Bone(string name)
+            {
+                Transform t = new GameObject(name).transform;
+                t.SetParent(transform, false);
+                return t;
+            }
+            var leg = new Leg
+            {
+                Hip = hip, UpperLength = upper, LowerLength = lower, RestLocal = restLocal, PoleLocal = poleLocal.normalized, Group = group,
+                Modelled = true, Ankle = ankle, Upper = Bone("LegUpper"), Lower = Bone("LegLower"), Foot = Bone("Foot")
+            };
+            Legs.Add(leg);
+            return leg;
+        }
+
+        /// <summary>Dead on its belly: the legs lie folded along the flanks.</summary>
+        public void TuckLegs()
+        {
+            foreach (Leg leg in Legs)
+            {
+                float side = Mathf.Sign(leg.RestLocal.x), end = Mathf.Sign(leg.RestLocal.z);
+                leg.PoleLocal = new Vector3(side * 0.3f, -0.1f, end).normalized;
+                leg.FootWorld = leg.Hip.position + transform.TransformDirection(new Vector3(side * 0.14f, -0.14f, 0f)) * (leg.UpperLength + leg.LowerLength);
+                SolveLeg(leg, leg.Hip.position, leg.FootWorld);
+            }
+        }
+
         private Transform Segment(string name, float thickness, Color colour, float taper)
         {
             var t = new GameObject(name).transform;
@@ -135,9 +175,11 @@ namespace HazardPay.Creatures
 
         // ---------- Animation ----------
 
-        private void LateUpdate()
+        private void LateUpdate() => Animate(Time.deltaTime);
+
+        /// <summary>One step of the animation (the picture tool calls it without a running game).</summary>
+        public void Animate(float dt)
         {
-            float dt = Time.deltaTime;
             if (dt <= 0f) return;
             bool dead = Pose == RigPose.Dead;
             if (dead && deadSince < 0f) deadSince = Time.time;
@@ -203,6 +245,11 @@ namespace HazardPay.Creatures
                     target = hip + leg.Hip.parent.TransformDirection(new Vector3(-Mathf.Sign(leg.RestLocal.x) * 0.3f, 0.4f, 0f)) * (leg.UpperLength + leg.LowerLength) * 0.6f;
                     leg.FootWorld = Vector3.Lerp(leg.FootWorld, target, dt * 8f);
                 }
+                else if (leg.Hold.HasValue)
+                {
+                    leg.FootWorld = Vector3.Lerp(leg.FootWorld, transform.TransformPoint(leg.Hold.Value), Mathf.Clamp01(dt * 14f));
+                    leg.StepT = 1f;
+                }
                 else if (Pose == RigPose.Tell && leg.LiftsOnTell)
                 {
                     // Raised and pawing.
@@ -216,6 +263,7 @@ namespace HazardPay.Creatures
                     Vector3 rest = transform.TransformPoint(leg.RestLocal) + lead;
                     if (hidden) rest = transform.TransformPoint(leg.RestLocal * 0.6f) + Vector3.down * 0.5f;
                     rest.y = transform.position.y + (hidden ? -0.5f : 0f);
+                    if (OnSlopes && !hidden) rest.y = Land.Height(rest.x, rest.z);
 
                     if (leg.StepT >= 1f)
                     {
@@ -242,6 +290,13 @@ namespace HazardPay.Creatures
                     }
                 }
 
+                if (Fold > 0.001f && !dead)
+                {
+                    Vector3 tuck = hip + transform.TransformDirection(new Vector3(Mathf.Sign(leg.RestLocal.x) * 0.1f, -0.1f, Mathf.Sign(leg.RestLocal.z) * 0.12f)) * (leg.UpperLength + leg.LowerLength) * 0.9f;
+                    leg.FootWorld = Vector3.Lerp(leg.FootWorld, tuck, Mathf.Clamp01(Fold * dt * 10f));
+                    leg.StepT = 1f;
+                }
+
                 SolveLeg(leg, hip, leg.FootWorld);
             }
         }
@@ -252,7 +307,7 @@ namespace HazardPay.Creatures
         private void SolveLeg(Leg leg, Vector3 hip, Vector3 foot)
         {
             float a = leg.UpperLength, b = leg.LowerLength;
-            Vector3 toFoot = foot - hip;
+            Vector3 toFoot = foot + transform.up * leg.Ankle - hip;
             float d = Mathf.Clamp(toFoot.magnitude, Mathf.Abs(a - b) + 0.01f, a + b - 0.001f);
             Vector3 dir = toFoot.sqrMagnitude > 1e-6f ? toFoot.normalized : Vector3.down;
             Vector3 pole = transform.TransformDirection(leg.PoleLocal);
@@ -265,11 +320,11 @@ namespace HazardPay.Creatures
             Vector3 knee = hip + dir * x + bend * h;
             Vector3 end = hip + dir * d;
 
-            Place(leg.Upper, hip, knee, a, bend);
-            Place(leg.Lower, knee, end, b, bend);
+            Place(leg.Upper, hip, knee, leg.Modelled ? 1f : a, bend);
+            Place(leg.Lower, knee, end, leg.Modelled ? 1f : b, bend);
             if (leg.Foot != null)
             {
-                leg.Foot.position = end;
+                leg.Foot.position = end - transform.up * leg.Ankle;
                 leg.Foot.rotation = transform.rotation;
             }
         }

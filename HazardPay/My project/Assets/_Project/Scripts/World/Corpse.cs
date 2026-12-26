@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using HazardPay.Core;
 using HazardPay.Data;
+using HazardPay.Networking;
 using HazardPay.Player;
 using HazardPay.UI;
 using UnityEngine;
@@ -10,6 +11,7 @@ namespace HazardPay.World
     /// <summary>
     /// A dead creature. Hold E to harvest it: the loot goes straight into your bag (or hands, for trophies).
     /// Harvesting takes time and makes noise at night. Bodies fade after a while.
+    /// In co-op the host owns the carcass: a crewmate's harvest is a request, and the first one wins.
     /// </summary>
     public class Corpse : Interactable
     {
@@ -23,6 +25,10 @@ namespace HazardPay.World
         private int value;
         private bool isBoss;
         private float expiresAt;
+        private NetCreature link;
+
+        /// <summary>A crewmate's copy of the host's carcass.</summary>
+        private bool IsRemote => link != null && link.IsSpawned && !link.IsServer;
 
         public static Corpse Make(GameObject body, string creatureName, ItemData loot, int count, int value, bool isBoss)
         {
@@ -33,6 +39,7 @@ namespace HazardPay.World
             corpse.value = value;
             corpse.isBoss = isBoss;
             corpse.expiresAt = Time.time + (isBoss ? Lifetime * 5f : Lifetime);
+            corpse.link = body.GetComponent<NetCreature>();
             return corpse;
         }
 
@@ -84,13 +91,41 @@ namespace HazardPay.World
 
         public bool HasLoot => loot != null && !isBoss;
 
+        /// <summary>Host: hands the loot to whoever asked first (and removes the carcass).</summary>
+        public bool ServerTake(out ItemData item, out int takenCount, out int takenValue)
+        {
+            item = loot;
+            takenCount = count;
+            takenValue = value;
+            if (loot == null) return false;
+            loot = null;
+            Destroy(gameObject);
+            return true;
+        }
+
         public override bool Interact(PlayerRefs player)
         {
             if (loot == null) return false;
+            if (IsRemote)
+            {
+                // Ask the host; the loot arrives with NetGame.GrantRpc (see WorldItem.Receive).
+                loot = null;
+                link.HarvestRpc();
+                return true;
+            }
+
+            if (!Give(player, loot, count, value, true)) return false;
+            Destroy(gameObject);
+            return true;
+        }
+
+        /// <summary>Puts harvested loot in the bag (or both hands), with the sound and message. False if it doesn't fit.</summary>
+        public static bool Give(PlayerRefs player, ItemData item, int count, int value, bool harvested)
+        {
             string reason;
-            bool ok = loot.twoHanded
-                ? player.Inventory.TryCarryInHands(loot, value, out reason)
-                : player.Inventory.TryAddToBag(loot, count, value, out reason);
+            bool ok = item.twoHanded
+                ? player.Inventory.TryCarryInHands(item, value, out reason)
+                : player.Inventory.TryAddToBag(item, count, value, out reason);
 
             if (!ok)
             {
@@ -100,14 +135,13 @@ namespace HazardPay.World
             }
 
             Sfx.Play2D(Sfx.Pickup);
-            Hud.Toast($"Harvested <color=#{(loot.glows && loot.sellValue >= 100 ? "FFC640" : "74A9EC")}>{loot.displayName}</color>{(count > 1 ? " x" + count : "")}  <color=#F2EB78>{Names.Scrip(value)}</color>", 3f);
-            Destroy(gameObject);
+            Hud.Loot(item, count, value, harvested ? "Harvested" : "Picked up");
             return true;
         }
 
         private void Update()
         {
-            if (Time.time < expiresAt) return;
+            if (IsRemote || Time.time < expiresAt) return; // the host's copy sinks; the network moves ours
             // Sink into the ground, then disappear.
             transform.position += Vector3.down * Time.deltaTime * 0.4f;
             if (Time.time > expiresAt + 4f) Destroy(gameObject);

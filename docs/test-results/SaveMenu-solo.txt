@@ -1,0 +1,11 @@
+﻿RESULT: started 1 tests (Save.Report for the result)
+--- console ---
+[12:54:38] [bridge] ready
+[12:54:41] [Log] [Land] 77 chunks, 59136 triangles (LOD1), 78 ms, highest point 30.9 m
+[12:54:41] [Log] [Flora] 821 instances in 134 ms
+[12:54:41] [Log] [GroundMask] 2048x2048, rasterise 2 ms, road texels 2126 (916 m2)
+[12:54:41] [Log] [World] built in 669 ms (land 78, navmesh 340, flora 134)
+[12:54:42] [bridge] ready
+[12:54:42] [bridge] ready
+[12:54:43] [bridge] exec HazardPay.EditorTools.SaveCommands.Menu solo -> started 1 tests (Save.Report for the result)
+

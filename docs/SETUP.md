@@ -16,7 +16,7 @@ Already done. If Unity ever refuses to open a project with "No valid Unity Edito
 ## Step 2: Open the project
 
 1. In Unity Hub, go to **Projects > Add > Add project from disk**.
-2. Select the folder `d:\02 Personal Projects\Game\HazardPay\My project`.
+2. Select the folder `E:\Code\Game\HazardPay\My project`.
 3. Click the project to open it. The first open takes a few minutes while Unity imports everything.
 4. If Unity asks about the editor version, choose **6000.5.9f1**.
 
@@ -35,7 +35,7 @@ VS Code is already installed.
 The repo is initialised but has no commits yet. When you're ready:
 
 ```
-cd "d:\02 Personal Projects\Game"
+cd "E:\Code\Game"
 git add .
 git commit -m "Initial project setup"
 ```

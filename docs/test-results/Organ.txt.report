@@ -1,0 +1,15 @@
+RESULT: done
+PASS  CutPerfect: 2 organs, intact 2, nicked 0, burst 0, bile False, slips 0, finished True
+PASS  CutSloppy: 2 organs, intact 0, nicked 2, burst 0, bile False, slips 0, finished True
+PASS  Bile: 2 organs, intact 0, nicked 2, burst 0, bile True, slips 0, finished True
+PASS  Roadkill: 2 organs all burst
+PASS  Sell: stock 2090 -> credits +2090, quota +2090 (expected 2090), stock left 0
+PASS  Whole carcass pays 21 (30% of 71)
+PASS  Table: carcass snapped on and is the cut target
+PASS  Orbit: state Orbit; 3 bodies in the hold kept True, on the floor True; the one outside swept True; cut table True (seated True); stock sold in orbit True (+2090)
+note: body0 before (-2.95, 2.10, -43.93) mid (-3.02, 35.08, -43.89) end (-2.95, 2.10, -43.93); ship mid (0.00, 33.19, -50.00) end (0.00, 0.00, -50.00)
+PASS  Cinematic: landing playing True, bodies rode 33 m up with the ship, back within 0.00 m of where they lay, physics back on True, still in the hold True [0.0 m kin=5/5 parent=none hold=True seated=True; 0.0 m kin=0/5 parent=none hold=True seated=False; 0.0 m kin=0/5 parent=none hold=True seated=False]
+PASS  Cap: 13 made, 13 in the hold, Mr. Wick warned on the 13th True; after the sweep 12 left (max 12), the 13th gone True, the first kept True
+
+--- console ---
+[09:44:43] [bridge] exec HazardPay.EditorTools.OrganCommands.Report -> done
