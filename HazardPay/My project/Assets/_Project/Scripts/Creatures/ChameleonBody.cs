@@ -26,6 +26,14 @@ namespace HazardPay.Creatures
         /// <summary>Set by the behaviour while it winds up on prey (contractors use the rig's tell pose).</summary>
         public bool Coil;
 
+        /// <summary>Set by its rules: how far it hides (0 to 1) instead of the usual still or moving.</summary>
+        public float? Hide;
+        /// <summary>A warning colour that runs over the skin, and how strong it is (0 to 1).</summary>
+        public Color WarnColour;
+        public float Warn;
+        /// <summary>How fast it is going (m/s).</summary>
+        public float Speed => speed;
+
         /// <summary>0 its own colours .. 1 the ground's.</summary>
         public float Blend { get; private set; }
         public bool Revealed { get; private set; }
@@ -82,10 +90,12 @@ namespace HazardPay.Creatures
             foreach (LitMarker m in LitMarker.All)
                 if (m != null && m.IsFlare && (m.transform.position - transform.position).sqrMagnitude < FlareReveals * FlareReveals) Revealed = true;
 
-            float want = Revealed ? 0.1f : moving ? 0.65f : 1f;
+            float want = Hide ?? (Revealed ? 0.1f : moving ? 0.65f : 1f);
             Blend = Mathf.MoveTowards(Blend, want, dt * (want < Blend ? 2.5f : 0.7f));
             flicker += dt;
             GroundColour = GroundColourAt(transform.position);
+
+            Color warnNow = Warn > 0.01f ? InThisLight(WarnColour) : WarnColour;
 
             for (int i = 0; i < skin.Length; i++)
             {
@@ -105,11 +115,16 @@ namespace HazardPay.Creatures
                     c = Color.Lerp(c, flash, 0.75f);
                 }
                 else if (moving) c *= 1f + (Mathf.PerlinNoise(flicker * 9f, i * 1.7f) - 0.5f) * 0.45f;
+                if (Warn > 0.01f)
+                {
+                    Color hot = warnNow * (0.85f + 0.3f * Mathf.Sin(flicker * 20f + i * 0.9f));
+                    c = Color.Lerp(c, hot, Warn * (i % 2 == 0 ? 1f : 0.7f));
+                }
                 c.a = 1f;
                 if (i == 0) SkinColour = c;
                 block.SetColor(BaseColor, c);
                 r.SetPropertyBlock(block);
-                r.shadowCastingMode = Blend > 0.85f ? ShadowCastingMode.Off : ShadowCastingMode.On; // no shadow to give it away
+                r.shadowCastingMode = Blend > 0.85f && Warn < 0.1f ? ShadowCastingMode.Off : ShadowCastingMode.On; // no shadow to give it away
             }
 
             // Breathing when still (you see it if you look closely), a shiver when it moves.
@@ -122,6 +137,16 @@ namespace HazardPay.Creatures
             curl = Mathf.MoveTowards(curl, hiss ? 1f : 0f, dt * 5f);
             for (int i = 1; i < Tail.Count; i++)
                 Tail[i].localRotation = Quaternion.Euler(Mathf.Lerp(-6f - i * 6f, 34f, curl), 0f, 0f);
+        }
+
+        /// <summary>The colour that still looks like this one in the light there is: red dusk light turns plain blue skin black.</summary>
+        private static Color InThisLight(Color c)
+        {
+            Color light = RenderSettings.ambientEquatorColor.linear;
+            Light sun = RenderSettings.sun;
+            if (sun != null && sun.isActiveAndEnabled) light += sun.color.linear * (sun.intensity * 0.5f);
+            float Lift(float l) => Mathf.Pow(Mathf.Clamp(l, 0.06f, 1f), -0.45f);
+            return new Color(c.r * Lift(light.r), c.g * Lift(light.g), c.b * Lift(light.b), 1f);
         }
 
         private void TurnEyes(float dt)

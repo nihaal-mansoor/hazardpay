@@ -90,6 +90,15 @@ namespace HazardPay.Player
         public bool InMud { get; private set; }
         private float nextMudStep;
 
+        /// <summary>Something drags the player along at this speed (they can still walk against it).</summary>
+        public Vector3 Pull { get; set; }
+
+        /// <summary>The jump key with a step to the side or back is a dodge: a quick, flat hop.</summary>
+        public static bool DodgeOn;
+        public static int Dodges;
+        private const float DodgeSpeed = 11f, DodgeHop = 2.3f, DodgeStamina = 20f, DodgePause = 0.5f;
+        private float nextDodge;
+
         /// <summary>Pinned by a creature: can't move or jump until freed.</summary>
         public bool Pinned { get; set; }
 
@@ -227,7 +236,17 @@ namespace HazardPay.Player
             // The mud holds your feet: no sprint-jumping (or hopping with speed carried in) without waders.
             if (jumpQueued && InMud && !HasWaders && (IsSprinting || HorizontalSpeed > targetSpeed + 0.5f)) jumpQueued = false;
 
-            if ((IsGrounded || canUseCoyote) && jumpQueued && velocity.y <= 0.01f)
+            if (DodgeOn && jumpQueued && (IsGrounded || canUseCoyote) && wantsToMove && moveInput.y < 0.9f && Time.time >= nextDodge
+                && TrySpendStamina(DodgeStamina))
+            {
+                velocity = wishDir * DodgeSpeed + Vector3.up * DodgeHop;
+                lastJumpPressedTime = lastGroundedTime = float.NegativeInfinity;
+                IsGrounded = false;
+                nextDodge = Time.time + DodgePause;
+                Dodges++;
+                Sfx.Play2D(Sfx.Swing, 0.45f);
+            }
+            else if ((IsGrounded || canUseCoyote) && jumpQueued && velocity.y <= 0.01f)
             {
                 // Jumping skips friction for this frame, which keeps momentum when chaining jumps.
                 velocity.y = Mathf.Sqrt(2f * gravity * jumpHeight * JumpMultiplier);
@@ -252,6 +271,7 @@ namespace HazardPay.Player
             if (IsGrounded && velocity.y < 0f) velocity.y = -2f;
 
             var intended = new Vector3(velocity.x, 0f, velocity.z);
+            if (Pull != Vector3.zero) controller.Move(Pull * dt);
             CollisionFlags flags = controller.Move(velocity * dt);
 
             // Let walls and ceilings stop us, instead of keeping speed we can't use.

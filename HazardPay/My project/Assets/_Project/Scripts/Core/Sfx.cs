@@ -25,6 +25,29 @@ namespace HazardPay.Core
         public static AudioClip Stagger => stagger != null ? stagger : (stagger = Notes("stagger", 0.06f, 0.4f, 600f, 450f, 300f));
         public static AudioClip Hiss => hiss != null ? hiss : (hiss = NoiseClip("hiss", 0.45f, 0.5f, 3f, 0.9f));
 
+        private static AudioClip breath;
+        /// <summary>Something large breathes in and out through its nose.</summary>
+        public static AudioClip Breath
+        {
+            get
+            {
+                if (breath != null) return breath;
+                var data = new float[(int)(Rate * 1.5f)];
+                var rng = new System.Random(77);
+                float low = 0f;
+                for (int i = 0; i < data.Length; i++)
+                {
+                    float t = i / (float)Rate;
+                    bool inward = t < 0.6f;
+                    float shape = inward ? Mathf.Sin(t / 0.6f * Mathf.PI) * 0.55f : t < 0.72f ? 0f : Mathf.Sin((t - 0.72f) / 0.78f * Mathf.PI);
+                    low += (inward ? 0.22f : 0.09f) * ((float)(rng.NextDouble() * 2.0 - 1.0) - low);
+                    data[i] = low * shape * (1f + 0.35f * Mathf.Sin(t * 2f * Mathf.PI * 38f));
+                }
+                Normalise(data, 0.7f);
+                return breath = Make("breath", data);
+            }
+        }
+
         public static AudioClip Shot => shot != null ? shot : (shot = NoiseClip("shot", 0.25f, 0.9f, 14f, 0.55f));
         public static AudioClip Swing => swing != null ? swing : (swing = NoiseClip("swing", 0.14f, 0.35f, 22f, 0.12f));
         public static AudioClip Hit => hit != null ? hit : (hit = Tone("hit", 0.06f, 1400f, 1700f, 0.35f, 40f));

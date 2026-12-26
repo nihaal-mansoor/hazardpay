@@ -88,7 +88,19 @@ namespace HazardPay.Core
             ApplyOrbitLighting();
         }
 
-        /// <summary>Test key: jump to the start of the next phase.</summary>
+        private bool held;
+
+        /// <summary>Stops the clock at an hour between 07:00 and 20:00 (the fight test).</summary>
+        public void HoldAt(float hour)
+        {
+            held = true;
+            Elapsed = hour < DuskStart
+                ? Mathf.Lerp(PhaseEnd(DayPhase.Dawn), PhaseEnd(DayPhase.Day), Mathf.InverseLerp(DayStart, DuskStart, hour))
+                : Mathf.Lerp(PhaseEnd(DayPhase.Day), PhaseEnd(DayPhase.Dusk) - 0.1f, Mathf.InverseLerp(DuskStart, NightStart, hour));
+            Phase = PhaseAt(Elapsed);
+            ApplyLighting();
+        }
+
         /// <summary>Night Manager: the ship waits (host), or follow the host's value (crewmates).</summary>
         public void SetExtraSeconds(float seconds)
         {
@@ -135,7 +147,7 @@ namespace HazardPay.Core
         private void Update()
         {
             if (!Running || B == null) return;
-            Elapsed += Time.deltaTime;
+            if (!held) Elapsed += Time.deltaTime;
 
             DayPhase now = PhaseAt(Elapsed);
             if (now != Phase)

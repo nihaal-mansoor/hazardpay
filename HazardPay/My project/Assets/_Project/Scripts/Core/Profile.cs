@@ -8,13 +8,14 @@ namespace HazardPay.Core
     /// </summary>
     public static class Profile
     {
-        /// <summary>Empty for a player, otherwise "dev", "smoke" or "probe".</summary>
+        /// <summary>Empty for a player, otherwise "dev", "smoke", "probe" or "fight".</summary>
         public static readonly string Name = Pick(Environment.GetCommandLineArgs());
 
         private static string Pick(string[] args)
         {
             if (Array.IndexOf(args, "-coop-probe") >= 0) return "probe";
             if (Array.IndexOf(args, "-autoland") >= 0) return "smoke";
+            if (FightTest.On) return "fight";
             return DevMode.Flag ? "dev" : "";
         }
 

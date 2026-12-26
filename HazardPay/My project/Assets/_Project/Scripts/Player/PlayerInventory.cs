@@ -905,6 +905,20 @@ namespace HazardPay.Player
             Changed();
         }
 
+        /// <summary>The fight test: a knife, a loaded crossbow (in your hands) and so many bolts, nothing else.</summary>
+        internal void FightLoadout(int bolts)
+        {
+            System.Array.Clear(hotbar, 0, hotbar.Length);
+            bag.Clear();
+            Hands = null;
+            TryAddWeapon(Content.Knife);
+            TryAddWeapon(Content.Crossbow);
+            for (int left = bolts; left > 0; left -= Content.Bolts.maxStack)
+                TryAddToBag(Content.Bolts, Mathf.Min(left, Content.Bolts.maxStack), 0, out _);
+            SelectedIndex = 1;
+            Changed();
+        }
+
         private void Changed()
         {
             if (refs != null && refs.Weapons != null) refs.Weapons.OnSelectionChanged();

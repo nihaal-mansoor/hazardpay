@@ -149,11 +149,16 @@ namespace HazardPay.UI
             SetAllPlay(show);
             if (!show)
             {
-                down.Show(inPlay && gm.PlayerDeadThisDay && !fullScreen);
+                down.Show(inPlay && gm.PlayerDeadThisDay && !fullScreen && !FightTest.On);
                 return;
             }
 
             PlayerRefs p = gm.Player;
+            if (FightTest.On)
+            {
+                TickFight(p);
+                return;
+            }
             if (gm.PlayerDeadThisDay)
             {
                 SetAllPlay(false);
@@ -180,6 +185,37 @@ namespace HazardPay.UI
             if (stalked) pinnedLine.SetText(StalkerVictim.HasFlare ? $"Hold [{Keys.Label(GameKey.Interact)}]: Flare" : "");
             else if (isPinned) pinnedLine.SetText($"Mash [{Keys.Label(GameKey.Interact)}] to break free ({Creature.Grabbing.MashesLeft})     or kick [{Keys.Label(GameKey.Kick)}]");
             godMode.Show(gm.GodMode);
+        }
+
+        /// <summary>The fight test: how you are, your bolts, and after a fight how it went.</summary>
+        private void TickFight(PlayerRefs p)
+        {
+            FightTest fight = FightTest.Instance;
+            bool card = fight.CardTitle != null;
+            SetAllPlay(false);
+            captions.Show(!card);
+            down.Show(card);
+            if (card)
+            {
+                float since = fight.CardAge;
+                downBlack.style.opacity = Mathf.Clamp01((since - 0.5f) / 0.8f) * 0.55f;
+                downWord.SetText(since > 0.7f ? fight.CardTitle : "");
+                downLine.SetText(since > 0.7f ? fight.CardText : "");
+                if (fight.CardReady) Ui.SetPrompts(downPrompts, (Keys.Label(GameKey.Interact), fight.CardAction));
+                else Ui.SetPrompts(downPrompts);
+                return;
+            }
+            ammo.Show(true);
+            ammoNote.Show(true);
+            cross.Root.Show(true);
+            vitals.Show(true);
+            prompt.Show(true);
+            TickAmmo(p);
+            TickQuick(p);
+            TickVitals(p);
+            vitals.Set("gone", false);
+            overweight.Show(false);
+            TickPrompt(p);
         }
 
         private void SetAllPlay(bool on)

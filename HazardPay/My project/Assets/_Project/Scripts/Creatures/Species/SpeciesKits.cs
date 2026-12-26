@@ -8,13 +8,20 @@ namespace HazardPay.Creatures
     /// <summary>The animals of Regions 2 to 5. New ones go at the end: their place in the list goes over the network.</summary>
     public static class SpeciesKits
     {
-        public static readonly SpeciesKit[] All =
+        public static readonly SpeciesKit[] All = Make();
+
+        private static SpeciesKit[] Make()
         {
-            new Bellows(), new Stilt(), new OldIsland(),
-            new Shellback(), new EchoHound(), new Landslide(),
-            new PrismEel(), new MirageStag(), new SunEel(),
-            new Mocker(), new Dropper(), new WalkingTree()
-        };
+            var all = new List<SpeciesKit>
+            {
+                new Bellows(), new Stilt(), new OldIsland(),
+                new Shellback(), new EchoHound(), new Landslide(),
+                new PrismEel(), new MirageStag(), new SunEel(),
+                new Mocker(), new Dropper(), new WalkingTree()
+            };
+            if (FightTest.On || Application.isEditor) all.Add(new GreatChameleon()); // not in the game itself yet
+            return all.ToArray();
+        }
 
         public static SpeciesKit For(CreatureData data)
         {

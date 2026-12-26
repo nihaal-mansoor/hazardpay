@@ -34,7 +34,7 @@ namespace HazardPay.UI
 
             foreach (Creature c in Creature.Alive)
             {
-                if (c == null || c.IsDead) continue;
+                if (c == null || c.IsDead || FightTest.On) continue; // hearing it and looking for it is the fight
                 Vector3 to = c.transform.position - cam.position;
                 to.y = 0f;
                 float d = to.magnitude;

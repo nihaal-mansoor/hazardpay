@@ -95,6 +95,19 @@ namespace HazardPay.Core
             }
         }
 
+        /// <summary>One drop off a wounded animal, straight down: a trail to follow (a puff of dust with blood switched off).</summary>
+        public static void Drip(Vector3 from, string creature, float size)
+        {
+            if (!Settings.Blood)
+            {
+                Particles.Burst(Puff.Dust, from, Vector3.up, 2, new Color(0.6f, 0.5f, 0.4f, 0.5f), 0.4f);
+                return;
+            }
+            Color main = Tint(creature, out Color alt);
+            float ground = Land.Height(from.x, from.z);
+            Queue(new Vector3(from.x + Random.Range(-0.25f, 0.25f), ground, from.z + Random.Range(-0.25f, 0.25f)), Vector3.up, Pick(main, alt), size, Time.time + 0.15f);
+        }
+
         // ---------- Droplets and stains ----------
 
         /// <summary>Flies one droplet along an arc (stepped, a ray per segment) and queues a stain where it lands.</summary>

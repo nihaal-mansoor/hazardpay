@@ -41,6 +41,50 @@ namespace HazardPay.EditorTools
 
         public static void AnimalsOnly() { Setup(); Try("animals", Animals); Debug.Log("ok: pictures in " + Dir); }
 
+        /// <summary>The field of the fight test with its rocks, and the Great Chameleon hidden, showing itself and in each warning colour.</summary>
+        public static void FightOnly()
+        {
+            Setup();
+            Try("fight", () =>
+            {
+                const BindingFlags any = Any | BindingFlags.Static;
+                WorldBuilder.BuildLandForPictures(WorldPalette.Instance);
+                Physics.SyncTransforms();
+                var test = new GameObject("FightTest").AddComponent<FightTest>();
+                var centre = (Vector3)typeof(FightTest).GetMethod("FindField", any).Invoke(null, null);
+                typeof(FightTest).GetField("centre", any).SetValue(test, centre);
+                typeof(FightTest).GetMethod("ClearPlants", any).Invoke(test, null);
+                typeof(FightTest).GetMethod("PlaceRocks", any).Invoke(test, null);
+                Physics.SyncTransforms();
+                object[] yaw = { 0f };
+                var at = (Vector3)typeof(FightTest).GetMethod("InFront", any).Invoke(test, yaw);
+                Shoot("fight_above", centre + new Vector3(-34f, 30f, -34f), centre, 13f, 60f, 1600, 900);
+
+                Creature c = Creature.Build(SpeciesKits.For("Great Chameleon").Data, at, false, false, false, CreatureVariant.Normal, null);
+                var skin = c.GetComponent<ChameleonBody>();
+                var rig = c.GetComponent<CreatureRig>();
+                typeof(ChameleonBody).GetMethod("Start", any).Invoke(skin, null);
+                void Look(string name, float blend, float warn, Color colour, float hour, float turn)
+                {
+                    c.transform.rotation = Quaternion.Euler(0f, (float)yaw[0] + turn, 0f);
+                    for (int i = 0; i < 20; i++) rig.Animate(0.05f);
+                    typeof(ChameleonBody).GetProperty("Blend").SetValue(skin, blend);
+                    skin.Hide = blend;
+                    skin.Warn = warn;
+                    skin.WarnColour = colour;
+                    typeof(ChameleonBody).GetMethod("LateUpdate", any).Invoke(skin, null);
+                    Shoot(name, OnGround(centre, 1.65f), at + Vector3.up, hour, 70f, 1600, 900);
+                }
+                Look("fight_shown", 0f, 0f, Color.white, 9f, 215f);
+                Look("fight_hidden", 1f, 0f, Color.white, 9f, 250f);
+                Look("fight_hidden_dusk", 1f, 0f, Color.white, 18.8f, 250f);
+                Look("fight_red", 0f, 1f, new Color(1f, 0.16f, 0.06f), 13f, 180f);
+                Look("fight_purple", 0f, 1f, new Color(0.72f, 0.16f, 1f), 16.5f, 180f);
+                Look("fight_blue", 0f, 1f, new Color(0.25f, 0.75f, 1f), 18.8f, 200f);
+            });
+            Debug.Log("ok: pictures in " + Dir);
+        }
+
         private static void Try(string what, System.Action action)
         {
             try { action(); }

@@ -101,6 +101,7 @@ namespace HazardPay.Core
             gameObject.AddComponent<StalkerDirector>();
             gameObject.AddComponent<StalkerVictim>();
             if (DevMode.Enabled) gameObject.AddComponent<DevMenu>();
+            if (FightTest.On) gameObject.AddComponent<FightTest>();
             Conditions.Reset();
             WorldBuilder.Build(this, GetComponent<WorldPalette>());
 
@@ -130,6 +131,12 @@ namespace HazardPay.Core
         /// <summary>"New Contract" after a run has ended: the fresh scene goes straight into orbit, past the title screen.</summary>
         private System.Collections.IEnumerator Start()
         {
+            if (FightTest.On)
+            {
+                yield return null;
+                FightTest.Instance.Begin();
+                yield break;
+            }
             if (!beginOnLoad) yield break;
             beginOnLoad = false;
             yield return null; // everything else has started
@@ -559,7 +566,7 @@ namespace HazardPay.Core
             // Everything you carried tumbles out around the body; a body you were carrying is put down.
             Vector3 at = Player.transform.position;
             if (Player.Inventory.HandsFull && Player.Inventory.Hands.Item == Content.CrewBody) { NetPlayer.DropCarriedBody(at); SoloDropBody(at); }
-            Player.Inventory.SpillAll(at);
+            if (!FightTest.On) Player.Inventory.SpillAll(at);
             // Solo, your body falls here (online, NetPlayer shows it on every machine).
             if (!Net.IsOnline) soloBody = DeadBody.Make(CrewModel.Build(null, at, Player.transform.eulerAngles.y, CrewModel.Pose.Standing),
                 Player.transform.forward * -1.5f, "You");
@@ -569,6 +576,7 @@ namespace HazardPay.Core
                 CrewWear.Apply(soloBody.Model, Worn);
             }
             Spectator.Begin();
+            if (FightTest.On) FightTest.Instance.PlayerDied();
         }
 
         private DeadBody soloBody;
@@ -585,7 +593,7 @@ namespace HazardPay.Core
         /// <summary>Dead player: get re-issued aboard the ship now, for a fee (instead of waiting to be carried back).</summary>
         public void RequestRespawn()
         {
-            if (!PlayerDeadThisDay || State != RunState.Landed || Time.time - DiedAt < RespawnDelay) return;
+            if (FightTest.On || !PlayerDeadThisDay || State != RunState.Landed || Time.time - DiedAt < RespawnDelay) return;
             if (Net.IsClientOnly)
             {
                 NetGame.Instance?.RespawnRpc();
@@ -618,7 +626,7 @@ namespace HazardPay.Core
         /// <summary>Solo, dead: give up the day (the ship leaves; you wake up aboard in orbit).</summary>
         public void EndDayAfterDeath()
         {
-            if (!PlayerDeadThisDay || Net.IsOnline) return;
+            if (FightTest.On || !PlayerDeadThisDay || Net.IsOnline) return;
             Launch(false);
         }
 
@@ -940,6 +948,7 @@ namespace HazardPay.Core
         /// <summary>Host side of a kill: counts it and shares the XP with everyone nearby.</summary>
         public void RegisterKill(CreatureData data, bool rare, bool night, Vector3 where)
         {
+            if (FightTest.On) return;
             Kills++;
             Deeds.Earn(Deed.FirstKill);
             float xp = data.xpReward;
@@ -974,6 +983,7 @@ namespace HazardPay.Core
 
         private void OnPhaseChanged(DayPhase phase)
         {
+            if (FightTest.On) return;
             switch (phase)
             {
                 case DayPhase.Day:

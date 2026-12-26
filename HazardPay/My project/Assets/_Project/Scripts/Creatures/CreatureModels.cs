@@ -535,7 +535,7 @@ namespace HazardPay.Creatures
         // =====================================================================
         // Chameleon: long, flat and low, turret eyes, a curled tail; it takes the ground's colour (ChameleonBody)
         // =====================================================================
-        private static void Chameleon(CreatureModel model, Transform root, Transform body, Vector3 size, CreatureLook look)
+        internal static void Chameleon(CreatureModel model, Transform root, Transform body, Vector3 size, CreatureLook look)
         {
             k = size.z / 2.5f;
             CreatureRig rig = model.Rig;

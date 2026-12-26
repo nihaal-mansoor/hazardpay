@@ -526,7 +526,7 @@ namespace HazardPay.UI
                 entries.Add(new MenuList.Entry(Net.IsServer ? "End Co-op" : "Leave Crew",
                     Net.IsServer ? "Ends the contract for everyone and goes back to the main menu." : "Leave the crew and go back to the main menu.",
                     () => Menus.LeaveCoop(NetSession.Instance)));
-            else entries.Add(new MenuList.Entry("Main Menu", gm.State == RunState.Landed
+            else if (!FightTest.On) entries.Add(new MenuList.Entry("Main Menu", gm.State == RunState.Landed
                 ? "Back to the title screen. Continue resumes this contract in orbit, with today spent."
                 : "Back to the title screen. Continue resumes this contract.", () => gm.Restart()));
             entries.Add(new MenuList.Entry("Quit to Desktop", "See you next shift.", MainMenuScreen.Quit));

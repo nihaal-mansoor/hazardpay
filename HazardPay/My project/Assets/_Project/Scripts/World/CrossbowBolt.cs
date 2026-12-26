@@ -19,6 +19,8 @@ namespace HazardPay.World
     public class CrossbowBolt : MonoBehaviour
     {
         public static int InFlight { get; private set; }
+        /// <summary>How many were shot since the game started.</summary>
+        public static int Launched { get; private set; }
         /// <summary>Tests step the flight by hand (<see cref="Step"/>) instead of letting Update do it.</summary>
         public static bool ManualStepping;
 
@@ -48,6 +50,7 @@ namespace HazardPay.World
             bolt.velocity = velocity;
             bolt.startPoint = from;
             InFlight++;
+            Launched++;
             return bolt;
         }
 

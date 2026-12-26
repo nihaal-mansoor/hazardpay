@@ -356,7 +356,7 @@ namespace HazardPay.Player
                 Sfx.Play2D(Sfx.Empty);
                 nextAttackTime = Time.time + 0.25f;
                 if (refs.Inventory.CountItem(Content.AmmoFor(w)) > 0) StartReload(entry);
-                else Hud.Toast(w.projectile ? "Out of bolts. Pick them up, or buy more at the terminal." : "Out of ammo. Buy rounds at the terminal.", 2.5f);
+                else Hud.Toast(FightTest.On ? "Out of bolts. Pick some up, or use the knife." : w.projectile ? "Out of bolts. Pick them up, or buy more at the terminal." : "Out of ammo. Buy rounds at the terminal.", 2.5f);
                 return;
             }
 
@@ -489,7 +489,7 @@ namespace HazardPay.Player
             if (refs.Inventory.CountItem(Content.AmmoFor(entry.Weapon)) == 0)
             {
                 Sfx.Play2D(Sfx.Deny);
-                Hud.Toast(entry.Weapon.projectile ? "No bolts. Pick them up, or buy more at the terminal." : "No rounds. Buy them at the terminal.", 2.5f);
+                Hud.Toast(FightTest.On ? "No bolts left. Pick some up, or use the knife." : entry.Weapon.projectile ? "No bolts. Pick them up, or buy more at the terminal." : "No rounds. Buy them at the terminal.", 2.5f);
                 return;
             }
             reloading = true;

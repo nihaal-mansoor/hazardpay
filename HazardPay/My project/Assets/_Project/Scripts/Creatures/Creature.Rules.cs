@@ -27,6 +27,7 @@ namespace HazardPay.Creatures
         public bool Staggered => state == State.Stagger;
         public bool WindingUp => state == State.Tell;
         public bool Striking => state == State.Attack;
+        public bool Recovering => state == State.Recover;
         public bool Leaving => state == State.Leaving;
         public bool Fighting => hostile || hunter;
         /// <summary>The move it is winding up or carrying out (0 to 3), or -1.</summary>
@@ -141,6 +142,8 @@ namespace HazardPay.Creatures
 
         /// <summary>Stunned: it stands still with its soft spots open.</summary>
         public void RulesStagger(float seconds) => Stagger(seconds);
+
+        public void RulesHeal(float amount) => Health = Mathf.Min(MaxHealth, Health + amount);
 
         /// <summary>Ends the attack early and waits.</summary>
         public void RulesRecover(float seconds) => Recover(seconds);
